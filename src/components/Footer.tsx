@@ -1,78 +1,96 @@
-import { ArrowUp } from 'lucide-react';
-import { PORTFOLIO_CONFIG } from '../config/portfolio';
+import { ArrowUp, Code2, Github, Globe } from 'lucide-react';
+import { PORTFOLIO_DATA } from '../config/portfolio';
+
+const FOOTER_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'Services', href: '#services' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'About', href: '#about' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Contact', href: '#contact' },
+];
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-dark-outline-variant bg-dark-surface">
-      {/* Desktop Footer */}
-      <div className="hidden md:flex max-w-6xl mx-auto px-gutter-xl py-gutter-xl items-center justify-between gap-gutter-lg">
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-headline text-title-md text-dark-on-surface">
-            {PORTFOLIO_CONFIG.ownerName}
-          </span>
-          <p className="font-body text-body-sm text-dark-on-surface-variant">
-            © <span>{currentYear}</span> Sayan Kumar Patra. Personal Portfolio &amp; Digital Project
-            Showcase.
-          </p>
+    <footer className="border-t border-[#B44CFF]/20 bg-gradient-to-b from-[#0D0A2A] to-[#090923] pt-10 pb-28 lg:pb-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+          {/* Brand & Short Intro */}
+          <div className="md:col-span-5 flex flex-col gap-3">
+            <a href="#home" className="inline-flex items-center gap-2.5 self-start">
+              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#812BFF]/35 to-[#171044] border border-[#B44CFF]/45 flex items-center justify-center">
+                <Code2 className="w-4 h-4 text-[#D18BFF]" aria-hidden="true" />
+              </span>
+              <span className="font-display font-bold text-base tracking-wide text-white uppercase">
+                {PORTFOLIO_DATA.owner.fullName}
+              </span>
+            </a>
+            <p className="text-xs sm:text-sm text-[#C9C5E8] max-w-sm leading-relaxed">
+              Web Developer &amp; Technology Enthusiast building responsive web applications,
+              educational platforms, and clean digital products.
+            </p>
+          </div>
+
+          {/* Quick Navigation */}
+          <nav aria-label="Footer Quick Links" className="md:col-span-4 flex flex-col gap-3">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#D18BFF]">
+              Quick Navigation
+            </span>
+            <div className="grid grid-cols-3 gap-2">
+              {FOOTER_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  className="text-xs sm:text-sm text-[#C9C5E8] hover:text-white transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </nav>
+
+          {/* Verified Links & Back to Top */}
+          <div className="md:col-span-3 flex flex-col gap-3 md:items-end">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#D18BFF]">
+              Connect
+            </span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={PORTFOLIO_DATA.owner.githubProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Profile"
+                className="w-9 h-9 rounded-xl bg-[#171044]/80 border border-[#B44CFF]/30 flex items-center justify-center text-[#D18BFF] hover:text-white hover:border-[#D18BFF] transition-colors"
+              >
+                <Github className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href={PORTFOLIO_DATA.owner.websiteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Live Portfolio Website"
+                className="w-9 h-9 rounded-xl bg-[#171044]/80 border border-[#B44CFF]/30 flex items-center justify-center text-[#D18BFF] hover:text-white hover:border-[#D18BFF] transition-colors"
+              >
+                <Globe className="w-4 h-4" aria-hidden="true" />
+              </a>
+              <a
+                href="#home"
+                aria-label="Back to top"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#171044]/80 border border-[#B44CFF]/30 text-xs font-semibold text-white hover:border-[#D18BFF] transition-colors"
+              >
+                <ArrowUp className="w-3.5 h-3.5 text-[#D18BFF]" aria-hidden="true" />
+                <span>Top</span>
+              </a>
+            </div>
+          </div>
         </div>
 
-        <nav aria-label="Footer Navigation" className="flex items-center gap-gutter-md">
-          <a
-            href="#home"
-            className="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors"
-          >
-            Home
-          </a>
-          <a
-            href="#about"
-            className="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors"
-          >
-            About
-          </a>
-          <a
-            href="#projects"
-            className="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors"
-          >
-            Projects
-          </a>
-          <a
-            href="#contact"
-            className="font-body text-body-sm text-dark-on-surface-variant hover:text-dark-on-surface transition-colors"
-          >
-            Contact
-          </a>
-        </nav>
-
-        <a
-          href="#home"
-          aria-label="Back to top"
-          className="inline-flex items-center gap-gutter-xs px-3.5 py-2 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:border-dark-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
-        >
-          <ArrowUp className="w-4 h-4 text-dark-primary" aria-hidden="true" />
-          <span>Back To Top</span>
-        </a>
-      </div>
-
-      {/* Mobile Footer */}
-      <div className="md:hidden px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <span className="font-headline text-title-md text-dark-on-surface">
-            {PORTFOLIO_CONFIG.ownerName}
-          </span>
-          <a
-            href="#home"
-            aria-label="Back to top"
-            className="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:border-dark-primary transition-colors"
-          >
-            <ArrowUp className="w-3.5 h-3.5 text-dark-primary" aria-hidden="true" />
-            <span>Top</span>
-          </a>
+        <div className="pt-5 border-t border-[#B44CFF]/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#C9C5E8]/80">
+          <p>© {currentYear} Sayan Kumar Patra. All rights reserved.</p>
+          <p className="font-mono text-[11px] text-[#C9C5E8]/70">sayankumarpatra.web.app</p>
         </div>
-        <p className="font-body text-body-sm text-dark-on-surface-variant">
-          © <span>{currentYear}</span> Sayan Kumar Patra.
-        </p>
       </div>
     </footer>
   );

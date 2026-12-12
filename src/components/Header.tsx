@@ -1,67 +1,81 @@
-import { Menu, X } from 'lucide-react';
+import { Code2, Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
+import { PORTFOLIO_DATA } from '../config/portfolio';
 
 interface HeaderProps {
   activeSection: string;
 }
 
-const NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '#home' },
   { id: 'about', label: 'About', href: '#about' },
-  { id: 'skills', label: 'Skills', href: '#skills' },
+  { id: 'services', label: 'Services', href: '#services' },
   { id: 'projects', label: 'Projects', href: '#projects' },
-  { id: 'resume', label: 'Resume', href: '#resume' },
+  { id: 'skills', label: 'Skills', href: '#skills' },
   { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
 export function Header({ activeSection }: HeaderProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 16);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && menuOpen) {
+        setMenuOpen(false);
       }
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
-
-  const handleNavClick = () => {
-    setMobileMenuOpen(false);
-  };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 backdrop-blur-md bg-[#100E24]/75 md:bg-transparent md:backdrop-blur-none">
-      {/* Desktop Header */}
-      <div className="hidden md:flex max-w-6xl mx-auto px-gutter-xl h-24 items-center justify-between gap-gutter-lg">
+    <header
+      className={`sticky top-0 z-40 transition-colors duration-200 ${
+        scrolled
+          ? 'bg-[#090923]/90 backdrop-blur-xl border-b border-purple-400/20 shadow-[0_6px_24px_rgba(5,4,24,0.65)]'
+          : 'bg-[#090923]/55 backdrop-blur-md border-b border-purple-400/10'
+      }`}
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[72px] flex items-center justify-between gap-4">
+        {/* Left Brand Mark: Developer Icon + SAYAN / KUMAR PATRA */}
         <a
           href="#home"
-          className="flex flex-col leading-none group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded whitespace-nowrap shrink-0"
+          onClick={() => setMenuOpen(false)}
+          className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg"
         >
-          <span className="font-headline text-title-md tracking-wider text-dark-on-surface uppercase">
-            SAYAN KUMAR
+          <span className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#812BFF]/35 to-[#171044] border border-[#B44CFF]/45 flex items-center justify-center shadow-[0_0_18px_rgba(129,43,255,0.35)] shrink-0">
+            <Code2 className="w-5 h-5 text-[#D18BFF]" aria-hidden="true" />
           </span>
-          <span className="font-headline text-title-md tracking-wider text-dark-on-surface uppercase flex items-center gap-1.5">
-            PATRA
-            <span
-              className="inline-block w-2 h-2 rounded-full bg-dark-primary-container"
-              aria-hidden="true"
-            />
+          <span className="flex flex-col leading-[1.08] font-display font-bold tracking-wide text-white uppercase">
+            <span className="text-[14px] sm:text-[15px]">{PORTFOLIO_DATA.owner.firstName}</span>
+            <span className="text-[12px] sm:text-[13px] text-white/95">
+              {PORTFOLIO_DATA.owner.lastName}
+            </span>
           </span>
         </a>
 
-        <nav aria-label="Primary Navigation" className="flex items-center gap-gutter-xl">
-          {NAV_ITEMS.map((item) => {
+        {/* Desktop Navigation Menu */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
+          {DESKTOP_NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={item.href}
-                className={`font-label text-label-lg transition-colors duration-state-change whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded ${
+                className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded px-1 py-0.5 ${
                   isActive
-                    ? 'text-dark-primary'
-                    : 'text-dark-on-surface-variant hover:text-dark-on-surface'
+                    ? 'text-[#D18BFF]'
+                    : 'text-[#C9C5E8] hover:text-white'
                 }`}
               >
                 {item.label}
@@ -70,84 +84,76 @@ export function Header({ activeSection }: HeaderProps) {
           })}
         </nav>
 
-        <a
-          href="#contact"
-          className="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 text-dark-on-surface font-label text-label-lg hover:bg-dark-primary-container/45 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary whitespace-nowrap shrink-0"
-        >
-          <span>Let&apos;s Connect</span>
-        </a>
-      </div>
-
-      {/* Mobile Header */}
-      <div className="md:hidden">
-        <div className="px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
+        {/* Right Actions: Let's Work Button + Hamburger Menu Icon */}
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <a
-            href="#home"
-            onClick={handleNavClick}
-            className="flex flex-col leading-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary rounded"
+            href="#contact"
+            onClick={() => setMenuOpen(false)}
+            className="btn-purple-gradient inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
           >
-            <span className="font-headline text-label-lg tracking-wider text-dark-on-surface uppercase">
-              SAYAN KUMAR
-            </span>
-            <span className="font-headline text-label-lg tracking-wider text-dark-on-surface uppercase flex items-center gap-1">
-              PATRA
-              <span
-                className="inline-block w-1.5 h-1.5 rounded-full bg-dark-primary-container"
-                aria-hidden="true"
-              />
-            </span>
+            Let&apos;s Work
           </a>
 
           <button
             type="button"
-            id="mobile-menu-toggle"
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label="Toggle navigation menu"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 text-dark-on-surface hover:bg-dark-primary-container/45 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-slide-menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-[#171044]/75 border border-[#B44CFF]/30 text-white hover:border-[#D18BFF]/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
           >
-            {mobileMenuOpen ? (
+            {menuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
             ) : (
               <Menu className="w-5 h-5" aria-hidden="true" />
             )}
           </button>
         </div>
-
-        {mobileMenuOpen && (
-          <nav
-            id="mobile-nav-drawer"
-            aria-label="Mobile Navigation"
-            className="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-dark-outline-variant bg-dark-surface-container flex flex-col gap-gutter-xs"
-          >
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  onClick={handleNavClick}
-                  className={`py-2 font-label text-label-lg transition-colors duration-state-change ${
-                    isActive
-                      ? 'text-dark-primary'
-                      : 'text-dark-on-surface-variant hover:text-dark-on-surface'
-                  }`}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-            <a
-              href="#contact"
-              onClick={handleNavClick}
-              className="mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg hover:bg-violet-glow transition-colors duration-state-change"
-            >
-              Let&apos;s Connect
-            </a>
-          </nav>
-        )}
       </div>
+
+      {/* Smooth Animated Mobile / Tablet Drawer Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-slide-menu"
+            aria-label="Mobile Navigation"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden border-t border-purple-400/20 bg-[#0d0a2c]/95 backdrop-blur-xl px-4 py-4 shadow-2xl"
+          >
+            <div className="max-w-6xl mx-auto flex flex-col gap-1">
+              {DESKTOP_NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                      isActive
+                        ? 'bg-gradient-to-r from-[#812BFF]/30 to-[#B44CFF]/15 text-white border border-[#B44CFF]/40'
+                        : 'text-[#C9C5E8] hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
+              <a
+                href={PORTFOLIO_DATA.owner.githubProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="mt-2 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#D18BFF] bg-[#171044]/70 border border-[#B44CFF]/25 hover:border-[#D18BFF]/50 text-center transition-colors"
+              >
+                GitHub Profile
+              </a>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

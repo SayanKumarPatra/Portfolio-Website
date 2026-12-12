@@ -2,35 +2,85 @@
 <html lang="en" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SAYAN KUMAR PATRA — Personal Portfolio &amp; Digital Project Showcase</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sayan Kumar Patra — Web Developer &amp; Digital Product Portfolio</title>
     <meta
       name="description"
-      content="Personal portfolio and digital project showcase of Sayan Kumar Patra — Full-Stack Web Developer and UI/UX focused engineer."
+      content="Portfolio of Sayan Kumar Patra — Web Developer building modern, responsive web applications, educational platforms, and digital experiences."
     />
+    <meta name="author" content="Sayan Kumar Patra" />
+    <meta name="theme-color" content="#090923" />
+    <link rel="canonical" href="https://sayankumarpatra.web.app/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="SAYAN KUMAR PATRA — Personal Portfolio" />
+    <meta property="og:site_name" content="Sayan Kumar Patra" />
+    <meta property="og:url" content="https://sayankumarpatra.web.app/" />
+    <meta
+      property="og:title"
+      content="Sayan Kumar Patra — Web Developer &amp; Digital Product Portfolio"
+    />
     <meta
       property="og:description"
-      content="Explore web applications, software projects, technical skills, and engineering case studies by Sayan Kumar Patra."
+      content="Explore responsive web applications, educational platforms, technical skills, and GitHub projects by Sayan Kumar Patra."
     />
+    <meta
+      property="og:image"
+      content="https://sayankumarpatra.web.app/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png"
+    />
+
+    <!-- Twitter / X Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Sayan Kumar Patra — Web Developer &amp; Digital Product Portfolio"
+    />
+    <meta
+      name="twitter:description"
+      content="Explore responsive web applications, educational platforms, technical skills, and GitHub projects by Sayan Kumar Patra."
+    />
+    <meta
+      name="twitter:image"
+      content="https://sayankumarpatra.web.app/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png"
+    />
+
+    <!-- Typography: Plus Jakarta Sans (Display & UI) + Outfit (Headlines) + Source Code Pro (Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Sayan Kumar Patra",
-        "jobTitle": "Full-Stack Web Developer"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://sayankumarpatra.web.app/#person",
+            "name": "Sayan Kumar Patra",
+            "url": "https://sayankumarpatra.web.app/",
+            "sameAs": ["https://github.com/SayanKumarPatra"],
+            "jobTitle": "Web Developer",
+            "description": "Web Developer and Technology Enthusiast building modern, responsive web applications and educational platforms."
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://sayankumarpatra.web.app/#website",
+            "url": "https://sayankumarpatra.web.app/",
+            "name": "Sayan Kumar Patra — Personal Portfolio",
+            "publisher": {
+              "@id": "https://sayankumarpatra.web.app/#person"
+            }
+          }
+        ]
       }
     </script>
   </head>
-  <body class="bg-dark-surface-container-lowest text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
+  <body class="bg-[#090923] text-white font-body antialiased selection:bg-[#812BFF] selection:text-white overflow-x-hidden">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

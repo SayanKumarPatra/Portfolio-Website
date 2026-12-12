@@ -1,93 +1,90 @@
+import { MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { GitHubSection } from './components/GitHubSection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ResumeGithubSection } from './components/ResumeGithubSection';
+import { ServicesSection } from './components/ServicesSection';
 import { SkillsSection } from './components/SkillsSection';
-import { TechStrip } from './components/TechStrip';
-import type { ProjectItem } from './config/portfolio';
+import { StatsBar } from './components/StatsBar';
+import { WorkflowSection } from './components/WorkflowSection';
+import type { FeaturedProject } from './config/portfolio';
+import { useGitHubRepos } from './hooks/useGitHubRepos';
 
-const SECTION_IDS = ['home', 'about', 'skills', 'projects', 'resume', 'contact'] as const;
+const SECTION_IDS = [
+  'home',
+  'services',
+  'projects',
+  'about',
+  'skills',
+  'workflow',
+  'github',
+  'contact',
+] as const;
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
+  const [contactSubject, setContactSubject] = useState<string>('');
+  const { repos, loading, error } = useGitHubRepos();
 
   useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
+    const elements = SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
 
-    if (sections.length === 0) return;
+    if (elements.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+
         if (visible.length > 0 && visible[0].target.id) {
           setActiveSection(visible[0].target.id);
         }
       },
       {
-        rootMargin: '-20% 0px -55% 0px',
+        rootMargin: '-18% 0px -58% 0px',
         threshold: [0.1, 0.25, 0.5],
       }
     );
 
-    sections.forEach((section) => observer.observe(section));
+    elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
-  const handleOpenTemplateModal = () => {
-    setSelectedProject(null);
-    setModalOpen(true);
-  };
-
-  const handleSelectProject = (project: ProjectItem) => {
-    setSelectedProject(project);
-    setModalOpen(true);
-  };
-
-  const handleCloseModal = () => {
-    setModalOpen(false);
-    setSelectedProject(null);
-  };
-
   return (
-    <div className="min-h-screen flex flex-col bg-dark-surface-container-lowest text-dark-on-surface font-body">
-      {/* Unified Hero & Sticky Top Navigation Wrapper */}
-      <div className="hero-atmosphere border-b border-dark-outline-variant">
+    <MotionConfig reducedMotion="user">
+      <div className="portfolio-canvas min-h-screen flex flex-col text-white selection:bg-[#812BFF] selection:text-white">
         <Header activeSection={activeSection} />
-        <Hero />
-      </div>
 
-      {/* Technologies I Work With Strip */}
-      <TechStrip />
+        <main className="flex-1">
+          <Hero />
+          <StatsBar repoCount={repos.length} loadingRepos={loading} />
+          <ServicesSection onSelectService={(service) => setContactSubject(service)} />
+          <ProjectsSection repos={repos} onSelectProject={setSelectedProject} />
+          <AboutSection />
+          <SkillsSection />
+          <WorkflowSection />
+          <GitHubSection repos={repos} loading={loading} error={error} />
+          <ContactSection prefilledSubject={contactSubject} />
+        </main>
 
-      <main className="flex-1">
-        <AboutSection />
-        <SkillsSection />
-        <ProjectsSection
-          onOpenCaseStudyTemplate={handleOpenTemplateModal}
-          onSelectProject={handleSelectProject}
+        <Footer />
+        <MobileBottomNav activeSection={activeSection} />
+
+        <CaseStudyModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
         />
-        <ResumeGithubSection />
-        <ContactSection />
-      </main>
-
-      <Footer />
-
-      <CaseStudyModal
-        open={modalOpen}
-        project={selectedProject}
-        onClose={handleCloseModal}
-      />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

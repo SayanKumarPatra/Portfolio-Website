@@ -1,108 +1,256 @@
 export type ProjectCategory =
   | 'All'
-  | 'Web Development'
-  | 'Web Applications'
-  | 'Educational Platforms'
-  | 'E-commerce Projects'
-  | 'Personal Projects'
-  | 'Other Technical Projects';
+  | 'Educational Platform'
+  | 'Web Application'
+  | 'E-Commerce'
+  | 'Open Source';
 
-export type SkillIconName =
-  | 'atom'
-  | 'wind'
-  | 'file-code-2'
-  | 'zap'
-  | 'flame'
-  | 'pen-tool'
-  | 'git-branch';
-
-export interface SkillItem {
-  name: string;
-  category: string;
-  icon: SkillIconName;
-  showOnMobile?: boolean;
-}
-
-export interface ProjectItem {
+export interface ServiceItem {
   id: string;
   title: string;
+  shortSubtitle: string;
+  points: string[];
+  icon: 'laptop' | 'layers' | 'graduation-cap' | 'rocket';
+}
+
+export interface FeaturedProject {
+  id: string;
+  name: string;
+  repoMatchKey?: string;
   category: Exclude<ProjectCategory, 'All'>;
   description: string;
-  coverImage?: string;
   technologies: string[];
   liveUrl?: string;
-  githubUrl?: string;
-  caseStudy?: {
-    problemStatement: string;
-    architecture: string;
-    challenges: string;
-  };
+  githubUrl: string;
+  previewType: 'bca' | 'giftkart' | 'portfolio' | 'github';
+  highlights?: string[];
 }
 
-export interface TimelineItem {
-  id: string;
-  type: 'education' | 'experience';
+export interface SkillGroup {
+  category: string;
+  skills: Array<{
+    name: string;
+    role: string;
+  }>;
+}
+
+export interface WorkflowStep {
+  step: string;
   title: string;
-  organization: string;
-  period: string;
-  description: string;
+  summary: string;
+  icon: 'compass' | 'palette' | 'code' | 'shield-check' | 'rocket' | 'wrench';
 }
 
-export interface TestimonialItem {
-  id: string;
-  name: string;
-  role: string;
-  organization: string;
-  quote: string;
+export interface SocialLinkItem {
+  id: 'email' | 'github' | 'linkedin' | 'facebook' | 'instagram' | 'whatsapp';
+  label: string;
+  url: string;
+  displayValue: string;
 }
 
-export interface PortfolioConfig {
-  ownerName: string;
-  portraitUrl: string;
-  githubUsername: string;
-  resumeUrl: string;
-  bookingUrl: string;
-  techStrip: Array<{ name: string; icon: SkillIconName }>;
-  skills: SkillItem[];
-  categories: ProjectCategory[];
-  projects: ProjectItem[];
-  timeline: TimelineItem[];
-  testimonials: TestimonialItem[];
-}
+export const PORTFOLIO_DATA = {
+  owner: {
+    firstName: 'SAYAN',
+    lastName: 'KUMAR PATRA',
+    fullName: 'SAYAN KUMAR PATRA',
+    badgeText: 'Web Developer | Technology Enthusiast',
+    headline: 'Designing Digital Experiences That Users Love.',
+    description:
+      'I build modern, responsive and user-friendly web applications for students, educators and businesses.',
+    websiteUrl: 'https://sayankumarpatra.web.app',
+    githubUsername: 'SayanKumarPatra',
+    githubProfileUrl: 'https://github.com/SayanKumarPatra',
+    portfolioRepoUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
+    portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
+    resumeUrl: '', // Set to '/cv/resume.pdf' once a PDF is added to /public/cv/
+  },
 
-export const PORTFOLIO_CONFIG: PortfolioConfig = {
-  ownerName: 'SAYAN KUMAR PATRA',
-  portraitUrl:
-    '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
-  githubUsername: '',
-  resumeUrl: '',
-  bookingUrl: '',
-  techStrip: [
-    { name: 'React', icon: 'atom' },
-    { name: 'TypeScript', icon: 'file-code-2' },
-    { name: 'Tailwind CSS', icon: 'wind' },
-    { name: 'Vite', icon: 'zap' },
-    { name: 'Firebase', icon: 'flame' },
-    { name: 'Git', icon: 'git-branch' },
-  ],
-  skills: [
-    { name: 'React', category: 'Frontend', icon: 'atom', showOnMobile: true },
-    { name: 'Tailwind CSS', category: 'Styling', icon: 'wind', showOnMobile: true },
-    { name: 'TypeScript', category: 'Language', icon: 'file-code-2', showOnMobile: true },
-    { name: 'Vite', category: 'Build Tool', icon: 'zap', showOnMobile: false },
-    { name: 'Firebase Hosting', category: 'Platform', icon: 'flame', showOnMobile: true },
-    { name: 'Lucide Icons', category: 'Design Tool', icon: 'pen-tool', showOnMobile: false },
-  ],
-  categories: [
-    'All',
-    'Web Development',
-    'Web Applications',
-    'Educational Platforms',
-    'E-commerce Projects',
-    'Personal Projects',
-    'Other Technical Projects',
-  ],
-  projects: [],
-  timeline: [],
-  testimonials: [],
+  services: [
+    {
+      id: 'web-development',
+      title: 'Web Development',
+      shortSubtitle: 'Responsive & Modern Website',
+      points: ['Responsive Website', 'Modern Web Application'],
+      icon: 'laptop',
+    },
+    {
+      id: 'ui-ux-design',
+      title: 'UI/UX Design',
+      shortSubtitle: 'Clean & User-friendly Design',
+      points: ['Modern User Interface', 'User-Friendly Experience'],
+      icon: 'layers',
+    },
+    {
+      id: 'educational-platform',
+      title: 'Educational Platform',
+      shortSubtitle: 'Educational Web System',
+      points: ['Online Study System', 'Digital Learning Platform'],
+      icon: 'graduation-cap',
+    },
+    {
+      id: 'deployment-hosting',
+      title: 'Deployment & Hosting',
+      shortSubtitle: 'Firebase, Vercel & More',
+      points: ['Firebase Hosting', 'Vercel Deployment', 'Website Maintenance'],
+      icon: 'rocket',
+    },
+  ] as ServiceItem[],
+
+  featuredProjects: [
+    {
+      id: 'bca-study-point',
+      name: 'BCA Study Point',
+      repoMatchKey: 'bca',
+      category: 'Educational Platform',
+      description:
+        'A digital study platform built for BCA students to browse structured learning resources and academic materials cleanly across devices.',
+      technologies: ['React', 'Firebase', 'Vercel'],
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'bca',
+      highlights: [
+        'Organized semester-wise study access',
+        'Mobile-friendly reading & navigation',
+        'Hosted cloud delivery for fast loading',
+      ],
+    },
+    {
+      id: 'giftkart',
+      name: 'GiftKart',
+      repoMatchKey: 'giftkart',
+      category: 'E-Commerce',
+      description:
+        'A responsive e-commerce web interface focused on intuitive product browsing, category discovery, and smooth storefront interaction.',
+      technologies: ['React', 'Tailwind CSS', 'JavaScript'],
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'giftkart',
+      highlights: [
+        'Responsive storefront layout',
+        'Clean product presentation & navigation',
+        'Component-driven frontend architecture',
+      ],
+    },
+    {
+      id: 'portfolio-website',
+      name: 'Personal Portfolio Website',
+      repoMatchKey: 'portfolio',
+      category: 'Web Application',
+      description:
+        'My live developer portfolio showcasing digital projects, technical capabilities, live GitHub integration, and responsive dark glass UI.',
+      technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Firebase'],
+      liveUrl: 'https://sayankumarpatra.web.app',
+      githubUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
+      previewType: 'portfolio',
+      highlights: [
+        'Mobile-first dark indigo glassmorphism system',
+        'Live GitHub public repository sync',
+        'Automated CI/CD with GitHub Actions & Firebase Hosting',
+      ],
+    },
+  ] as FeaturedProject[],
+
+  skillGroups: [
+    {
+      category: 'Core Web & Languages',
+      skills: [
+        { name: 'HTML', role: 'Semantic Markup' },
+        { name: 'CSS', role: 'Layouts & Styling' },
+        { name: 'JavaScript', role: 'Interactive Logic' },
+        { name: 'TypeScript', role: 'Type-Safe Code' },
+      ],
+    },
+    {
+      category: 'Frameworks & Interface',
+      skills: [
+        { name: 'React', role: 'Component UI' },
+        { name: 'Tailwind CSS', role: 'Design System' },
+        { name: 'Responsive Web Design', role: 'Mobile-First UX' },
+      ],
+    },
+    {
+      category: 'Cloud, Hosting & Workflow',
+      skills: [
+        { name: 'Firebase', role: 'Hosting & Backend' },
+        { name: 'Vercel', role: 'Web Deployment' },
+        { name: 'Git & GitHub', role: 'Version Control' },
+      ],
+    },
+  ] as SkillGroup[],
+
+  workflow: [
+    {
+      step: '01',
+      title: 'Planning',
+      summary: 'Defining project goals, target users, page structure, and technical scope.',
+      icon: 'compass',
+    },
+    {
+      step: '02',
+      title: 'UI/UX Design',
+      summary: 'Crafting clean layouts, visual hierarchy, and intuitive mobile-first interactions.',
+      icon: 'palette',
+    },
+    {
+      step: '03',
+      title: 'Development',
+      summary: 'Building modular, responsive components with clean React, TypeScript, and CSS.',
+      icon: 'code',
+    },
+    {
+      step: '04',
+      title: 'Testing',
+      summary: 'Checking cross-device responsiveness, accessibility, links, and build stability.',
+      icon: 'shield-check',
+    },
+    {
+      step: '05',
+      title: 'Deployment',
+      summary: 'Publishing production builds via Firebase Hosting, Vercel, and GitHub workflows.',
+      icon: 'rocket',
+    },
+    {
+      step: '06',
+      title: 'Maintenance',
+      summary: 'Keeping dependencies healthy, refining performance, and shipping improvements.',
+      icon: 'wrench',
+    },
+  ] as WorkflowStep[],
+
+  socials: [
+    {
+      id: 'github',
+      label: 'GitHub',
+      url: 'https://github.com/SayanKumarPatra',
+      displayValue: 'github.com/SayanKumarPatra',
+    },
+    {
+      id: 'email',
+      label: 'Email',
+      url: '',
+      displayValue: 'Add email in config',
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      url: '',
+      displayValue: 'Add LinkedIn URL in config',
+    },
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      url: '',
+      displayValue: 'Add Facebook URL in config',
+    },
+    {
+      id: 'instagram',
+      label: 'Instagram',
+      url: '',
+      displayValue: 'Add Instagram URL in config',
+    },
+    {
+      id: 'whatsapp',
+      label: 'WhatsApp',
+      url: '',
+      displayValue: 'Add WhatsApp link in config',
+    },
+  ] as SocialLinkItem[],
 };
