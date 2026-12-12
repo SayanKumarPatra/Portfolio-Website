@@ -73,7 +73,7 @@ export interface PortfolioConfig {
 export const PORTFOLIO_CONFIG: PortfolioConfig = {
   ownerName: 'SAYAN KUMAR PATRA',
   portraitUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrC4eg2-j4DIbIUMfyXk0UfuzuMTCvdIP27qY23f6rJm8giMk1fjhT7QZqjm5C7X8N_AWsW9OYPo47sIhOR8HkC6F1-hsE2OpbMiiUPzR0EQF7u-lIaWaLQ5j7IrP-PFsCDZ5vgqXT9WaKV7kZmPapYm6o4F0XoKvEaCq-TMSpbHFvAZgr1HGgtm-J9mqeKXwziQGNAFHVp_cdi8P8Yb8XuM3c8MFJA5WIKcysVH5xafaKFyuy-a1f9PwQ',
+    '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
   githubUsername: '',
   resumeUrl: '',
   bookingUrl: '',
