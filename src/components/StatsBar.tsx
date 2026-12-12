@@ -1,6 +1,7 @@
 import { Code2, GraduationCap, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 import { SocialIconsRow } from './SocialIconsRow';
 
 interface StatsBarProps {
@@ -9,6 +10,7 @@ interface StatsBarProps {
 }
 
 export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
+  const { t } = useLanguage();
   const totalSkillsCount =
     PORTFOLIO_DATA.technicalSkills.length + PORTFOLIO_DATA.professionalSkills.length;
 
@@ -20,17 +22,17 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
         : repoCount > 0
           ? `${repoCount}`
           : `${PORTFOLIO_DATA.featuredProjects.length}+`,
-      label: repoCount > 0 ? 'GitHub Repos' : 'Projects',
+      label: repoCount > 0 ? t.stats.githubRepos : t.stats.projects,
     },
     {
       icon: Layers,
       value: `${totalSkillsCount}`,
-      label: 'Skills',
+      label: t.stats.skills,
     },
     {
       icon: GraduationCap,
-      value: 'BCA',
-      label: PORTFOLIO_DATA.owner.semester,
+      value: t.stats.degreeShort,
+      label: t.stats.semester,
     },
   ];
 
@@ -44,7 +46,7 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
         transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-4xl mx-auto glass-card rounded-2xl grid grid-cols-3 divide-x divide-[#B44CFF]/25"
+        className="w-full max-w-4xl mx-auto glass-card rounded-2xl grid grid-cols-3 divide-x divide-[var(--border-subtle)]"
       >
         {stats.map((item) => {
           const IconComponent = item.icon;
@@ -54,13 +56,13 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
               className="px-2 py-3 sm:px-5 sm:py-4 flex flex-col items-center justify-center text-center gap-0.5 sm:gap-1"
             >
               <IconComponent
-                className="w-4 h-4 sm:w-5 sm:h-5 text-[#D18BFF] mb-0.5"
+                className="w-4 h-4 sm:w-5 sm:h-5 text-[var(--accent-text)] mb-0.5"
                 aria-hidden="true"
               />
-              <span className="font-display font-bold text-base sm:text-2xl text-white tabular-nums leading-tight">
+              <span className="font-display font-bold text-base sm:text-2xl text-[var(--text-main)] tabular-nums leading-tight">
                 {item.value}
               </span>
-              <span className="text-[11px] sm:text-xs font-medium text-[#C9C5E8] leading-snug">
+              <span className="text-[11px] sm:text-xs font-medium text-[var(--text-muted)] leading-snug">
                 {item.label}
               </span>
             </div>

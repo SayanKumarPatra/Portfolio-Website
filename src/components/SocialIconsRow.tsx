@@ -34,12 +34,17 @@ function BrandGlyph({ id, className }: { id: SocialProfile['id']; className: str
 }
 
 const BRAND_COLORS: Record<SocialProfile['id'], string> = {
-  facebook: 'bg-[#1877F2]/20 border-[#1877F2]/45 text-[#60A5FA] hover:bg-[#1877F2]/35',
-  instagram: 'bg-[#E1306C]/20 border-[#E1306C]/45 text-[#F472B6] hover:bg-[#E1306C]/35',
-  youtube: 'bg-[#FF0000]/20 border-[#FF0000]/45 text-[#F87171] hover:bg-[#FF0000]/35',
-  github: 'bg-white/10 border-white/25 text-white hover:bg-white/20',
-  linkedin: 'bg-[#0A66C2]/20 border-[#0A66C2]/45 text-[#60A5FA] hover:bg-[#0A66C2]/35',
-  x: 'bg-white/10 border-white/25 text-white hover:bg-white/20',
+  facebook:
+    'bg-[#1877F2]/12 border-[#1877F2]/30 text-[#1877F2] hover:bg-[#1877F2]/20 dark:bg-[#1877F2]/20 dark:border-[#1877F2]/45 dark:text-[#60A5FA] dark:hover:bg-[#1877F2]/35',
+  instagram:
+    'bg-[#E1306C]/12 border-[#E1306C]/30 text-[#C81E56] hover:bg-[#E1306C]/20 dark:bg-[#E1306C]/20 dark:border-[#E1306C]/45 dark:text-[#F472B6] dark:hover:bg-[#E1306C]/35',
+  youtube:
+    'bg-[#FF0000]/10 border-[#FF0000]/30 text-[#DC2626] hover:bg-[#FF0000]/18 dark:bg-[#FF0000]/20 dark:border-[#FF0000]/45 dark:text-[#F87171] dark:hover:bg-[#FF0000]/35',
+  github:
+    'bg-[#151032]/8 border-[#151032]/20 text-[#151032] hover:bg-[#151032]/15 dark:bg-white/10 dark:border-white/25 dark:text-white dark:hover:bg-white/20',
+  linkedin:
+    'bg-[#0A66C2]/12 border-[#0A66C2]/30 text-[#0A66C2] hover:bg-[#0A66C2]/20 dark:bg-[#0A66C2]/20 dark:border-[#0A66C2]/45 dark:text-[#60A5FA] dark:hover:bg-[#0A66C2]/35',
+  x: 'bg-[#151032]/8 border-[#151032]/20 text-[#151032] hover:bg-[#151032]/15 dark:bg-white/10 dark:border-white/25 dark:text-white dark:hover:bg-white/20',
 };
 
 export function SocialIconsRow({
@@ -60,10 +65,10 @@ export function SocialIconsRow({
           rel="noopener noreferrer"
           aria-label={`${social.label} — ${social.handle}`}
           title={social.label}
-          className={`${btnSize} rounded-full border inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] ${
+          className={`${btnSize} rounded-xl border inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
             colored
               ? BRAND_COLORS[social.id]
-              : 'bg-[#171044]/75 border-[#B44CFF]/30 text-[#E5E0FF] hover:border-[#D18BFF] hover:text-white hover:bg-[#812BFF]/25'
+              : 'bg-[var(--surface-subtle-bg)] border-[var(--border-subtle)] text-[var(--text-main)] hover:border-[var(--border-strong)] hover:text-[var(--accent-text)]'
           }`}
         >
           <BrandGlyph id={social.id} className={iconSize} />

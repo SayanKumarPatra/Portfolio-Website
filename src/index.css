@@ -5,52 +5,201 @@
   --color-navy-deep: #090923;
   --color-indigo-dark: #171044;
   --color-indigo-surface: #120E36;
-  --color-accent-purple: #812BFF;
-  --color-neon-violet: #B44CFF;
+  --color-accent-purple: #7C3AED;
+  --color-neon-violet: #9333EA;
   --color-highlight-lavender: #D18BFF;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #C9C5E8;
 
   --font-display: "Outfit", sans-serif;
   --font-body: "Plus Jakarta Sans", sans-serif;
   --font-mono: "Source Code Pro", monospace;
 }
 
+/* ============================================================================
+   SEMANTIC DESIGN TOKENS: LIGHT MODE (:root) & DARK MODE (.dark)
+   ============================================================================ */
+:root {
+  --canvas-bg: #F8F7FC;
+  --surface-card-bg: #FFFFFF;
+  --surface-subtle-bg: #F3F0FB;
+  --surface-elevated-bg: #FFFFFF;
+  --surface-header-scrolled: rgba(255, 255, 255, 0.92);
+  --surface-bottom-nav: rgba(255, 255, 255, 0.96);
+  --surface-footer-from: #F2EFFA;
+  --surface-footer-to: #EAE5F7;
+  --surface-overlay: rgba(15, 11, 42, 0.65);
+
+  --text-main: #151032;
+  --text-muted: #4C456E;
+  --text-subtle: #6A628C;
+
+  --accent-primary: #6D28D9;
+  --accent-primary-hover: #5B21B6;
+  --accent-text: #6D28D9;
+  --accent-text-grad-from: #6D28D9;
+  --accent-text-grad-to: #9333EA;
+  --accent-soft-bg: rgba(109, 40, 217, 0.09);
+  --accent-soft-border: rgba(109, 40, 217, 0.24);
+
+  --border-subtle: rgba(88, 56, 178, 0.14);
+  --border-strong: rgba(109, 40, 217, 0.34);
+
+  --card-shadow: 0 4px 20px -8px rgba(25, 16, 72, 0.08);
+  --card-shadow-hover: 0 10px 28px -10px rgba(109, 40, 217, 0.18);
+  --header-shadow: 0 4px 20px rgba(21, 16, 50, 0.08);
+
+  --font-active-display: "Outfit", sans-serif;
+  --font-active-body: "Plus Jakarta Sans", sans-serif;
+}
+
+.dark {
+  --canvas-bg: #090923;
+  --surface-card-bg: linear-gradient(145deg, rgba(28, 20, 76, 0.74) 0%, rgba(15, 12, 46, 0.86) 100%);
+  --surface-subtle-bg: rgba(9, 9, 35, 0.72);
+  --surface-elevated-bg: #0E0B2C;
+  --surface-header-scrolled: rgba(6, 6, 24, 0.88);
+  --surface-bottom-nav: rgba(17, 13, 53, 0.96);
+  --surface-footer-from: #0D0A2A;
+  --surface-footer-to: #090923;
+  --surface-overlay: rgba(5, 4, 24, 0.86);
+
+  --text-main: #FFFFFF;
+  --text-muted: #C9C5E8;
+  --text-subtle: rgba(201, 197, 232, 0.76);
+
+  --accent-primary: #7C3AED;
+  --accent-primary-hover: #6D28D9;
+  --accent-text: #D18BFF;
+  --accent-text-grad-from: #B44CFF;
+  --accent-text-grad-to: #D18BFF;
+  --accent-soft-bg: rgba(129, 43, 255, 0.18);
+  --accent-soft-border: rgba(180, 76, 255, 0.34);
+
+  --border-subtle: rgba(180, 76, 255, 0.24);
+  --border-strong: rgba(209, 139, 255, 0.48);
+
+  --card-shadow: 0 8px 28px -12px rgba(5, 4, 24, 0.75);
+  --card-shadow-hover: 0 12px 32px -10px rgba(124, 58, 237, 0.28);
+  --header-shadow: 0 6px 24px rgba(3, 3, 15, 0.5);
+}
+
+/* ============================================================================
+   AUTOMATIC LANGUAGE-BASED TYPOGRAPHY SYSTEM
+   - English: Outfit (Display) + Plus Jakarta Sans (Body)
+   - Bengali: Tiro Bangla (Strictly applied across all Bengali text)
+   - Hindi:   Tiro Devanagari Hindi
+   ============================================================================ */
+html[data-lang="bn"] {
+  --font-active-display: "Tiro Bangla", serif;
+  --font-active-body: "Tiro Bangla", serif;
+  --font-display: "Tiro Bangla", serif;
+  --font-body: "Tiro Bangla", serif;
+}
+
+html[data-lang="hi"] {
+  --font-active-display: "Tiro Devanagari Hindi", serif;
+  --font-active-body: "Tiro Devanagari Hindi", serif;
+  --font-display: "Tiro Devanagari Hindi", serif;
+  --font-body: "Tiro Devanagari Hindi", serif;
+}
+
 @layer base {
   html {
-    background-color: #090923;
-    color: #FFFFFF;
+    background-color: var(--canvas-bg);
+    color: var(--text-main);
     scroll-behavior: smooth;
     scroll-padding-top: 72px;
     overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
   }
 
   body {
-    background-color: #090923;
-    color: #FFFFFF;
-    font-family: var(--font-body);
+    background-color: var(--canvas-bg);
+    color: var(--text-main);
+    font-family: var(--font-active-body);
     overflow-x: clip;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-active-display);
   }
 }
 
-/* Primary Page Canvas Atmosphere */
+/* Bengali & Hindi optical rendering refinements for conjuncts, matras, and mobile legibility */
+html[data-lang="bn"] body,
+html[data-lang="bn"] button,
+html[data-lang="bn"] input,
+html[data-lang="bn"] textarea,
+html[data-lang="bn"] select {
+  font-family: "Tiro Bangla", serif;
+  letter-spacing: 0;
+  line-height: 1.65;
+}
+
+html[data-lang="bn"] h1,
+html[data-lang="bn"] h2,
+html[data-lang="bn"] h3,
+html[data-lang="bn"] h4 {
+  font-family: "Tiro Bangla", serif;
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+html[data-lang="hi"] body,
+html[data-lang="hi"] button,
+html[data-lang="hi"] input,
+html[data-lang="hi"] textarea,
+html[data-lang="hi"] select {
+  font-family: "Tiro Devanagari Hindi", serif;
+  letter-spacing: 0;
+  line-height: 1.62;
+}
+
+html[data-lang="hi"] h1,
+html[data-lang="hi"] h2,
+html[data-lang="hi"] h3,
+html[data-lang="hi"] h4 {
+  font-family: "Tiro Devanagari Hindi", serif;
+  letter-spacing: 0;
+  line-height: 1.3;
+  font-weight: 400;
+}
+
+/* ============================================================================
+   PAGE CANVAS & HERO ATMOSPHERE (LIGHT & DARK)
+   ============================================================================ */
 .portfolio-canvas {
   background:
-    radial-gradient(ellipse 75% 45% at 75% 12%, rgba(129, 43, 255, 0.28) 0%, rgba(23, 16, 68, 0.14) 55%, rgba(9, 9, 35, 0) 100%),
-    radial-gradient(ellipse 65% 40% at 20% 45%, rgba(180, 76, 255, 0.12) 0%, rgba(9, 9, 35, 0) 70%),
-    radial-gradient(ellipse 70% 45% at 80% 80%, rgba(129, 43, 255, 0.14) 0%, rgba(9, 9, 35, 0) 70%),
+    radial-gradient(ellipse 70% 40% at 80% 10%, rgba(109, 40, 217, 0.08) 0%, rgba(248, 247, 252, 0) 70%),
+    radial-gradient(ellipse 60% 35% at 15% 48%, rgba(124, 58, 237, 0.05) 0%, rgba(248, 247, 252, 0) 70%),
+    var(--canvas-bg);
+  color: var(--text-main);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark .portfolio-canvas {
+  background:
+    radial-gradient(ellipse 75% 45% at 75% 12%, rgba(129, 43, 255, 0.24) 0%, rgba(23, 16, 68, 0.14) 55%, rgba(9, 9, 35, 0) 100%),
+    radial-gradient(ellipse 65% 40% at 20% 45%, rgba(180, 76, 255, 0.11) 0%, rgba(9, 9, 35, 0) 70%),
+    radial-gradient(ellipse 70% 45% at 80% 80%, rgba(129, 43, 255, 0.12) 0%, rgba(9, 9, 35, 0) 70%),
     #090923;
 }
 
-/* Hero Section Reference Atmosphere */
 .hero-backdrop {
   background:
-    radial-gradient(circle at 76% 42%, rgba(129, 43, 255, 0.48) 0%, rgba(180, 76, 255, 0.22) 32%, rgba(23, 16, 68, 0.1) 58%, rgba(9, 9, 35, 0) 78%),
+    radial-gradient(circle at 78% 40%, rgba(109, 40, 217, 0.12) 0%, rgba(139, 92, 246, 0.05) 38%, rgba(248, 247, 252, 0) 72%),
+    linear-gradient(155deg, #F8F7FC 0%, #F1ECFE 55%, #EBE4FD 100%);
+}
+
+.dark .hero-backdrop {
+  background:
+    radial-gradient(circle at 76% 42%, rgba(129, 43, 255, 0.42) 0%, rgba(180, 76, 255, 0.2) 32%, rgba(23, 16, 68, 0.1) 58%, rgba(9, 9, 35, 0) 78%),
     linear-gradient(155deg, #090923 0%, #140D3A 52%, #1C1152 100%);
 }
 
-/* Portrait Seamless 4-Edge & Corner Blending (Preserves face, hair, glasses, attire 100% sharp) */
-.hero-portrait-mask {
+/* Portrait Seamless 4-Edge & Corner Blending on Dark Mode; Clean Framing on Light Mode */
+.dark .hero-portrait-mask {
   -webkit-mask-image:
     radial-gradient(ellipse 68% 66% at 50% 45%, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0.78) 74%, rgba(0, 0, 0, 0.24) 90%, rgba(0, 0, 0, 0) 100%),
     linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 5%, rgba(0, 0, 0, 1) 12%, rgba(0, 0, 0, 1) 66%, rgba(0, 0, 0, 0.52) 84%, rgba(0, 0, 0, 0) 100%),
@@ -63,56 +212,174 @@
   mask-composite: intersect, intersect;
 }
 
-/* Dark Purple Glassmorphism Card */
+/* ============================================================================
+   SURFACE CARDS (DUAL THEME)
+   ============================================================================ */
 .glass-card {
-  background: linear-gradient(145deg, rgba(28, 20, 76, 0.72) 0%, rgba(15, 12, 46, 0.82) 100%);
-  border: 1px solid rgba(180, 76, 255, 0.26);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow:
-    0 8px 32px -12px rgba(5, 4, 24, 0.75),
-    inset 0 1px 0 0 rgba(209, 139, 255, 0.14);
+  background: var(--surface-card-bg);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
+  transition: background-color 200ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
 .glass-card-interactive {
-  background: linear-gradient(145deg, rgba(28, 20, 76, 0.72) 0%, rgba(15, 12, 46, 0.82) 100%);
-  border: 1px solid rgba(180, 76, 255, 0.26);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow:
-    0 8px 32px -12px rgba(5, 4, 24, 0.75),
-    inset 0 1px 0 0 rgba(209, 139, 255, 0.14);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease-out, box-shadow 180ms ease-out;
+  background: var(--surface-card-bg);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--card-shadow);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), border-color 160ms ease, box-shadow 160ms ease, background-color 200ms ease;
 }
 
 .glass-card-interactive:hover {
-  border-color: rgba(209, 139, 255, 0.52);
-  box-shadow:
-    0 12px 36px -10px rgba(129, 43, 255, 0.32),
-    inset 0 1px 0 0 rgba(209, 139, 255, 0.24);
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
   transform: translateY(-2px);
 }
 
-/* Primary Purple Gradient Button */
-.btn-purple-gradient {
-  background: linear-gradient(95deg, #812BFF 0%, #B44CFF 100%);
-  box-shadow: 0 8px 24px -6px rgba(129, 43, 255, 0.58);
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), filter 150ms ease-out, box-shadow 150ms ease-out;
+.surface-subtle {
+  background-color: var(--surface-subtle-bg);
+  border: 1px solid var(--border-subtle);
 }
 
-.btn-purple-gradient:hover {
-  filter: brightness(1.08);
-  box-shadow: 0 10px 28px -4px rgba(180, 76, 255, 0.65);
-  transform: translateY(-1px);
+/* ============================================================================
+   CONSISTENT PROFESSIONAL BUTTON SYSTEM
+   Primary | Secondary | Outline | Icon — Balanced, Clean, Dual-Theme Contrast
+   ============================================================================ */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.55rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--accent-primary);
+  border: 1px solid transparent;
+  color: #FFFFFF;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 10px -2px rgba(109, 40, 217, 0.35);
+  transition: background-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease;
 }
 
-.btn-purple-gradient:active {
+.btn-primary:hover {
+  background-color: var(--accent-primary-hover);
+  box-shadow: 0 4px 14px -2px rgba(109, 40, 217, 0.42);
+}
+
+.btn-primary:active {
   transform: scale(0.98);
 }
 
-/* Purple Gradient Text Accent */
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.55rem 1.2rem;
+  border-radius: 0.75rem;
+  background-color: var(--accent-soft-bg);
+  border: 1px solid var(--accent-soft-border);
+  color: var(--accent-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-secondary:hover {
+  border-color: var(--border-strong);
+  background-color: rgba(109, 40, 217, 0.16);
+}
+
+.dark .btn-secondary:hover {
+  background-color: rgba(124, 58, 237, 0.28);
+  color: #FFFFFF;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 42px;
+  padding: 0.55rem 1.2rem;
+  border-radius: 0.75rem;
+  background-color: var(--surface-subtle-bg);
+  border: 1px solid var(--border-strong);
+  color: var(--text-main);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent-primary);
+  background-color: var(--accent-soft-bg);
+}
+
+.btn-outline:active {
+  transform: scale(0.98);
+}
+
+.btn-outline:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 0.75rem;
+  background-color: var(--surface-subtle-bg);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-icon:hover {
+  border-color: var(--border-strong);
+  color: var(--accent-text);
+  background-color: var(--accent-soft-bg);
+}
+
+.btn-icon:active {
+  transform: scale(0.96);
+}
+
+.btn-icon:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+}
+
+/* Text Accents */
 .text-purple-accent {
-  background: linear-gradient(95deg, #B44CFF 0%, #D18BFF 100%);
+  background: linear-gradient(95deg, var(--accent-text-grad-from) 0%, var(--accent-text-grad-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

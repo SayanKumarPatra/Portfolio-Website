@@ -1,56 +1,63 @@
-import { Menu, X } from 'lucide-react';
+import { Check, ChevronDown, Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
+import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
+import { LANGUAGE_OPTIONS, type LanguageCode } from '../i18n/translations';
 
 interface HeaderProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
 }
 
-const DESKTOP_NAV_ITEMS = [
-  { id: 'home', label: 'Home', href: '#home', match: ['home'] },
-  { id: 'about', label: 'About', href: '#about', match: ['about'] },
-  { id: 'story', label: 'Story', href: '#story', match: ['story'] },
-  {
-    id: 'education',
-    label: 'Education',
-    href: '#education',
-    match: ['education', 'results', 'certifications'],
-  },
-  { id: 'experience', label: 'Experience', href: '#experience', match: ['experience'] },
-  { id: 'skills', label: 'Skills', href: '#skills', match: ['skills'] },
-  {
-    id: 'projects',
-    label: 'Projects',
-    href: '#projects',
-    match: ['projects', 'achievements', 'vision'],
-  },
-  { id: 'drawing', label: 'Art', href: '#drawing', match: ['drawing'] },
-  { id: 'contact', label: 'Contact', href: '#contact', match: ['contact'] },
-];
-
-const MOBILE_DRAWER_ITEMS = [
-  { id: 'home', label: 'Home', href: '#home' },
-  { id: 'about', label: 'About Me', href: '#about' },
-  { id: 'story', label: 'My Story', href: '#story' },
-  { id: 'education', label: 'Education', href: '#education' },
-  { id: 'results', label: 'Academic Results', href: '#results' },
-  { id: 'certifications', label: 'Certifications', href: '#certifications' },
-  { id: 'experience', label: 'Experience', href: '#experience' },
-  { id: 'skills', label: 'Skills', href: '#skills' },
-  { id: 'projects', label: 'Projects', href: '#projects' },
-  { id: 'achievements', label: 'Achievements', href: '#achievements' },
-  { id: 'drawing', label: 'Drawing & Art', href: '#drawing' },
-  { id: 'vision', label: 'My Vision', href: '#vision' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
-];
-
 export function Header({ activeSection, onNavigate }: HeaderProps) {
+  const { theme, toggleTheme } = useTheme();
+  const { language, setLanguage, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 0 : false
   );
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
+
+  const desktopNavItems = [
+    { id: 'home', label: t.nav.home, href: '#home', match: ['home'] },
+    { id: 'about', label: t.nav.about, href: '#about', match: ['about'] },
+    { id: 'story', label: t.nav.story, href: '#story', match: ['story'] },
+    {
+      id: 'education',
+      label: t.nav.education,
+      href: '#education',
+      match: ['education', 'results', 'certifications'],
+    },
+    { id: 'experience', label: t.nav.experience, href: '#experience', match: ['experience'] },
+    { id: 'skills', label: t.nav.skills, href: '#skills', match: ['skills'] },
+    {
+      id: 'projects',
+      label: t.nav.projects,
+      href: '#projects',
+      match: ['projects', 'achievements', 'vision'],
+    },
+    { id: 'drawing', label: t.nav.drawing, href: '#drawing', match: ['drawing'] },
+    { id: 'contact', label: t.nav.contact, href: '#contact', match: ['contact'] },
+  ];
+
+  const mobileDrawerItems = [
+    { id: 'home', label: t.nav.home, href: '#home' },
+    { id: 'about', label: t.nav.aboutFull, href: '#about' },
+    { id: 'story', label: t.nav.storyFull, href: '#story' },
+    { id: 'education', label: t.nav.education, href: '#education' },
+    { id: 'results', label: t.nav.results, href: '#results' },
+    { id: 'certifications', label: t.nav.certifications, href: '#certifications' },
+    { id: 'experience', label: t.nav.experience, href: '#experience' },
+    { id: 'skills', label: t.nav.skills, href: '#skills' },
+    { id: 'projects', label: t.nav.projects, href: '#projects' },
+    { id: 'achievements', label: t.nav.achievements, href: '#achievements' },
+    { id: 'drawing', label: t.nav.drawingFull, href: '#drawing' },
+    { id: 'vision', label: t.nav.vision, href: '#vision' },
+    { id: 'contact', label: t.nav.contact, href: '#contact' },
+  ];
 
   useEffect(() => {
     const updateScrollState = () => {
@@ -64,34 +71,52 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menuOpen) {
+      if (event.key === 'Escape') {
         setMenuOpen(false);
+        setLangOpen(false);
+      }
+    };
+    const onClickOutside = (event: MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
+        setLangOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [menuOpen]);
+    document.addEventListener('mousedown', onClickOutside);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onClickOutside);
+    };
+  }, []);
 
   const handleLinkClick = (sectionId: string) => {
     onNavigate(sectionId);
     setMenuOpen(false);
   };
 
+  const handleSelectLanguage = (code: LanguageCode) => {
+    setLanguage(code);
+    setLangOpen(false);
+  };
+
+  const activeLangMeta =
+    LANGUAGE_OPTIONS.find((opt) => opt.code === language) ?? LANGUAGE_OPTIONS[0];
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-40 transition-[background-color,backdrop-filter,box-shadow] duration-300 ease-out ${
+      className={`fixed top-0 inset-x-0 z-40 transition-[background-color,backdrop-filter,box-shadow,border-color] duration-300 ease-out ${
         isScrolled
-          ? 'bg-[#060618]/85 backdrop-blur-xl shadow-[0_6px_24px_rgba(3,3,15,0.5)]'
-          : 'bg-transparent backdrop-blur-none shadow-none'
+          ? 'bg-[var(--surface-header-scrolled)] backdrop-blur-xl shadow-[var(--header-shadow)] border-b border-[var(--border-subtle)]'
+          : 'bg-transparent backdrop-blur-none shadow-none border-b border-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[68px] flex items-center justify-between gap-3">
-        {/* Left Official Brand Logo */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[68px] flex items-center justify-between gap-2.5 sm:gap-3">
+        {/* Left Official Brand Logo (Adaptive high-contrast dark indigo mount in Light Mode so white PNG logo stays 100% authentic and legible) */}
         <a
           href="#home"
           onClick={() => handleLinkClick('home')}
-          aria-label="Sayan Kumar Patra — Back to top"
-          className="inline-flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg py-1"
+          aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
+          className="inline-flex items-center shrink-0 rounded-xl bg-[#161042] px-2.5 py-1.5 shadow-sm dark:bg-transparent dark:px-0 dark:py-1 dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] transition-colors duration-200"
         >
           <img
             src={PORTFOLIO_DATA.owner.logoUrl}
@@ -99,13 +124,13 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             width={914}
             height={198}
             decoding="async"
-            className="h-8 sm:h-9 lg:h-9 w-auto max-w-[160px] sm:max-w-[190px] lg:max-w-[185px] xl:max-w-[215px] object-contain select-none"
+            className="h-7 sm:h-8 lg:h-9 w-auto max-w-[140px] sm:max-w-[175px] xl:max-w-[205px] object-contain select-none"
           />
         </a>
 
-        {/* Desktop & Laptop Navigation Menu (Visible >= 1024px) */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-4 xl:gap-6">
-          {DESKTOP_NAV_ITEMS.map((item) => {
+        {/* Desktop & Laptop Navigation Menu (>= 1024px) */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5">
+          {desktopNavItems.map((item) => {
             const isActive = item.match.includes(activeSection);
             return (
               <a
@@ -113,8 +138,10 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                 href={item.href}
                 onClick={() => handleLinkClick(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded px-1 py-0.5 ${
-                  isActive ? 'text-[#D18BFF]' : 'text-[#C9C5E8] hover:text-white'
+                className={`text-[13px] xl:text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded px-1 py-0.5 ${
+                  isActive
+                    ? 'text-[var(--accent-text)] font-semibold'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                 }`}
               >
                 {item.label}
@@ -123,28 +150,103 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
           })}
         </nav>
 
-        {/* Right Actions: Let's Connect + Mobile/Tablet Hamburger Menu */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Right Controls: Language Selector, Theme Toggle, Desktop CTA, Mobile/Tablet Menu */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Language Selector (EN / বাংলা / हिन्दी) */}
+          <div className="relative" ref={langMenuRef}>
+            <button
+              type="button"
+              aria-label={t.common.selectLanguage}
+              aria-haspopup="listbox"
+              aria-expanded={langOpen}
+              onClick={() => setLangOpen((prev) => !prev)}
+              className="h-10 px-2.5 sm:px-3 rounded-xl bg-[var(--surface-subtle-bg)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-main)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] cursor-pointer"
+            >
+              <Globe className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <span>{activeLangMeta.shortLabel}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-150 ${
+                  langOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            <AnimatePresence>
+              {langOpen && (
+                <motion.div
+                  role="listbox"
+                  aria-label={t.common.selectLanguage}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute right-0 mt-2 w-36 rounded-xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] shadow-xl p-1.5 z-50 flex flex-col gap-0.5"
+                >
+                  {LANGUAGE_OPTIONS.map((opt) => {
+                    const selected = language === opt.code;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        onClick={() => handleSelectLanguage(opt.code)}
+                        className={`w-full px-3 py-2 rounded-lg text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] font-semibold'
+                            : 'text-[var(--text-main)] hover:bg-[var(--surface-subtle-bg)]'
+                        }`}
+                      >
+                        <span>{opt.nativeLabel}</span>
+                        {selected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Dark / Light Theme Toggle Button with SVG Sun & Moon Icons */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? t.common.switchToLight : t.common.switchToDark}
+            title={theme === 'dark' ? t.common.switchToLight : t.common.switchToDark}
+            className="btn-icon"
+          >
+            {theme === 'dark' ? (
+              <Sun className="w-[18px] h-[18px] text-amber-300" aria-hidden="true" />
+            ) : (
+              <Moon className="w-[18px] h-[18px] text-[#5B21B6]" aria-hidden="true" />
+            )}
+          </button>
+
+          {/* Primary Contact CTA on wide desktop */}
           <a
             href="#contact"
             onClick={() => handleLinkClick('contact')}
-            className="hidden sm:inline-flex btn-purple-gradient items-center justify-center px-4 xl:px-5 py-2 rounded-full text-xs xl:text-sm font-semibold text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
+            className="hidden xl:inline-flex btn-primary text-xs px-4 min-h-[40px]"
           >
-            Let&apos;s Connect
+            {t.nav.letsConnect}
           </a>
 
+          {/* Hamburger Menu for Mobile & Tablet (< 1024px) */}
           <button
             type="button"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={menuOpen ? t.common.closeMenu : t.common.openMenu}
             aria-expanded={menuOpen}
             aria-controls="mobile-slide-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-transparent text-white hover:text-[#D18BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg"
+            className="lg:hidden btn-icon"
           >
             {menuOpen ? (
-              <X className="w-6 h-6" aria-hidden="true" />
+              <X className="w-5 h-5" aria-hidden="true" />
             ) : (
-              <Menu className="w-6 h-6" aria-hidden="true" />
+              <Menu className="w-5 h-5" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -159,11 +261,11 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden mx-4 mt-1 rounded-2xl bg-[#0D0A2A] border border-[#B44CFF]/25 p-3 shadow-2xl max-h-[70vh] overflow-y-auto"
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:hidden mx-4 mt-1.5 rounded-2xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] p-3 shadow-2xl max-h-[70vh] overflow-y-auto"
           >
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              {MOBILE_DRAWER_ITEMS.map((item) => {
+              {mobileDrawerItems.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
                   <a
@@ -173,8 +275,8 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                     aria-current={isActive ? 'page' : undefined}
                     className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-white bg-[#812BFF]/30 border border-[#B44CFF]/40'
-                        : 'text-[#C9C5E8] hover:text-white hover:bg-white/5'
+                        ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] border border-[var(--accent-soft-border)] font-semibold'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--surface-subtle-bg)]'
                     }`}
                   >
                     {item.label}

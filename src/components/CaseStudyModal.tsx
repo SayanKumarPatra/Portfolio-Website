@@ -2,6 +2,7 @@ import { CheckCircle2, Github, Globe, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect } from 'react';
 import type { FeaturedProject } from '../config/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 
 interface CaseStudyModalProps {
   project: FeaturedProject | null;
@@ -9,6 +10,8 @@ interface CaseStudyModalProps {
 }
 
 export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
+  const { t } = useLanguage();
+
   useEffect(() => {
     if (!project) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -34,51 +37,55 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
           onClick={(e) => {
             if (e.target === e.currentTarget) onClose();
           }}
-          className="fixed inset-0 z-50 bg-[#050418]/85 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[var(--surface-overlay)] backdrop-blur-md flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 8 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="glass-card w-full max-w-xl rounded-2xl p-5 sm:p-7 flex flex-col gap-5"
+            className="glass-card w-full max-w-xl rounded-2xl p-5 sm:p-6 flex flex-col gap-5"
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#B44CFF]/25">
+            <div className="flex items-start justify-between gap-4 pb-3.5 border-b border-[var(--border-subtle)]">
               <div>
-                <p className="text-xs font-mono text-[#D18BFF]">{project.category}</p>
+                <p className="text-xs font-medium text-[var(--accent-text)]">
+                  {t.projects.categories[project.category]}
+                </p>
                 <h3
                   id="project-modal-title"
-                  className="font-display font-bold text-xl sm:text-2xl text-white mt-0.5"
+                  className="font-display font-bold text-xl sm:text-2xl text-[var(--text-main)] mt-0.5"
                 >
                   {project.name}
                 </h3>
               </div>
               <button
                 type="button"
-                aria-label="Close project details"
+                aria-label={t.common.close}
                 onClick={onClose}
-                className="w-9 h-9 rounded-xl bg-[#090923]/75 border border-[#B44CFF]/30 flex items-center justify-center text-white hover:border-[#D18BFF] transition-colors shrink-0"
+                className="btn-icon"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 
             <div className="flex flex-col gap-4">
-              <p className="text-sm text-[#C9C5E8] leading-relaxed">{project.description}</p>
+              <p className="text-sm text-[var(--text-muted)] leading-relaxed">
+                {project.description}
+              </p>
 
               {project.highlights && project.highlights.length > 0 && (
                 <div className="flex flex-col gap-2">
-                  <h4 className="text-xs font-mono uppercase tracking-wider text-[#D18BFF]">
-                    Key Focus
+                  <h4 className="text-xs font-semibold text-[var(--accent-text)]">
+                    {t.projects.modal.keyFocus}
                   </h4>
                   <ul className="flex flex-col gap-2">
                     {project.highlights.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2.5 text-sm text-white/95"
+                        className="flex items-start gap-2.5 text-sm text-[var(--text-main)]"
                       >
                         <CheckCircle2
-                          className="w-4 h-4 text-[#B44CFF] shrink-0 mt-0.5"
+                          className="w-4 h-4 text-[var(--accent-text)] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
                         <span>{point}</span>
@@ -89,35 +96,35 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               )}
 
               <div className="flex flex-col gap-1">
-                <h4 className="text-xs font-mono uppercase tracking-wider text-[#D18BFF]">
-                  Technologies
+                <h4 className="text-xs font-semibold text-[var(--accent-text)]">
+                  {t.projects.modal.technologies}
                 </h4>
-                <p className="text-xs sm:text-sm font-mono text-[#C9C5E8]">
+                <p className="text-xs sm:text-sm font-mono text-[var(--text-muted)]">
                   {project.technologies.join(' · ')}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-[#B44CFF]/20">
+            <div className="flex flex-wrap items-center gap-2.5 pt-3.5 border-t border-[var(--border-subtle)]">
               {project.liveUrl && (
                 <a
                   href={project.liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn-purple-gradient inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white"
+                  className="btn-primary text-xs sm:text-sm"
                 >
-                  <Globe className="w-4 h-4" aria-hidden="true" />
-                  <span>Open Live Demo</span>
+                  <Globe className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>{t.projects.modal.openLiveDemo}</span>
                 </a>
               )}
               <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#090923]/75 border border-[#B44CFF]/35 text-xs sm:text-sm font-semibold text-white hover:border-[#D18BFF] transition-colors"
+                className="btn-outline text-xs sm:text-sm"
               >
-                <Github className="w-4 h-4 text-[#D18BFF]" aria-hidden="true" />
-                <span>View on GitHub</span>
+                <Github className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                <span>{t.projects.modal.viewOnGithub}</span>
               </a>
             </div>
           </motion.div>

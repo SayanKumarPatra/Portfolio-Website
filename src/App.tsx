@@ -19,10 +19,12 @@ import { StatsBar } from './components/StatsBar';
 import { StorySection } from './components/StorySection';
 import { VisionSection } from './components/VisionSection';
 import type { FeaturedProject } from './config/portfolio';
+import { LanguageProvider } from './context/LanguageContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 
-export default function App() {
-  // Active navigation state updates ONLY on explicit user click/tap (never on page scroll)
+function PortfolioShell() {
+  // Active navigation state updates strictly on explicit user click/tap (never on page scroll)
   const [activeSection, setActiveSection] = useState<string>('home');
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
   const { repos, loading } = useGitHubRepos();
@@ -33,7 +35,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="portfolio-canvas min-h-screen flex flex-col text-white selection:bg-[#812BFF] selection:text-white overflow-x-clip">
+      <div className="portfolio-canvas min-h-screen flex flex-col overflow-x-clip">
         <Header activeSection={activeSection} onNavigate={handleNavigate} />
 
         <main className="flex-1">
@@ -62,5 +64,15 @@ export default function App() {
         />
       </div>
     </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <LanguageProvider>
+        <PortfolioShell />
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }

@@ -47,13 +47,39 @@
       content="https://sayankumarpatra.web.app/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png"
     />
 
-    <!-- Typography: Outfit (Headlines) + Plus Jakarta Sans (Body & UI) + Source Code Pro (Code) -->
+    <!-- Typography: Outfit + Plus Jakarta Sans (EN), Tiro Bangla (BN), Tiro Devanagari Hindi (HI), Source Code Pro (Code) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Code+Pro:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Synchronize saved Theme & Language before first paint -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('skp-theme');
+          var theme = savedTheme === 'light' ? 'light' : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          var savedLang = localStorage.getItem('skp-lang');
+          var lang = savedLang === 'bn' || savedLang === 'hi' ? savedLang : 'en';
+          document.documentElement.lang = lang;
+          document.documentElement.setAttribute('data-lang', lang);
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+          document.documentElement.setAttribute('data-lang', 'en');
+        }
+      })();
+    </script>
 
     <!-- Schema.org Structured Data -->
     <script type="application/ld+json">
@@ -105,7 +131,7 @@
     </script>
     <meta name="google-site-verification" content="1_fxMlVpesD2iLayDwR64XJody8f301gxzH0QuWwQpI" />
   </head>
-  <body class="bg-[#090923] text-white font-body antialiased selection:bg-[#812BFF] selection:text-white overflow-x-hidden">
+  <body class="antialiased selection:bg-[#7C3AED] selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

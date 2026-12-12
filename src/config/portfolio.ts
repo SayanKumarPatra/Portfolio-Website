@@ -387,16 +387,17 @@ export const PORTFOLIO_DATA = {
   ] as ExperienceItem[],
 
   technicalSkills: [
-    { name: 'HTML', category: 'Markup', accent: '#E34F26' },
-    { name: 'CSS', category: 'Styling', accent: '#2965F1' },
-    { name: 'JavaScript', category: 'Language', accent: '#F7DF1E' },
-    { name: 'React', category: 'Frontend UI', accent: '#61DAFB' },
-    { name: 'TypeScript', category: 'Typed JS', accent: '#3178C6' },
-    { name: 'Tailwind CSS', category: 'Design System', accent: '#38BDF8' },
-    { name: 'Firebase', category: 'Hosting & Cloud', accent: '#FFCA28' },
-    { name: 'Git & GitHub', category: 'Version Control', accent: '#E5E0FF' },
-    { name: 'Vercel', category: 'Deployment', accent: '#FFFFFF' },
-    { name: 'VS Code', category: 'Editor', accent: '#007ACC' },
+    { name: 'HTML', iconKey: 'html' as const, categoryKey: 'markup' as const },
+    { name: 'CSS', iconKey: 'css' as const, categoryKey: 'styling' as const },
+    { name: 'JavaScript', iconKey: 'javascript' as const, categoryKey: 'language' as const },
+    { name: 'TypeScript', iconKey: 'typescript' as const, categoryKey: 'typedJs' as const },
+    { name: 'React', iconKey: 'react' as const, categoryKey: 'frontend' as const },
+    { name: 'Tailwind CSS', iconKey: 'tailwind' as const, categoryKey: 'designSystem' as const },
+    { name: 'Firebase', iconKey: 'firebase' as const, categoryKey: 'cloud' as const },
+    { name: 'Git', iconKey: 'git' as const, categoryKey: 'versionControl' as const },
+    { name: 'GitHub', iconKey: 'github' as const, categoryKey: 'hosting' as const },
+    { name: 'Vercel', iconKey: 'vercel' as const, categoryKey: 'deployment' as const },
+    { name: 'VS Code', iconKey: 'vscode' as const, categoryKey: 'editor' as const },
   ],
 
   professionalSkills: [

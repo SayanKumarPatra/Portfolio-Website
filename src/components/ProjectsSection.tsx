@@ -6,6 +6,7 @@ import {
   type FeaturedProject,
   type ProjectCategory,
 } from '../config/portfolio';
+import { useLanguage } from '../context/LanguageContext';
 import type { GitHubRepository } from '../hooks/useGitHubRepos';
 
 interface ProjectsSectionProps {
@@ -40,16 +41,14 @@ function ProjectDevicePreview({
           : 'GitHub Repository';
 
   return (
-    <div className="relative w-full aspect-[16/10] rounded-xl bg-gradient-to-br from-[#23195C] via-[#150F40] to-[#0B0A28] border border-[#B44CFF]/25 p-3 sm:p-4 flex items-center justify-center overflow-hidden">
-      {/* Subtle Radial Glow */}
+    <div className="relative w-full aspect-[16/10] rounded-xl bg-gradient-to-br from-[#23195C] via-[#150F40] to-[#0B0A28] border border-[var(--border-subtle)] p-3 sm:p-4 flex items-center justify-center overflow-hidden">
       <div
         aria-hidden="true"
-        className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#B44CFF]/30 blur-2xl"
+        className="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-[#9333EA]/28 blur-2xl"
       />
 
-      {/* Stylized Laptop + Mobile Responsive Mockup matching Reference Image */}
+      {/* Responsive Laptop + Mobile Device Preview */}
       <div className="relative w-full max-w-[230px] flex items-end justify-center">
-        {/* Laptop Frame */}
         <div className="w-[82%] rounded-lg border border-white/15 bg-[#0C0B26] shadow-xl overflow-hidden">
           <div className="h-3.5 px-2 bg-[#1B144A] border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-1">
@@ -61,10 +60,8 @@ function ProjectDevicePreview({
             </span>
           </div>
           <div className="p-2.5 flex flex-col gap-1.5">
-            <div className="h-10 rounded-md bg-gradient-to-r from-[#812BFF]/40 via-[#171044] to-[#B44CFF]/30 border border-[#B44CFF]/25 p-2 flex flex-col justify-center">
-              <span className="text-[9px] font-display font-semibold text-white truncate">
-                {title}
-              </span>
+            <div className="h-10 rounded-md bg-gradient-to-r from-[#7C3AED]/40 via-[#171044] to-[#9333EA]/30 border border-[#B44CFF]/25 p-2 flex flex-col justify-center">
+              <span className="text-[9px] font-semibold text-white truncate">{title}</span>
               <span className="text-[7px] text-[#D18BFF] truncate">{category}</span>
             </div>
             <div className="grid grid-cols-3 gap-1">
@@ -75,13 +72,12 @@ function ProjectDevicePreview({
           </div>
         </div>
 
-        {/* Overlapping Mobile Frame on Right */}
         <div className="w-[30%] -ml-5 z-10 rounded-lg border border-[#D18BFF]/40 bg-[#120D38] shadow-2xl overflow-hidden">
           <div className="h-2.5 bg-[#1E1554] flex items-center justify-center">
             <span className="w-4 h-0.5 rounded-full bg-white/30" />
           </div>
           <div className="p-1.5 flex flex-col gap-1">
-            <div className="h-7 rounded bg-gradient-to-b from-[#812BFF]/55 to-[#171044] flex items-center justify-center">
+            <div className="h-7 rounded bg-gradient-to-b from-[#7C3AED]/55 to-[#171044] flex items-center justify-center">
               <MonitorSmartphone className="w-3 h-3 text-white/90" aria-hidden="true" />
             </div>
             <div className="h-2 rounded bg-white/10 w-full" />
@@ -94,29 +90,33 @@ function ProjectDevicePreview({
 }
 
 export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps) {
+  const { t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [activeSlide, setActiveSlide] = useState(0);
   const carouselRef = useRef<HTMLDivElement | null>(null);
 
-  // Merge verified featured projects with real GitHub repos (enriching live URLs/descriptions, never fabricating)
   const combinedProjects = useMemo<FeaturedProject[]>(() => {
     const matchedRepoIds = new Set<number>();
 
     const enrichedFeatured = PORTFOLIO_DATA.featuredProjects.map((project) => {
+      const localized = t.projects.featured[project.id];
       const match = project.repoMatchKey
         ? repos.find((r) => r.name.toLowerCase().includes(project.repoMatchKey!))
         : undefined;
 
       if (match) {
         matchedRepoIds.add(match.id);
-        return {
-          ...project,
-          githubUrl: match.html_url,
-          liveUrl: project.liveUrl || (match.homepage?.startsWith('http') ? match.homepage : undefined),
-          description: match.description ? match.description : project.description,
-        };
       }
-      return project;
+
+      return {
+        ...project,
+        name: localized?.name ?? project.name,
+        description: localized?.description ?? (match?.description || project.description),
+        highlights: localized?.highlights ?? project.highlights,
+        githubUrl: match ? match.html_url : project.githubUrl,
+        liveUrl:
+          project.liveUrl || (match?.homepage?.startsWith('http') ? match.homepage : undefined),
+      };
     });
 
     const extraRepos: FeaturedProject[] = repos
@@ -126,9 +126,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
         id: `gh-${repo.id}`,
         name: repo.name.replace(/[-_]+/g, ' '),
         category: 'Open Source',
-        description:
-          repo.description ||
-          'Public repository hosted on GitHub under SayanKumarPatra.',
+        description: repo.description || t.projects.openSourceFallbackDesc,
         technologies: repo.language ? [repo.language, 'GitHub'] : ['GitHub'],
         liveUrl: repo.homepage && repo.homepage.startsWith('http') ? repo.homepage : undefined,
         githubUrl: repo.html_url,
@@ -136,7 +134,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
       }));
 
     return [...enrichedFeatured, ...extraRepos];
-  }, [repos]);
+  }, [repos, t]);
 
   const filteredProjects = useMemo(() => {
     if (activeCategory === 'All') return combinedProjects;
@@ -170,29 +168,28 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
   return (
     <section id="projects" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto flex flex-col gap-5 sm:gap-6">
-        {/* Header Row matching Reference Image: "Featured Projects" + "GitHub ->" */}
+        {/* Header Row */}
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white">
-              Featured <span className="text-purple-accent">Projects</span>
+            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)]">
+              {t.projects.titlePrefix}{' '}
+              <span className="text-purple-accent">{t.projects.titleAccent}</span>
             </h2>
-            <p className="text-xs sm:text-sm text-[#C9C5E8]">
-              Real web applications, educational platforms, and live GitHub repositories
-            </p>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.projects.subtitle}</p>
           </div>
 
           <a
             href={PORTFOLIO_DATA.owner.githubProfileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#D18BFF] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[var(--accent-text)] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded"
           >
-            <span>All on GitHub</span>
+            <span>{t.projects.allOnGithub}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
 
-        {/* Interactive Category Filter Buttons */}
+        {/* Category Filter Tabs */}
         <div
           role="tablist"
           aria-label="Filter projects by category"
@@ -207,13 +204,13 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => handleCategoryChange(category)}
-                className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] ${
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
                   isSelected
-                    ? 'btn-purple-gradient text-white'
-                    : 'bg-[#171044]/70 border border-[#B44CFF]/25 text-[#C9C5E8] hover:text-white hover:border-[#D18BFF]/50'
+                    ? 'bg-[var(--accent-primary)] text-white shadow-xs'
+                    : 'surface-subtle text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                {category}
+                {t.projects.categories[category]}
               </button>
             );
           })}
@@ -221,21 +218,19 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
 
         {filteredProjects.length === 0 ? (
           <div className="glass-card rounded-2xl p-8 text-center flex flex-col items-center gap-3">
-            <Layers className="w-8 h-8 text-[#D18BFF]" aria-hidden="true" />
-            <p className="text-sm text-[#C9C5E8]">
-              No projects listed under &ldquo;{activeCategory}&rdquo; yet.
-            </p>
+            <Layers className="w-8 h-8 text-[var(--accent-text)]" aria-hidden="true" />
+            <p className="text-sm text-[var(--text-muted)]">{t.projects.emptyPrefix}</p>
             <button
               type="button"
               onClick={() => handleCategoryChange('All')}
-              className="px-4 py-2 rounded-full bg-[#812BFF]/25 border border-[#B44CFF]/40 text-xs font-semibold text-white hover:bg-[#812BFF]/40 transition-colors"
+              className="btn-secondary text-xs"
             >
-              Show All Projects
+              {t.projects.showAll}
             </button>
           </div>
         ) : (
           <>
-            {/* Mobile Swipeable Project Carousel (Zero negative margin / zero page horizontal overflow) */}
+            {/* Mobile Swipeable Project Carousel */}
             <div className="md:hidden flex flex-col gap-3.5">
               <div
                 ref={carouselRef}
@@ -245,82 +240,84 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
                 {filteredProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="snap-center shrink-0 w-full glass-card rounded-2xl p-4 flex flex-col gap-4"
+                    className="snap-center shrink-0 w-full glass-card rounded-2xl p-4 flex flex-col gap-3.5"
                   >
-                    <div className="grid grid-cols-12 gap-3.5 items-center">
+                    <div className="grid grid-cols-12 gap-3 items-center">
                       <div className="col-span-5">
                         <ProjectDevicePreview
                           title={project.name}
-                          category={project.category}
+                          category={t.projects.categories[project.category]}
                           previewType={project.previewType}
                         />
                       </div>
 
                       <div className="col-span-7 flex flex-col gap-1.5 min-w-0">
                         <div className="flex items-start justify-between gap-2">
-                          <h3 className="font-display font-bold text-base text-white leading-tight truncate">
+                          <h3 className="font-display font-bold text-base text-[var(--text-main)] leading-tight truncate">
                             {project.name}
                           </h3>
                           <button
                             type="button"
                             onClick={() => onSelectProject(project)}
-                            aria-label={`View details for ${project.name}`}
-                            className="p-1 rounded-lg text-[#D18BFF] hover:text-white hover:bg-white/10 transition-colors shrink-0"
+                            aria-label={project.name}
+                            className="btn-icon w-8 h-8 rounded-lg"
                           >
-                            <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
 
-                        <p className="text-xs text-[#C9C5E8] leading-relaxed line-clamp-3">
+                        <p className="text-xs text-[var(--text-muted)] leading-relaxed line-clamp-3">
                           {project.description}
                         </p>
 
-                        <p className="text-[11px] font-mono text-[#D18BFF] truncate pt-0.5">
+                        <p className="text-[11px] font-mono text-[var(--accent-text)] truncate pt-0.5">
                           {project.technologies.join(' · ')}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 pt-2 border-t border-[#B44CFF]/20">
+                    <div className="flex items-center gap-2.5 pt-2.5 border-t border-[var(--border-subtle)]">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="btn-purple-gradient flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white whitespace-nowrap"
+                          className="btn-primary flex-1 text-xs min-h-[40px] px-3"
                         >
-                          <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Live Demo</span>
+                          <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <span>{t.projects.liveDemo}</span>
                         </a>
                       )}
                       <a
                         href={project.githubUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#090923]/75 border border-[#B44CFF]/30 text-xs font-semibold text-white hover:border-[#D18BFF] transition-colors whitespace-nowrap"
+                        className="btn-outline flex-1 text-xs min-h-[40px] px-3"
                       >
-                        <Github className="w-3.5 h-3.5 text-[#D18BFF]" aria-hidden="true" />
-                        <span>Source Code</span>
+                        <Github className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                        <span>{t.projects.sourceCode}</span>
                       </a>
                     </div>
                   </article>
                 ))}
               </div>
 
-              {/* Carousel Pagination Dots matching Reference Image */}
               {filteredProjects.length > 1 && (
-                <div className="flex items-center justify-center gap-2" aria-label="Project carousel pagination">
+                <div
+                  className="flex items-center justify-center gap-2"
+                  aria-label="Project carousel pagination"
+                >
                   {filteredProjects.map((project, idx) => (
                     <button
                       key={project.id}
                       type="button"
                       onClick={() => scrollToSlide(idx)}
-                      aria-label={`Show project ${idx + 1}: ${project.name}`}
+                      aria-label={`${idx + 1}: ${project.name}`}
                       aria-current={activeSlide === idx ? 'true' : undefined}
-                      className={`h-2 rounded-full transition-all duration-200 ${
+                      className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                         activeSlide === idx
-                          ? 'w-5 bg-[#B44CFF]'
-                          : 'w-2 bg-[#C9C5E8]/30 hover:bg-[#C9C5E8]/60'
+                          ? 'w-5 bg-[var(--accent-primary)]'
+                          : 'w-2 bg-[var(--border-strong)]'
                       }`}
                     />
                   ))}
@@ -336,64 +333,66 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.3, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                  className="glass-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-5"
+                  transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="glass-card-interactive rounded-2xl p-5 flex flex-col justify-between gap-4"
                 >
                   <div className="flex flex-col gap-4">
                     <ProjectDevicePreview
                       title={project.name}
-                      category={project.category}
+                      category={t.projects.categories[project.category]}
                       previewType={project.previewType}
                     />
 
                     <div className="flex flex-col gap-2">
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-mono text-[#D18BFF]">{project.category}</p>
-                          <h3 className="font-display font-bold text-xl text-white mt-0.5">
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-[var(--accent-text)]">
+                            {t.projects.categories[project.category]}
+                          </p>
+                          <h3 className="font-display font-bold text-xl text-[var(--text-main)] mt-0.5">
                             {project.name}
                           </h3>
                         </div>
                         <button
                           type="button"
                           onClick={() => onSelectProject(project)}
-                          aria-label={`Open overview for ${project.name}`}
-                          className="p-2 rounded-xl bg-[#090923]/60 border border-[#B44CFF]/25 text-[#D18BFF] hover:text-white hover:border-[#D18BFF] transition-colors shrink-0"
+                          aria-label={project.name}
+                          className="btn-icon w-9 h-9"
                         >
                           <ExternalLink className="w-4 h-4" aria-hidden="true" />
                         </button>
                       </div>
 
-                      <p className="text-sm text-[#C9C5E8] leading-relaxed">
+                      <p className="text-sm text-[var(--text-muted)] leading-relaxed">
                         {project.description}
                       </p>
 
-                      <p className="text-xs font-mono text-[#D18BFF]/90 pt-1">
+                      <p className="text-xs font-mono text-[var(--accent-text)] pt-1">
                         {project.technologies.join(' · ')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 pt-4 border-t border-[#B44CFF]/20">
+                  <div className="flex items-center gap-2.5 pt-3.5 border-t border-[var(--border-subtle)]">
                     {project.liveUrl && (
                       <a
                         href={project.liveUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="btn-purple-gradient flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold text-white whitespace-nowrap"
+                        className="btn-primary flex-1 text-xs min-h-[40px] px-3.5"
                       >
-                        <Globe className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Live Demo</span>
+                        <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t.projects.liveDemo}</span>
                       </a>
                     )}
                     <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#090923]/75 border border-[#B44CFF]/30 text-xs font-semibold text-white hover:border-[#D18BFF] transition-colors whitespace-nowrap"
+                      className="btn-outline flex-1 text-xs min-h-[40px] px-3.5"
                     >
-                      <Github className="w-3.5 h-3.5 text-[#D18BFF]" aria-hidden="true" />
-                      <span>GitHub Code</span>
+                      <Github className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                      <span>{t.projects.githubCode}</span>
                     </a>
                   </div>
                 </motion.article>
