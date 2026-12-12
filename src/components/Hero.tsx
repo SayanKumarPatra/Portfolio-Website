@@ -9,7 +9,7 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-5 pb-14 sm:pt-8 sm:pb-16 lg:pt-12 lg:pb-24"
+      className="hero-backdrop relative overflow-hidden pt-[84px] pb-14 sm:pt-24 sm:pb-16 lg:pt-[116px] lg:pb-24"
     >
       {/* Subtle Ambient Purple Glows */}
       <div

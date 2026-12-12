@@ -61,6 +61,7 @@ export const PORTFOLIO_DATA = {
     githubUsername: 'SayanKumarPatra',
     githubProfileUrl: 'https://github.com/SayanKumarPatra',
     portfolioRepoUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
+    logoUrl: '/assets/logo.png',
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
     resumeUrl: '', // Set to '/cv/resume.pdf' once a PDF is added to /public/cv/
   },

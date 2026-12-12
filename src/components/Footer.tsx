@@ -1,4 +1,4 @@
-import { ArrowUp, Code2, Github, Globe } from 'lucide-react';
+import { ArrowUp, Github, Globe } from 'lucide-react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 
 const FOOTER_LINKS = [
@@ -19,13 +19,20 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           {/* Brand & Short Intro */}
           <div className="md:col-span-5 flex flex-col gap-3">
-            <a href="#home" className="inline-flex items-center gap-2.5 self-start">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#812BFF]/35 to-[#171044] border border-[#B44CFF]/45 flex items-center justify-center">
-                <Code2 className="w-4 h-4 text-[#D18BFF]" aria-hidden="true" />
-              </span>
-              <span className="font-display font-bold text-base tracking-wide text-white uppercase">
-                {PORTFOLIO_DATA.owner.fullName}
-              </span>
+            <a
+              href="#home"
+              aria-label="Sayan Kumar Patra — Back to top"
+              className="inline-flex items-center self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg"
+            >
+              <img
+                src={PORTFOLIO_DATA.owner.logoUrl}
+                alt="Sayan Kumar Patra Logo"
+                width={914}
+                height={198}
+                loading="lazy"
+                decoding="async"
+                className="h-9 sm:h-10 w-auto max-w-[210px] sm:max-w-[230px] object-contain select-none"
+              />
             </a>
             <p className="text-xs sm:text-sm text-[#C9C5E8] max-w-sm leading-relaxed">
               Web Developer &amp; Technology Enthusiast building responsive web applications,
