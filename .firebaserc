@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "sayan-kumar-patra"
-  }
+  },
+  "targets": {
+    "sayan-kumar-patra": {
+      "hosting": {
+        "portfolio": [
+          "sayankumarpatra"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
