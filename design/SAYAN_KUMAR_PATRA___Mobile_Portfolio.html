@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en" class="dark scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAYAN KUMAR PATRA — Mobile Portfolio</title>
+  <meta name="description" content="Personal portfolio and digital project showcase of Sayan Kumar Patra.">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="039bbaee08146cdf===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'electric-violet': '#7C3AED',
+        'violet-glow': '#8D4FFF',
+        'light-primary': '#630ED4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#7C3AED',
+        'light-on-primary-container': '#EDE0FF',
+        'light-secondary': '#6A4FA0',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4A7FF',
+        'light-on-secondary-container': '#523787',
+        'light-tertiary': '#7D3D00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A15100',
+        'light-on-tertiary-container': '#FFE0CD',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8FF',
+        'light-on-background': '#1B1A2A',
+        'light-surface': '#FCF8FF',
+        'light-surface-dim': '#DBD7EF',
+        'light-surface-bright': '#FCF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2FF',
+        'light-surface-container': '#F0EBFF',
+        'light-surface-container-high': '#EAE5FD',
+        'light-surface-container-highest': '#E4E0F7',
+        'light-on-surface': '#1B1A2A',
+        'light-surface-variant': '#E9DEF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7487',
+        'light-outline-variant': '#CCC3D8',
+        'dark-primary': '#D2BBFF',
+        'dark-on-primary': '#3F008E',
+        'dark-primary-container': '#7C3AED',
+        'dark-on-primary-container': '#EDE0FF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3B1E6F',
+        'dark-secondary-container': '#523787',
+        'dark-on-secondary-container': '#C3A6FF',
+        'dark-tertiary': '#FFB784',
+        'dark-on-tertiary': '#4F2500',
+        'dark-tertiary-container': '#A15100',
+        'dark-on-tertiary-container': '#FFE0CD',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131222',
+        'dark-on-background': '#E4E0F7',
+        'dark-surface': '#131222',
+        'dark-surface-dim': '#131222',
+        'dark-surface-bright': '#393749',
+        'dark-surface-container-lowest': '#0D0C1C',
+        'dark-surface-container-low': '#1B1A2A',
+        'dark-surface-container': '#1F1E2F',
+        'dark-surface-container-high': '#292839',
+        'dark-surface-container-highest': '#343345',
+        'dark-on-surface': '#E4E0F7',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D8',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'section-mobile': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['56px', { lineHeight: '62px', letterSpacing: '-0.02em', fontWeight: '400' }],
+        'display-xl-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'display-md': ['40px', { lineHeight: '46px', letterSpacing: '-0.015em', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.01em', fontWeight: '400' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.01em', fontWeight: '400' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.005em', fontWeight: '400' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0em', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Source+Code+Pro:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .hero-atmosphere-mobile {
+      background:
+        radial-gradient(circle at 50% 72%, rgba(124, 58, 237, 0.40) 0%, rgba(99, 14, 212, 0.20) 40%, rgba(19, 18, 34, 0) 75%),
+        linear-gradient(160deg, #100E24 0%, #171336 55%, #1E1445 100%);
+    }
+    .portrait-blend-mobile {
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0) 100%);
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0) 100%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-dark-surface-container-lowest text-dark-on-surface font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
+
+  <div class="min-h-screen flex flex-col">
+
+    <div class="hero-atmosphere-mobile border-b border-dark-outline-variant">
+
+      <!-- Sticky Mobile Header with Hamburger Menu -->
+      <header class="sticky top-0 z-40">
+        <div class="px-gutter-md h-16 flex items-center justify-between gap-gutter-sm">
+          <a href="#home" class="flex flex-col leading-none">
+            <span class="font-headline text-label-lg tracking-wider text-dark-on-surface uppercase" data-design-text-token="label-lg">SAYAN KUMAR</span>
+            <span class="font-headline text-label-lg tracking-wider text-dark-on-surface uppercase flex items-center gap-1" data-design-text-token="label-lg">
+              PATRA
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-dark-primary-container" aria-hidden="true"></span>
+            </span>
+          </a>
+
+          <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Toggle navigation menu" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-primary-container/25 border border-dark-primary/40 text-dark-on-surface">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Slide-Down Mobile Menu -->
+        <nav id="mobile-nav-drawer" aria-label="Mobile Navigation" class="px-gutter-md pb-gutter-md pt-gutter-sm border-t border-dark-outline-variant bg-dark-surface-container flex flex-col gap-gutter-xs" hidden>
+          <a href="#home" class="mobile-nav-link py-2 font-label text-label-lg text-dark-primary">Home</a>
+          <a href="#about" class="mobile-nav-link py-2 font-label text-label-lg text-dark-on-surface-variant">About</a>
+          <a href="#skills" class="mobile-nav-link py-2 font-label text-label-lg text-dark-on-surface-variant">Skills</a>
+          <a href="#projects" class="mobile-nav-link py-2 font-label text-label-lg text-dark-on-surface-variant">Projects</a>
+          <a href="#resume" class="mobile-nav-link py-2 font-label text-label-lg text-dark-on-surface-variant">Resume</a>
+          <a href="#contact" class="mobile-nav-link py-2 font-label text-label-lg text-dark-on-surface-variant">Contact</a>
+          <a href="#contact" class="mt-gutter-xs inline-flex items-center justify-center px-gutter-md py-2.5 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">Let&#39;s Connect</a>
+        </nav>
+      </header>
+
+      <!-- Mobile Vertical Hero Section -->
+      <section id="home" class="relative overflow-hidden">
+        <div class="relative px-gutter-md pt-gutter-lg flex flex-col gap-gutter-lg">
+
+          <div class="flex flex-col items-start gap-gutter-md">
+            <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full bg-dark-surface-container/70 border border-dark-outline-variant/70 text-dark-on-surface-variant font-label text-label-md">
+              <i data-lucide="rocket" class="w-3.5 h-3.5 text-dark-primary" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Portfolio / Developer</span>
+            </span>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h1 class="font-display text-display-xl-mobile text-dark-on-surface text-balance" data-design-text-token="display-xl-mobile">
+                SAYAN KUMAR PATRA
+              </h1>
+              <p class="font-headline text-title-lg text-dark-primary text-balance" data-design-text-token="title-lg">
+                Building Digital Products &amp; Web Experiences.
+              </p>
+            </div>
+
+            <p class="font-body text-body-md text-dark-on-surface-variant text-pretty" data-design-text-token="body-md">
+              Full-Stack Web Developer crafting responsive web applications, structured software systems, and clean user interfaces.
+            </p>
+
+            <div class="w-full grid grid-cols-2 gap-gutter-sm">
+              <a href="#projects" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 rounded-full bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+                <span data-design-text-token="label-md">View My Projects</span>
+              </a>
+
+              <a href="#contact" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 rounded-full bg-dark-surface-container/40 border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+                <i data-lucide="globe" class="w-3.5 h-3.5 text-dark-primary" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Contact Me</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Mobile Borderless Blended Portrait -->
+          <div class="w-full flex justify-center">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC4eg2-j4DIbIUMfyXk0UfuzuMTCvdIP27qY23f6rJm8giMk1fjhT7QZqjm5C7X8N_AWsW9OYPo47sIhOR8HkC6F1-hsE2OpbMiiUPzR0EQF7u-lIaWaLQ5j7IrP-PFsCDZ5vgqXT9WaKV7kZmPapYm6o4F0XoKvEaCq-TMSpbHFvAZgr1HGgtm-J9mqeKXwziQGNAFHVp_cdi8P8Yb8XuM3c8MFJA5WIKcysVH5xafaKFyuy-a1f9PwQ" alt="Sayan Kumar Patra — Full-Stack Web Developer" class="portrait-blend-mobile w-full max-w-xs object-cover object-top" data-stitch-original-src="3b86513de7c85503===../../uploads/file_0000000058b881f4b7825ed32aa9fa2b-a7df08.png">
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+    <main class="flex-1">
+
+      <!-- Mobile About Me -->
+      <section id="about" class="bg-dark-surface-container-lowest px-gutter-md py-section-mobile border-b border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col items-start gap-gutter-xs">
+          <span class="px-2.5 py-1 rounded bg-dark-primary-container/20 border border-dark-primary/30 font-mono text-mono-sm text-dark-primary uppercase" data-design-text-token="mono-sm">ABOUT ME</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Passionate about creating digital solutions</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            I am Sayan Kumar Patra, focused on modern web applications, clean frontend architectures, and practical full-stack software.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 border border-dark-outline-variant rounded-lg overflow-hidden">
+          <div class="p-gutter-md border-b border-r border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <i data-lucide="layers" class="w-4 h-4 text-dark-primary" aria-hidden="true"></i>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Full-Stack</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Web Architecture</span>
+          </div>
+          <div class="p-gutter-md border-b border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <i data-lucide="code-2" class="w-4 h-4 text-dark-primary" aria-hidden="true"></i>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Clean Code</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Modular TypeScript</span>
+          </div>
+          <div class="p-gutter-md border-r border-dark-outline-variant flex flex-col gap-gutter-xs">
+            <i data-lucide="layout-grid" class="w-4 h-4 text-dark-primary" aria-hidden="true"></i>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">UI / UX</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Design Systems</span>
+          </div>
+          <div class="p-gutter-md flex flex-col gap-gutter-xs">
+            <i data-lucide="rocket" class="w-4 h-4 text-dark-primary" aria-hidden="true"></i>
+            <span class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Production</span>
+            <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Firebase Ready</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Skills -->
+      <section id="skills" class="bg-dark-surface px-gutter-md py-section-mobile border-b border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col items-center text-center gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-primary uppercase" data-design-text-token="mono-sm">MY SKILLS</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Technologies I Work With</h2>
+          <span class="w-10 h-1 rounded-full bg-dark-primary-container" aria-hidden="true"></span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between"><span class="font-title text-title-md text-dark-on-surface">React</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">Frontend</span></div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-container-high"><div class="h-full w-full rounded-full bg-dark-primary-container"></div></div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between"><span class="font-title text-title-md text-dark-on-surface">TypeScript</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">Language</span></div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-container-high"><div class="h-full w-full rounded-full bg-dark-primary-container"></div></div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between"><span class="font-title text-title-md text-dark-on-surface">Tailwind CSS</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">Styling</span></div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-container-high"><div class="h-full w-full rounded-full bg-dark-primary-container"></div></div>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between"><span class="font-title text-title-md text-dark-on-surface">Vite &amp; Firebase</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">Platform</span></div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-container-high"><div class="h-full w-full rounded-full bg-dark-primary-container"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mobile Featured Projects -->
+      <section id="projects" class="bg-dark-surface-container-lowest px-gutter-md py-section-mobile border-b border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col items-center text-center gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-primary uppercase" data-design-text-token="mono-sm">FEATURED PROJECTS</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Some of My Recent Work</h2>
+          <span class="w-10 h-1 rounded-full bg-dark-primary-container" aria-hidden="true"></span>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-gutter-xs">
+          <button type="button" class="px-3 py-1.5 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">All</button>
+          <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md">Web Development</button>
+          <button type="button" class="px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-md">Web Applications</button>
+        </div>
+
+        <article class="p-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm text-dark-primary">
+            <i data-lucide="folder-git-2" class="w-5 h-5" aria-hidden="true"></i>
+            <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">No Projects Configured Yet</h3>
+          </div>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Add real projects to <span class="font-mono text-dark-primary">PORTFOLIO_CONFIG.projects</span> to render cards with Live Demo, GitHub, and Case Study links.
+          </p>
+        </article>
+      </section>
+
+      <!-- Mobile Resume & GitHub -->
+      <section id="resume" class="bg-dark-surface px-gutter-md py-section-mobile border-b border-dark-outline-variant flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">CV &amp; GITHUB</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Resume &amp; Repositories</h2>
+        </div>
+
+        <div class="p-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <h3 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Resume / CV</h3>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Download button stays hidden until your CV PDF is added to public assets.
+          </p>
+        </div>
+      </section>
+
+      <!-- Mobile Contact -->
+      <section id="contact" class="px-gutter-md py-section-mobile flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">GET IN TOUCH</span>
+          <h2 class="font-headline text-display-md-mobile text-dark-on-surface" data-design-text-token="display-md-mobile">Let&#39;s Connect</h2>
+        </div>
+
+        <form class="p-gutter-md rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Full Name</span>
+            <input type="text" placeholder="Your full name" class="w-full px-3 py-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Email Address</span>
+            <input type="email" placeholder="you@company.com" class="w-full px-3 py-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-md">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Message</span>
+            <textarea rows="3" placeholder="Write your message..." class="w-full px-3 py-2.5 rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface placeholder-dark-outline font-body text-body-md"></textarea>
+          </label>
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-3 rounded bg-dark-primary-container text-dark-on-primary-container font-label text-label-lg">
+            <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-lg">Send Message</span>
+          </button>
+        </form>
+      </section>
+
+    </main>
+
+    <!-- Mobile Footer -->
+    <footer class="border-t border-dark-outline-variant bg-dark-surface px-gutter-md py-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">SAYAN KUMAR PATRA</span>
+        <a href="#home" class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-dark-primary" aria-hidden="true"></i>
+          <span>Top</span>
+        </a>
+      </div>
+      <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+        © <span id="mobile-year">2026</span> Sayan Kumar Patra.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (window.lucide) lucide.createIcons();
+      const yearEl = document.getElementById("mobile-year");
+      if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+      const toggleBtn = document.getElementById("mobile-menu-toggle");
+      const drawer = document.getElementById("mobile-nav-drawer");
+      if (toggleBtn && drawer) {
+        toggleBtn.addEventListener("click", () => {
+          const isHidden = drawer.hidden;
+          drawer.hidden = !isHidden;
+          toggleBtn.setAttribute("aria-expanded", String(isHidden));
+        });
+      }
+    });
+  </script>
+
+
+</body></html>
