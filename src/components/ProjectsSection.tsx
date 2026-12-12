@@ -121,7 +121,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
 
     const extraRepos: FeaturedProject[] = repos
       .filter((repo) => !matchedRepoIds.has(repo.id))
-      .slice(0, 3)
+      .slice(0, 6)
       .map((repo) => ({
         id: `gh-${repo.id}`,
         name: repo.name.replace(/[-_]+/g, ' '),
@@ -168,24 +168,26 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
   };
 
   return (
-    <section id="projects" className="py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col gap-6 sm:gap-8">
-        {/* Header Row matching Reference Image: "Featured Projects" + "View All ->" */}
+    <section id="projects" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col gap-5 sm:gap-6">
+        {/* Header Row matching Reference Image: "Featured Projects" + "GitHub ->" */}
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white">
               Featured <span className="text-purple-accent">Projects</span>
             </h2>
             <p className="text-xs sm:text-sm text-[#C9C5E8]">
-              Real web applications, educational platforms, and GitHub repositories
+              Real web applications, educational platforms, and live GitHub repositories
             </p>
           </div>
 
           <a
-            href="#github"
+            href={PORTFOLIO_DATA.owner.githubProfileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#D18BFF] hover:text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded"
           >
-            <span>View All</span>
+            <span>All on GitHub</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
@@ -233,12 +235,12 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
           </div>
         ) : (
           <>
-            {/* Mobile Swipeable Project Carousel (Exact Reference Image Aesthetic) */}
-            <div className="md:hidden flex flex-col gap-4">
+            {/* Mobile Swipeable Project Carousel (Zero negative margin / zero page horizontal overflow) */}
+            <div className="md:hidden flex flex-col gap-3.5">
               <div
                 ref={carouselRef}
                 onScroll={handleCarouselScroll}
-                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 gap-4"
+                className="flex overflow-x-auto snap-x snap-mandatory no-scrollbar gap-3"
               >
                 {filteredProjects.map((project) => (
                   <article
@@ -327,7 +329,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
             </div>
 
             {/* Desktop Grid Layout */}
-            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
               {filteredProjects.map((project, index) => (
                 <motion.article
                   key={project.id}

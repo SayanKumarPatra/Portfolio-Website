@@ -3,13 +3,17 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 
-export function Hero() {
+interface HeroProps {
+  onNavigate: (sectionId: string) => void;
+}
+
+export function Hero({ onNavigate }: HeroProps) {
   const [imageError, setImageError] = useState(false);
 
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[84px] pb-14 sm:pt-24 sm:pb-16 lg:pt-[116px] lg:pb-24"
+      className="hero-backdrop relative overflow-hidden pt-[74px] pb-10 sm:pt-20 sm:pb-12 lg:pt-24 lg:pb-16"
     >
       {/* Subtle Ambient Purple Glows */}
       <div
@@ -22,9 +26,9 @@ export function Hero() {
       />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative grid grid-cols-1 md:grid-cols-12 items-center gap-6 lg:gap-10">
+        <div className="relative grid grid-cols-1 md:grid-cols-12 items-center gap-5 lg:gap-8">
           {/* Mobile & Tablet Seamless Portrait */}
-          <div className="md:hidden pointer-events-none absolute -right-4 top-2 bottom-0 w-[56%] max-w-[235px] flex items-end justify-end overflow-visible">
+          <div className="md:hidden pointer-events-none absolute right-0 top-1 bottom-0 w-[52%] max-w-[220px] flex items-end justify-end overflow-hidden">
             {!imageError ? (
               <motion.img
                 initial={{ opacity: 0, scale: 0.98 }}
@@ -71,10 +75,11 @@ export function Hero() {
             </p>
 
             {/* Primary & Secondary Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-0.5">
               <a
                 href="#contact"
-                className="btn-purple-gradient inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
+                onClick={() => onNavigate('contact')}
+                className="btn-purple-gradient inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
               >
                 <span>Hire Me</span>
                 <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" aria-hidden="true" />
@@ -82,6 +87,7 @@ export function Hero() {
 
               <a
                 href="#projects"
+                onClick={() => onNavigate('projects')}
                 className="inline-flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#090923]/65 border border-[#C9C5E8]/35 text-xs sm:text-sm font-semibold text-white hover:border-[#D18BFF] hover:bg-[#171044]/80 transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
               >
                 <Code2 className="w-4 h-4 text-[#D18BFF]" aria-hidden="true" />
@@ -121,7 +127,7 @@ export function Hero() {
       {/* Subtle Bottom Wave Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 sm:h-12 overflow-hidden"
       >
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full">
           <defs>

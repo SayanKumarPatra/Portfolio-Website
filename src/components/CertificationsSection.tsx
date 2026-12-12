@@ -16,8 +16,8 @@ export function CertificationsSection() {
   }, [selectedCert]);
 
   return (
-    <section id="certifications" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="certifications" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 6 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -39,7 +39,7 @@ export function CertificationsSection() {
         </div>
 
         {/* Certification Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
           {PORTFOLIO_DATA.certifications.map((cert, index) => (
             <motion.button
               key={cert.id}
@@ -49,7 +49,7 @@ export function CertificationsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card-interactive group w-full text-left rounded-2xl p-5 flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
+              className="glass-card-interactive group w-full text-left rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
             >
               <div className="flex items-start gap-3.5 min-w-0">
                 <div

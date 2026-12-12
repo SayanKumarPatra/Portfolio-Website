@@ -82,6 +82,39 @@ export interface SocialProfile {
   url: string;
 }
 
+export type ArtworkMedium = 'All' | 'Pencil Sketch' | 'Painting' | 'Portrait & Illustration';
+
+export interface ArtworkItem {
+  id: string;
+  title: string;
+  medium: Exclude<ArtworkMedium, 'All'>;
+  year: string;
+  description: string;
+  imageUrl?: string;
+  isPlaceholder?: boolean;
+}
+
+export interface DrawingCompetitionItem {
+  id: string;
+  eventTitle: string;
+  organizer: string;
+  recognition: string;
+  year: string;
+  summary: string;
+  imageUrl?: string;
+  isPlaceholder?: boolean;
+}
+
+export interface DrawingCertificateItem {
+  id: string;
+  title: string;
+  issuer: string;
+  year: string;
+  details: string;
+  imageUrl?: string;
+  isPlaceholder?: boolean;
+}
+
 export const PORTFOLIO_DATA = {
   owner: {
     firstName: 'SAYAN',
@@ -451,6 +484,107 @@ export const PORTFOLIO_DATA = {
       isPlaceholder: true,
     },
   ] as AchievementItem[],
+
+  artisticJourney: {
+    title: 'My Drawing & Artistic Journey',
+    subtitle: 'Exploring Creativity Through Sketching, Painting & Visual Expression',
+    intro:
+      'Beyond coding and academics, drawing and painting have been a meaningful part of my creative expression—sharpening observation, patience, color sense, and visual composition that also inspire my UI/UX design work.',
+    highlights: [
+      {
+        title: 'Drawing & Sketching',
+        detail: 'Hand-drawn artwork, line work, shading, and observational compositions.',
+      },
+      {
+        title: 'Painting & Color',
+        detail: 'Creative color harmony, expressive brushstrokes, and visual storytelling.',
+      },
+      {
+        title: 'Competitions & Certificates',
+        detail: 'Participation in drawing competitions, recognition, and verified art certificates.',
+      },
+    ],
+    artworks: [
+      {
+        id: 'artwork-slot-1',
+        title: 'Pencil Sketch Artwork Slot',
+        medium: 'Pencil Sketch',
+        year: 'Ready to add',
+        description:
+          'Add your hand-drawn pencil sketch image path in PORTFOLIO_DATA.artisticJourney.artworks to display it in full resolution with lightbox zoom.',
+        isPlaceholder: true,
+      },
+      {
+        id: 'artwork-slot-2',
+        title: 'Painting Collection Slot',
+        medium: 'Painting',
+        year: 'Ready to add',
+        description:
+          'Showcase your watercolor, pastel, or acrylic painting here by adding its image file inside public/assets/art/ and linking imageUrl.',
+        isPlaceholder: true,
+      },
+      {
+        id: 'artwork-slot-3',
+        title: 'Portrait & Creative Illustration Slot',
+        medium: 'Portrait & Illustration',
+        year: 'Ready to add',
+        description:
+          'Add creative illustrations, character art, or portrait studies to expand your interactive artwork gallery.',
+        isPlaceholder: true,
+      },
+    ] as ArtworkItem[],
+    competitions: [
+      {
+        id: 'comp-slot-1',
+        eventTitle: 'Drawing Competition Entry Slot',
+        organizer: 'School / Regional Art Competition',
+        recognition: 'Participation & Award Details — To be added',
+        year: 'To be added',
+        summary:
+          'Record verified drawing competitions you participated in, along with organizer name, date, and prize or recognition received.',
+        isPlaceholder: true,
+      },
+      {
+        id: 'comp-slot-2',
+        eventTitle: 'Award & Prize Showcase Slot',
+        organizer: 'Art & Painting Event',
+        recognition: 'Award Photo & Details — To be added',
+        year: 'To be added',
+        summary:
+          'Attach trophy, medal, or stage recognition photos here so visitors can inspect each milestone in the full-screen viewer.',
+        isPlaceholder: true,
+      },
+    ] as DrawingCompetitionItem[],
+    certificates: [
+      {
+        id: 'draw-cert-slot-1',
+        title: 'Drawing Competition Certificate Slot',
+        issuer: 'Organizer / Institution Name',
+        year: 'To be added',
+        details:
+          'Upload your drawing certificate photo to public/assets/art/ and set imageUrl in src/config/portfolio.ts to display it cleanly inside the certificate gallery and lightbox.',
+        isPlaceholder: true,
+      },
+      {
+        id: 'draw-cert-slot-2',
+        title: 'Painting & Art Recognition Certificate Slot',
+        issuer: 'Art Organization / Event',
+        year: 'To be added',
+        details:
+          'Add all verified drawing and painting certificates here—each card opens an unobstructed high-resolution detail viewer with next/previous navigation.',
+        isPlaceholder: true,
+      },
+      {
+        id: 'draw-cert-slot-3',
+        title: 'Additional Art Certificates',
+        issuer: 'Merit & Participation Gallery',
+        year: 'To be added',
+        details:
+          'Add as many certificate entries as needed in PORTFOLIO_DATA.artisticJourney.certificates; the gallery grid adapts automatically across desktop and mobile.',
+        isPlaceholder: true,
+      },
+    ] as DrawingCertificateItem[],
+  },
 
   visionPillars: [
     {

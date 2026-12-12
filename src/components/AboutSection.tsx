@@ -11,12 +11,16 @@ function FactIcon({ label }: { label: string }) {
   return <Heart className={cls} aria-hidden="true" />;
 }
 
-export function AboutSection() {
+interface AboutSectionProps {
+  onNavigate: (sectionId: string) => void;
+}
+
+export function AboutSection({ onNavigate }: AboutSectionProps) {
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
 
   return (
-    <section id="about" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="about" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 2 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -35,7 +39,7 @@ export function AboutSection() {
           <p className="text-xs sm:text-sm text-[#C9C5E8]">Know More About Me</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
           {/* Portrait Showcase */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -53,7 +57,7 @@ export function AboutSection() {
               alt="Sayan Kumar Patra"
               loading="lazy"
               referrerPolicy="no-referrer"
-              className="hero-portrait-mask relative z-10 w-60 sm:w-72 lg:w-full max-w-[320px] aspect-[4/5] object-cover object-top"
+              className="hero-portrait-mask relative z-10 w-44 sm:w-56 lg:w-full max-w-[290px] aspect-[4/5] object-cover object-top"
             />
           </motion.div>
 
@@ -63,7 +67,7 @@ export function AboutSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-7 flex flex-col gap-5"
+            className="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-6 flex flex-col gap-4"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#812BFF]/20 border border-[#B44CFF]/35 flex items-center justify-center shrink-0">
@@ -112,6 +116,7 @@ export function AboutSection() {
               ) : (
                 <a
                   href="#story"
+                  onClick={() => onNavigate('story')}
                   className="btn-purple-gradient inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
                 >
                   <span>Read My Story</span>
@@ -120,6 +125,7 @@ export function AboutSection() {
 
               <a
                 href="#contact"
+                onClick={() => onNavigate('contact')}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#090923]/75 border border-[#B44CFF]/30 text-xs sm:text-sm font-semibold text-white hover:border-[#D18BFF] transition-colors whitespace-nowrap"
               >
                 <span>Get in Touch</span>

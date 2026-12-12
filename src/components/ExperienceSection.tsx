@@ -4,8 +4,8 @@ import { PORTFOLIO_DATA } from '../config/portfolio';
 
 export function ExperienceSection() {
   return (
-    <section id="experience" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="experience" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 7 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -24,7 +24,7 @@ export function ExperienceSection() {
           <p className="text-xs sm:text-sm text-[#C9C5E8]">What I Have Learned So Far</p>
         </div>
 
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-3.5 sm:gap-4">
           {PORTFOLIO_DATA.experiences.map((exp, index) => (
             <motion.div
               key={exp.id}
@@ -32,9 +32,9 @@ export function ExperienceSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.35, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card rounded-2xl p-5 sm:p-7 flex flex-col gap-5"
+              className="glass-card rounded-2xl p-4 sm:p-6 flex flex-col gap-4"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#B44CFF]/20">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3.5 border-b border-[#B44CFF]/20">
                 <div className="flex items-center gap-3.5">
                   <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#812BFF]/35 to-[#171044] border border-[#B44CFF]/40 flex items-center justify-center shrink-0">
                     <Briefcase className="w-6 h-6 text-[#D18BFF]" aria-hidden="true" />
@@ -70,7 +70,7 @@ export function ExperienceSection() {
           ))}
 
           {/* Extensible Other Experiences Card matching Reference Screen 7 */}
-          <div className="glass-card rounded-2xl p-5 flex items-center gap-4">
+          <div className="glass-card rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-[#812BFF]/20 border border-[#B44CFF]/30 flex items-center justify-center shrink-0">
               <Mail className="w-5 h-5 text-[#D18BFF]" aria-hidden="true" />
             </div>

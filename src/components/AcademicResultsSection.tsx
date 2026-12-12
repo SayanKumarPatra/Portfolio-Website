@@ -4,8 +4,8 @@ import { PORTFOLIO_DATA } from '../config/portfolio';
 
 export function AcademicResultsSection() {
   return (
-    <section id="results" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="results" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 5 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -27,7 +27,7 @@ export function AcademicResultsSection() {
         </div>
 
         {/* 3 Result Cards matching Reference Screen 5 (Honest Placeholders, Zero Fabricated Marks) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
           {PORTFOLIO_DATA.academicResults.map((result, index) => (
             <motion.div
               key={result.id}
@@ -35,7 +35,7 @@ export function AcademicResultsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4"
+              className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5"
             >
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#812BFF]/25 border border-[#B44CFF]/35 flex items-center justify-center shrink-0">

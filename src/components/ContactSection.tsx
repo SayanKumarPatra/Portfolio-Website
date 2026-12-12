@@ -63,8 +63,8 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="contact" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 9 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -85,9 +85,9 @@ export function ContactSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Column: Direct Contact Info + Connect With Me Socials (Matches Reference Screen 9) */}
-          <div className="lg:col-span-5 flex flex-col gap-3.5">
+          <div className="lg:col-span-5 flex flex-col gap-3">
             <a
               href={PORTFOLIO_DATA.owner.mobileHref}
               className="glass-card-interactive rounded-2xl p-4 flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
@@ -142,7 +142,7 @@ export function ContactSection() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="glass-card rounded-2xl p-5 sm:p-7 flex flex-col gap-4"
+              className="glass-card rounded-2xl p-4 sm:p-6 flex flex-col gap-3.5"
             >
               <input
                 type="text"

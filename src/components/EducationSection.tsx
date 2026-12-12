@@ -22,8 +22,8 @@ const COLLEGE_SLOTS = [
 
 export function EducationSection() {
   return (
-    <section id="education" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="education" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 4 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -42,9 +42,9 @@ export function EducationSection() {
           <p className="text-xs sm:text-sm text-[#C9C5E8]">My Academic Journey</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
           {/* Vertical Glowing Education Timeline (5 Verified Institutions) */}
-          <div className="lg:col-span-7 relative pl-7 sm:pl-9 flex flex-col gap-4">
+          <div className="lg:col-span-7 relative pl-7 sm:pl-9 flex flex-col gap-3">
             <div
               aria-hidden="true"
               className="absolute left-[11px] sm:left-[15px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-[#D18BFF] via-[#812BFF] to-[#B44CFF]/30"
@@ -109,9 +109,9 @@ export function EducationSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-5"
+            className="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
           >
-            <div className="flex flex-col gap-1.5 pb-4 border-b border-[#B44CFF]/20">
+            <div className="flex flex-col gap-1 pb-3 border-b border-[#B44CFF]/20">
               <span className="text-xs font-mono uppercase tracking-wider text-[#D18BFF]">
                 Current College Journey
               </span>

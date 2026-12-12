@@ -4,8 +4,8 @@ import { PORTFOLIO_DATA } from '../config/portfolio';
 
 export function VisionSection() {
   return (
-    <section id="vision" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="vision" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             <span
@@ -25,7 +25,7 @@ export function VisionSection() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
           {PORTFOLIO_DATA.visionPillars.map((pillar, index) => (
             <motion.div
               key={pillar.step}
@@ -33,7 +33,7 @@ export function VisionSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.3, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card rounded-2xl p-5 sm:p-6 flex flex-col gap-3"
+              className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5"
             >
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono text-[#D18BFF] uppercase tracking-wider">

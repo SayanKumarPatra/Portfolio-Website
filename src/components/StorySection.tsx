@@ -36,8 +36,8 @@ export function StorySection() {
   const [expandedId, setExpandedId] = useState<string>(PORTFOLIO_DATA.storyChapters[0].id);
 
   return (
-    <section id="story" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto flex flex-col gap-7 sm:gap-10">
+    <section id="story" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-7">
         {/* Centered Header matching Reference Screen 3 */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -59,7 +59,7 @@ export function StorySection() {
         </div>
 
         {/* Interactive Vertical Glowing Purple Timeline */}
-        <div className="relative pl-7 sm:pl-9 flex flex-col gap-4">
+        <div className="relative pl-7 sm:pl-9 flex flex-col gap-3">
           {/* Connecting Vertical Glow Rail */}
           <div
             aria-hidden="true"

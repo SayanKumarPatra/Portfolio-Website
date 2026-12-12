@@ -1,4 +1,4 @@
-import { ChevronDown, Code2, GraduationCap, Layers } from 'lucide-react';
+import { Code2, GraduationCap, Layers } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { SocialIconsRow } from './SocialIconsRow';
@@ -37,7 +37,7 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
   return (
     <section
       aria-label="Quick Profile Overview"
-      className="relative z-20 -mt-8 sm:-mt-10 px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-5"
+      className="relative z-20 -mt-5 sm:-mt-6 pb-3 sm:pb-5 px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-3.5"
     >
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -51,10 +51,10 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
           return (
             <div
               key={item.label}
-              className="px-2.5 py-4 sm:px-6 sm:py-5 flex flex-col items-center justify-center text-center gap-1"
+              className="px-2 py-3 sm:px-5 sm:py-4 flex flex-col items-center justify-center text-center gap-0.5 sm:gap-1"
             >
               <IconComponent
-                className="w-5 h-5 sm:w-6 sm:h-6 text-[#D18BFF] mb-0.5"
+                className="w-4 h-4 sm:w-5 sm:h-5 text-[#D18BFF] mb-0.5"
                 aria-hidden="true"
               />
               <span className="font-display font-bold text-base sm:text-2xl text-white tabular-nums leading-tight">
@@ -68,17 +68,7 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
         })}
       </motion.div>
 
-      {/* Clickable 6-Platform Social Row + Scroll Cue matching Reference Screen 1 */}
-      <div className="flex flex-col items-center gap-3">
-        <SocialIconsRow size="sm" colored />
-        <a
-          href="#about"
-          aria-label="Scroll to About Me section"
-          className="p-1.5 rounded-full text-[#C9C5E8]/80 hover:text-[#D18BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
-        >
-          <ChevronDown className="w-5 h-5" aria-hidden="true" />
-        </a>
-      </div>
+      <SocialIconsRow size="sm" colored />
     </section>
   );
 }
