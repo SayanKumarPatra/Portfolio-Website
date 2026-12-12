@@ -5,12 +5,52 @@ export type ProjectCategory =
   | 'E-Commerce'
   | 'Open Source';
 
-export interface ServiceItem {
+export interface StoryChapter {
+  id: string;
+  phase: string;
+  title: string;
+  summary: string;
+  details: string;
+  icon: 'home' | 'book' | 'refresh' | 'trending' | 'school' | 'briefcase' | 'graduation';
+}
+
+export interface EducationItem {
+  id: string;
+  institution: string;
+  level: string;
+  details: string;
+  status?: string;
+  icon: 'graduation' | 'book';
+}
+
+export interface AcademicResultItem {
+  id: string;
+  level: string;
+  institution: string;
+  stream?: string;
+  rows: Array<{
+    label: string;
+    value: string;
+    isOngoing?: boolean;
+  }>;
+}
+
+export interface CertificationItem {
   id: string;
   title: string;
-  shortSubtitle: string;
-  points: string[];
-  icon: 'laptop' | 'layers' | 'graduation-cap' | 'rocket';
+  issuer: string;
+  summary: string;
+  details: string;
+  imageUrl?: string;
+  isPlaceholder?: boolean;
+}
+
+export interface ExperienceItem {
+  id: string;
+  organization: string;
+  role: string;
+  duration: string;
+  highlights: string[];
 }
 
 export interface FeaturedProject {
@@ -26,76 +66,314 @@ export interface FeaturedProject {
   highlights?: string[];
 }
 
-export interface SkillGroup {
-  category: string;
-  skills: Array<{
-    name: string;
-    role: string;
-  }>;
-}
-
-export interface WorkflowStep {
-  step: string;
+export interface AchievementItem {
+  id: string;
   title: string;
-  summary: string;
-  icon: 'compass' | 'palette' | 'code' | 'shield-check' | 'rocket' | 'wrench';
+  context: string;
+  description: string;
+  imageUrl?: string;
+  isPlaceholder?: boolean;
 }
 
-export interface SocialLinkItem {
-  id: 'email' | 'github' | 'linkedin' | 'facebook' | 'instagram' | 'whatsapp';
+export interface SocialProfile {
+  id: 'github' | 'linkedin' | 'youtube' | 'instagram' | 'facebook' | 'x';
   label: string;
+  handle: string;
   url: string;
-  displayValue: string;
 }
 
 export const PORTFOLIO_DATA = {
   owner: {
     firstName: 'SAYAN',
     lastName: 'KUMAR PATRA',
-    fullName: 'SAYAN KUMAR PATRA',
-    badgeText: 'Web Developer | Technology Enthusiast',
-    headline: 'Designing Digital Experiences That Users Love.',
+    fullName: 'Sayan Kumar Patra',
+    badgeText: 'BCA Student | Web Developer | Learner',
+    headline: 'Designing Digital Experiences That Create Real Impact.',
     description:
-      'I build modern, responsive and user-friendly web applications for students, educators and businesses.',
+      'A BCA student, web developer and technology enthusiast, always learning, building and improving.',
+    college: 'Eastern Institute for Integrated Learning in Management',
+    degree: 'Bachelor of Computer Applications (BCA)',
+    semester: '3rd Semester',
+    admissionYear: '2025 (Tentative)',
+    locationShort: 'Kanchichak, Purba Medinipur',
+    locationRegion: 'West Bengal, India',
+    permanentAddress: {
+      village: 'Kanchichak',
+      postOffice: 'Jaigirchak',
+      policeStation: 'Moyna',
+      district: 'Purba Medinipur',
+      state: 'West Bengal',
+      pin: '721644',
+      formatted:
+        'Village: Kanchichak, P.O: Jaigirchak, P.S: Moyna, District: Purba Medinipur, West Bengal, PIN: 721644',
+    },
+    mobile: '8145775413',
+    mobileHref: 'tel:+918145775413',
+    email: 'sayankumarpatra2006@gmail.com',
+    emailHref: 'mailto:sayankumarpatra2006@gmail.com',
     websiteUrl: 'https://sayankumarpatra.web.app',
     githubUsername: 'SayanKumarPatra',
     githubProfileUrl: 'https://github.com/SayanKumarPatra',
     portfolioRepoUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
     logoUrl: '/assets/logo.png',
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
-    resumeUrl: '', // Set to '/cv/resume.pdf' once a PDF is added to /public/cv/
+    resumeUrl: '', // Set to '/cv/resume.pdf' once CV PDF is added to /public/cv/
   },
 
-  services: [
+  aboutFacts: [
+    { label: 'From', value: 'Kanchichak, Purba Medinipur' },
+    { label: 'Education', value: 'BCA (3rd Semester)' },
+    { label: 'College', value: 'Eastern Institute for Integrated Learning in Management' },
+    { label: 'Interest', value: 'Web, Tech & Education' },
+    { label: 'Goal', value: 'Build something impactful' },
+  ],
+
+  socials: [
     {
-      id: 'web-development',
-      title: 'Web Development',
-      shortSubtitle: 'Responsive & Modern Website',
-      points: ['Responsive Website', 'Modern Web Application'],
-      icon: 'laptop',
+      id: 'github',
+      label: 'GitHub',
+      handle: '@SayanKumarPatra',
+      url: 'https://github.com/SayanKumarPatra',
     },
     {
-      id: 'ui-ux-design',
-      title: 'UI/UX Design',
-      shortSubtitle: 'Clean & User-friendly Design',
-      points: ['Modern User Interface', 'User-Friendly Experience'],
-      icon: 'layers',
+      id: 'linkedin',
+      label: 'LinkedIn',
+      handle: 'Sayan Kumar Patra',
+      url: 'https://www.linkedin.com/in/sayan-kumar-patra-509b87347?utm_source=share_via&utm_content=profile&utm_medium=member_android',
     },
     {
-      id: 'educational-platform',
-      title: 'Educational Platform',
-      shortSubtitle: 'Educational Web System',
-      points: ['Online Study System', 'Digital Learning Platform'],
-      icon: 'graduation-cap',
+      id: 'youtube',
+      label: 'YouTube',
+      handle: '@sayan_kumar_patra',
+      url: 'https://youtube.com/@sayan_kumar_patra?si=2KHDFGhvP0GGwCKQ',
     },
     {
-      id: 'deployment-hosting',
-      title: 'Deployment & Hosting',
-      shortSubtitle: 'Firebase, Vercel & More',
-      points: ['Firebase Hosting', 'Vercel Deployment', 'Website Maintenance'],
-      icon: 'rocket',
+      id: 'instagram',
+      label: 'Instagram',
+      handle: '@sayankumarpatra.officials',
+      url: 'https://www.instagram.com/sayankumarpatra.officials?dmpr=MTUwbDFsb2hyMTNidg==',
     },
-  ] as ServiceItem[],
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      handle: 'Sayan Kumar Patra',
+      url: 'https://www.facebook.com/share/1MZyD4oMhN/',
+    },
+    {
+      id: 'x',
+      label: 'X (Twitter)',
+      handle: '@SayanKumarPatra',
+      url: 'https://x.com/SayanKumarPatra',
+    },
+  ] as SocialProfile[],
+
+  storyChapters: [
+    {
+      id: 'roots',
+      phase: 'Chapter 01 · Roots',
+      title: 'My Birth & Roots',
+      summary: 'Born and raised in Kanchichak village, Kanthi, Purba Medinipur, West Bengal.',
+      details:
+        'Growing up in Kanchichak taught me simplicity, patience, and strong community values that continue to guide how I learn and collaborate today.',
+      icon: 'home',
+    },
+    {
+      id: 'early-education',
+      phase: 'Chapter 02 · First Steps',
+      title: 'Early Education',
+      summary: 'Started early education at an ICDS school and studied up to Class 4 at Kanchichak Primary School.',
+      details:
+        'My foundational school years began at an ICDS center before continuing through Class 4 at Kanchichak Primary School, building my early curiosity for learning.',
+      icon: 'book',
+    },
+    {
+      id: 'new-beginning',
+      phase: 'Chapter 03 · Adaptation',
+      title: 'A New Beginning',
+      summary: 'Moved to my maternal family’s home after Class 4 and enrolled again in Class 4 at Jalchak Nursery School.',
+      details:
+        'Due to age-related admission requirements, I re-enrolled in Class 4 at Jalchak Nursery School. Adapting to a brand-new environment, English language, and multiple new subjects was genuinely challenging at first.',
+      icon: 'refresh',
+    },
+    {
+      id: 'improvement',
+      phase: 'Chapter 04 · Resilience',
+      title: 'My Improvement (Roll 57 → 47)',
+      summary: 'Initially received Roll Number 57, then improved to Roll Number 47 in the annual result through steady effort.',
+      details:
+        'Instead of feeling discouraged by early struggles, I focused on daily practice and consistency. Moving from Roll 57 to Roll 47 became an important turning point in my confidence and determination.',
+      icon: 'trending',
+    },
+    {
+      id: 'school-years',
+      phase: 'Chapter 05 · School Journey',
+      title: 'Jalchak Nateswari Netaji Vidyayatan',
+      summary: 'Studied from Class 5 through Class 12 — completing Secondary and Higher Secondary (Science, without Mathematics).',
+      details:
+        'Over eight formative years at Jalchak Nateswari Netaji Vidyayatan, I completed both Secondary (Class 10) and Higher Secondary (Class 11–12) education in the Science stream (with Mathematics excluded).',
+      icon: 'school',
+    },
+    {
+      id: 'beyond-school',
+      phase: 'Chapter 06 · Real-World Skills',
+      title: 'Learning Beyond School',
+      summary: 'Earned a computer certificate from APLL and gained ~6 months of teamwork and communication experience at Smart Value Private Limited.',
+      details:
+        'Alongside academics, I built computer literacy through APLL – Computer Education and spent around six months at Smart Value Private Limited learning network marketing fundamentals, communication, public speaking, and team collaboration.',
+      icon: 'briefcase',
+    },
+    {
+      id: 'college-today',
+      phase: 'Chapter 07 · Today',
+      title: 'BCA Journey at EIILM',
+      summary: 'Currently pursuing Bachelor of Computer Applications (BCA), 3rd Semester at Eastern Institute for Integrated Learning in Management.',
+      details:
+        'Admission Year: 2025 (Tentative). Today I am combining my formal BCA studies with hands-on web development, creating digital tools, educational platforms, and practical web applications.',
+      icon: 'graduation',
+    },
+  ] as StoryChapter[],
+
+  educationTimeline: [
+    {
+      id: 'icds',
+      institution: 'ICDS School',
+      level: 'Early Childhood Education (Pre-Primary)',
+      details: 'First step into structured learning during early childhood in Kanchichak.',
+      icon: 'graduation',
+    },
+    {
+      id: 'kanchichak-primary',
+      institution: 'Kanchichak Primary School',
+      level: 'Primary Education — Up to Class 4',
+      details: 'Completed early primary schooling in Kanchichak, Purba Medinipur.',
+      icon: 'book',
+    },
+    {
+      id: 'jalchak-nursery',
+      institution: 'Jalchak Nursery School',
+      level: 'Class 4 (Re-admission) · Roll: 57 → 47',
+      details:
+        'Enrolled again in Class 4 due to age-related admission requirements; overcame initial English and subject challenges through consistent effort.',
+      icon: 'book',
+    },
+    {
+      id: 'jalchak-nateswari',
+      institution: 'Jalchak Nateswari Netaji Vidyayatan',
+      level: 'Class 5 – 12 (Secondary & Higher Secondary)',
+      details: 'Science Stream (Mathematics excluded). Detailed marksheets and certificates will be added as updated.',
+      icon: 'book',
+    },
+    {
+      id: 'eiilm-bca',
+      institution: 'Eastern Institute for Integrated Learning in Management',
+      level: 'Bachelor of Computer Applications (BCA)',
+      details: 'Admission Year: 2025 (Tentative) · Currently in 3rd Semester.',
+      status: 'Currently Pursuing',
+      icon: 'graduation',
+    },
+  ] as EducationItem[],
+
+  academicResults: [
+    {
+      id: 'secondary-10',
+      level: 'Secondary (Class 10)',
+      institution: 'Jalchak Nateswari Netaji Vidyayatan',
+      rows: [
+        { label: 'Marks / Percentage', value: 'To be added' },
+        { label: 'Marksheet & Certificate', value: 'Slot ready for upload' },
+      ],
+    },
+    {
+      id: 'higher-secondary-12',
+      level: 'Higher Secondary (Class 12)',
+      institution: 'Jalchak Nateswari Netaji Vidyayatan',
+      stream: 'Science Stream (Without Mathematics)',
+      rows: [
+        { label: 'Marks / Percentage', value: 'To be added' },
+        { label: 'Marksheet & Certificate', value: 'Slot ready for upload' },
+      ],
+    },
+    {
+      id: 'bca-semesters',
+      level: 'BCA (Semester Wise)',
+      institution: 'Eastern Institute for Integrated Learning in Management',
+      stream: 'Admission Year: 2025 (Tentative)',
+      rows: [
+        { label: '1st Semester', value: 'To be added' },
+        { label: '2nd Semester', value: 'To be added' },
+        { label: '3rd Semester', value: 'Currently Ongoing', isOngoing: true },
+      ],
+    },
+  ] as AcademicResultItem[],
+
+  certifications: [
+    {
+      id: 'apll',
+      title: 'APLL – Computer Education',
+      issuer: 'APLL Educational Platform',
+      summary:
+        'Completed a computer training program alongside school education and gained practical knowledge in computer applications.',
+      details:
+        'Learned essential computer skills alongside school studies and earned an official APLL certificate. Certificate scan/photo can be attached directly in src/config/portfolio.ts.',
+    },
+    {
+      id: 'smart-value-learning',
+      title: 'Smart Value Private Limited',
+      issuer: 'Practical Learning & Skill Development (~6 Months)',
+      summary:
+        'Completed an approximately 6-month learning journey covering network marketing fundamentals, communication, and team building.',
+      details:
+        'Gained hands-on interpersonal experience working with team members, strengthening communication, public speaking confidence, and collaborative leadership.',
+    },
+    {
+      id: 'other-certificates',
+      title: 'Other Certificates',
+      issuer: 'Future Academic & Technical Credentials',
+      summary:
+        'Additional BCA workshops, web development courses, and verified certifications will be added here.',
+      details:
+        'This section is structured to support an interactive certificate image gallery as new credentials are earned.',
+      isPlaceholder: true,
+    },
+  ] as CertificationItem[],
+
+  experiences: [
+    {
+      id: 'smart-value',
+      organization: 'Smart Value Private Limited',
+      role: 'Network Marketing Learning Journey',
+      duration: 'Duration: ~ 6 Months',
+      highlights: [
+        'Learned the fundamentals of Network Marketing.',
+        'Developed practical marketing and communication skills.',
+        'Learned team building and foundational leadership.',
+        'Improved public speaking and personal confidence.',
+        'Gained practical experience collaborating with team members.',
+      ],
+    },
+  ] as ExperienceItem[],
+
+  technicalSkills: [
+    { name: 'HTML', category: 'Markup', accent: '#E34F26' },
+    { name: 'CSS', category: 'Styling', accent: '#2965F1' },
+    { name: 'JavaScript', category: 'Language', accent: '#F7DF1E' },
+    { name: 'React', category: 'Frontend UI', accent: '#61DAFB' },
+    { name: 'TypeScript', category: 'Typed JS', accent: '#3178C6' },
+    { name: 'Tailwind CSS', category: 'Design System', accent: '#38BDF8' },
+    { name: 'Firebase', category: 'Hosting & Cloud', accent: '#FFCA28' },
+    { name: 'Git & GitHub', category: 'Version Control', accent: '#E5E0FF' },
+    { name: 'Vercel', category: 'Deployment', accent: '#FFFFFF' },
+    { name: 'VS Code', category: 'Editor', accent: '#007ACC' },
+  ],
+
+  professionalSkills: [
+    { name: 'Marketing', detail: 'Fundamentals & outreach', icon: 'megaphone' as const },
+    { name: 'Communication', detail: 'Clear, structured expression', icon: 'message' as const },
+    { name: 'Team Building', detail: 'Collaborative group work', icon: 'users' as const },
+    { name: 'Leadership', detail: 'Guiding & supporting peers', icon: 'award' as const },
+    { name: 'Public Speaking', detail: 'Confidence in presentation', icon: 'mic' as const },
+    { name: 'Problem Solving', detail: 'Practical digital thinking', icon: 'lightbulb' as const },
+  ],
 
   featuredProjects: [
     {
@@ -136,122 +414,59 @@ export const PORTFOLIO_DATA = {
       repoMatchKey: 'portfolio',
       category: 'Web Application',
       description:
-        'My live developer portfolio showcasing digital projects, technical capabilities, live GitHub integration, and responsive dark glass UI.',
+        'My live personal brand portfolio presenting my life story, education, projects, live GitHub repositories, and responsive dark glass UI.',
       technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Firebase'],
       liveUrl: 'https://sayankumarpatra.web.app',
       githubUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
       previewType: 'portfolio',
       highlights: [
-        'Mobile-first dark indigo glassmorphism system',
-        'Live GitHub public repository sync',
-        'Automated CI/CD with GitHub Actions & Firebase Hosting',
+        'Complete personal storytelling & interactive timelines',
+        'Live GitHub public repository integration',
+        'Automated deployment with GitHub Actions & Firebase Hosting',
       ],
     },
   ] as FeaturedProject[],
 
-  skillGroups: [
+  achievements: [
     {
-      category: 'Core Web & Languages',
-      skills: [
-        { name: 'HTML', role: 'Semantic Markup' },
-        { name: 'CSS', role: 'Layouts & Styling' },
-        { name: 'JavaScript', role: 'Interactive Logic' },
-        { name: 'TypeScript', role: 'Type-Safe Code' },
-      ],
+      id: 'roll-improvement',
+      title: 'Overcoming Early Academic Transition (Roll 57 → 47)',
+      context: 'Jalchak Nursery School · Class 4',
+      description:
+        'After moving to a new school environment and facing initial difficulties in English and multiple subjects, improved from Roll Number 57 to Roll Number 47 through consistent daily effort.',
     },
     {
-      category: 'Frameworks & Interface',
-      skills: [
-        { name: 'React', role: 'Component UI' },
-        { name: 'Tailwind CSS', role: 'Design System' },
-        { name: 'Responsive Web Design', role: 'Mobile-First UX' },
-      ],
+      id: 'apll-cert-milestone',
+      title: 'APLL Computer Education Certificate',
+      context: 'Alongside School Education',
+      description:
+        'Completed structured computer training alongside regular school studies, building an early technical foundation.',
     },
     {
-      category: 'Cloud, Hosting & Workflow',
-      skills: [
-        { name: 'Firebase', role: 'Hosting & Backend' },
-        { name: 'Vercel', role: 'Web Deployment' },
-        { name: 'Git & GitHub', role: 'Version Control' },
-      ],
+      id: 'future-milestones',
+      title: 'Upcoming Academic & Project Milestones',
+      context: 'BCA Journey & Future Awards',
+      description:
+        'Dedicated space to showcase college photographs, awards, hackathon certificates, and future accomplishments as they are earned.',
+      isPlaceholder: true,
     },
-  ] as SkillGroup[],
+  ] as AchievementItem[],
 
-  workflow: [
+  visionPillars: [
     {
-      step: '01',
-      title: 'Planning',
-      summary: 'Defining project goals, target users, page structure, and technical scope.',
-      icon: 'compass',
+      step: 'Where I Started',
+      title: 'Rooted in Humility & Persistence',
+      text: 'From an ICDS school in Kanchichak village to overcoming early learning barriers, my roots remind me that steady effort changes outcomes.',
     },
     {
-      step: '02',
-      title: 'UI/UX Design',
-      summary: 'Crafting clean layouts, visual hierarchy, and intuitive mobile-first interactions.',
-      icon: 'palette',
+      step: 'Who I Am Today',
+      title: 'BCA Student & Builder',
+      text: 'Currently pursuing BCA (3rd Semester) at EIILM while actively building web applications, educational platforms, and modern user interfaces.',
     },
     {
-      step: '03',
-      title: 'Development',
-      summary: 'Building modular, responsive components with clean React, TypeScript, and CSS.',
-      icon: 'code',
+      step: 'Where I Want to Go',
+      title: 'Creating Meaningful Digital Impact',
+      text: 'My ambition is to grow into a versatile software engineer who builds accessible, helpful digital products for students, educators, and communities.',
     },
-    {
-      step: '04',
-      title: 'Testing',
-      summary: 'Checking cross-device responsiveness, accessibility, links, and build stability.',
-      icon: 'shield-check',
-    },
-    {
-      step: '05',
-      title: 'Deployment',
-      summary: 'Publishing production builds via Firebase Hosting, Vercel, and GitHub workflows.',
-      icon: 'rocket',
-    },
-    {
-      step: '06',
-      title: 'Maintenance',
-      summary: 'Keeping dependencies healthy, refining performance, and shipping improvements.',
-      icon: 'wrench',
-    },
-  ] as WorkflowStep[],
-
-  socials: [
-    {
-      id: 'github',
-      label: 'GitHub',
-      url: 'https://github.com/SayanKumarPatra',
-      displayValue: 'github.com/SayanKumarPatra',
-    },
-    {
-      id: 'email',
-      label: 'Email',
-      url: '',
-      displayValue: 'Add email in config',
-    },
-    {
-      id: 'linkedin',
-      label: 'LinkedIn',
-      url: '',
-      displayValue: 'Add LinkedIn URL in config',
-    },
-    {
-      id: 'facebook',
-      label: 'Facebook',
-      url: '',
-      displayValue: 'Add Facebook URL in config',
-    },
-    {
-      id: 'instagram',
-      label: 'Instagram',
-      url: '',
-      displayValue: 'Add Instagram URL in config',
-    },
-    {
-      id: 'whatsapp',
-      label: 'WhatsApp',
-      url: '',
-      displayValue: 'Add WhatsApp link in config',
-    },
-  ] as SocialLinkItem[],
+  ],
 };

@@ -7,13 +7,40 @@ interface HeaderProps {
   activeSection: string;
 }
 
-const NAV_ITEMS = [
+const DESKTOP_NAV_ITEMS = [
   { id: 'home', label: 'Home', href: '#home', match: ['home'] },
-  { id: 'about', label: 'About', href: '#about', match: ['about', 'skills'] },
-  { id: 'services', label: 'Services', href: '#services', match: ['services'] },
-  { id: 'portfolio', label: 'Portfolio', href: '#projects', match: ['projects', 'github'] },
-  { id: 'testimonials', label: 'Testimonials', href: '#workflow', match: ['workflow'] },
+  { id: 'about', label: 'About', href: '#about', match: ['about'] },
+  { id: 'story', label: 'My Story', href: '#story', match: ['story'] },
+  {
+    id: 'education',
+    label: 'Education',
+    href: '#education',
+    match: ['education', 'results', 'certifications'],
+  },
+  { id: 'experience', label: 'Experience', href: '#experience', match: ['experience'] },
+  { id: 'skills', label: 'Skills', href: '#skills', match: ['skills'] },
+  {
+    id: 'projects',
+    label: 'Projects',
+    href: '#projects',
+    match: ['projects', 'github', 'achievements', 'vision'],
+  },
   { id: 'contact', label: 'Contact', href: '#contact', match: ['contact'] },
+];
+
+const MOBILE_DRAWER_ITEMS = [
+  { id: 'home', label: 'Home', href: '#home' },
+  { id: 'about', label: 'About Me', href: '#about' },
+  { id: 'story', label: 'My Story', href: '#story' },
+  { id: 'education', label: 'Education', href: '#education' },
+  { id: 'results', label: 'Academic Results', href: '#results' },
+  { id: 'certifications', label: 'Certifications', href: '#certifications' },
+  { id: 'experience', label: 'Experience', href: '#experience' },
+  { id: 'skills', label: 'Skills', href: '#skills' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'achievements', label: 'Achievements', href: '#achievements' },
+  { id: 'vision', label: 'My Vision', href: '#vision' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
 ];
 
 export function Header({ activeSection }: HeaderProps) {
@@ -69,17 +96,15 @@ export function Header({ activeSection }: HeaderProps) {
         </a>
 
         {/* Desktop Navigation Menu */}
-        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-7">
-          {NAV_ITEMS.map((item) => {
+        <nav aria-label="Primary Navigation" className="hidden xl:flex items-center gap-6">
+          {DESKTOP_NAV_ITEMS.map((item) => {
             const isActive = item.match.includes(activeSection);
             return (
               <a
                 key={item.id}
                 href={item.href}
                 className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded px-1 py-0.5 ${
-                  isActive
-                    ? 'text-[#D18BFF]'
-                    : 'text-[#C9C5E8] hover:text-white'
+                  isActive ? 'text-[#D18BFF]' : 'text-[#C9C5E8] hover:text-white'
                 }`}
               >
                 {item.label}
@@ -88,14 +113,14 @@ export function Header({ activeSection }: HeaderProps) {
           })}
         </nav>
 
-        {/* Right Actions: Let's Work Button + Background-Free Hamburger Menu Icon */}
+        {/* Right Actions: Let's Connect + Background-Free Hamburger Menu */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <a
             href="#contact"
             onClick={() => setMenuOpen(false)}
-            className="btn-purple-gradient inline-flex items-center justify-center px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
+            className="hidden sm:inline-flex btn-purple-gradient items-center justify-center px-4 sm:px-5 py-2 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF]"
           >
-            Let&apos;s Work
+            Let&apos;s Connect
           </a>
 
           <button
@@ -104,7 +129,7 @@ export function Header({ activeSection }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-slide-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-transparent text-white hover:text-[#D18BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg"
+            className="xl:hidden inline-flex items-center justify-center w-10 h-10 bg-transparent text-white hover:text-[#D18BFF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D18BFF] rounded-lg"
           >
             {menuOpen ? (
               <X className="w-6 h-6" aria-hidden="true" />
@@ -115,29 +140,29 @@ export function Header({ activeSection }: HeaderProps) {
         </div>
       </div>
 
-      {/* Mobile / Tablet Dropdown Menu (Header bar itself stays 100% transparent) */}
+      {/* Full-Journey Navigation Drawer for Mobile / Tablet */}
       <AnimatePresence>
         {menuOpen && (
           <motion.nav
             id="mobile-slide-menu"
-            aria-label="Mobile Navigation"
+            aria-label="Full Site Navigation"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden mx-4 mt-1 rounded-2xl bg-[#110D35] border border-[#B44CFF]/25 px-3 py-3"
+            className="xl:hidden mx-4 mt-1 rounded-2xl bg-[#0D0A2A] border border-[#B44CFF]/25 p-3 shadow-2xl max-h-[75vh] overflow-y-auto"
           >
-            <div className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => {
-                const isActive = item.match.includes(activeSection);
+            <div className="grid grid-cols-2 gap-1.5">
+              {MOBILE_DRAWER_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
                 return (
                   <a
                     key={item.id}
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className={`px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                    className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-[#D18BFF] bg-[#812BFF]/20'
+                        ? 'text-white bg-[#812BFF]/30 border border-[#B44CFF]/40'
                         : 'text-[#C9C5E8] hover:text-white hover:bg-white/5'
                     }`}
                   >
@@ -145,15 +170,6 @@ export function Header({ activeSection }: HeaderProps) {
                   </a>
                 );
               })}
-              <a
-                href={PORTFOLIO_DATA.owner.githubProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setMenuOpen(false)}
-                className="mt-1 px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#D18BFF] hover:text-white hover:bg-white/5 transition-colors"
-              >
-                GitHub Profile
-              </a>
             </div>
           </motion.nav>
         )}

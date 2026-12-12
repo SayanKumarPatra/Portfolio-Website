@@ -1,131 +1,137 @@
-import { BookOpen, Code2, Download, ExternalLink, Github, Globe, Sparkles } from 'lucide-react';
+import { Download, GraduationCap, Heart, MapPin, Sparkles, User } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 
-const FOCUS_AREAS = [
-  {
-    icon: Code2,
-    title: 'Web Development',
-    detail: 'Building responsive websites and structured modern React applications.',
-  },
-  {
-    icon: BookOpen,
-    title: 'Educational Platforms',
-    detail: 'Creating accessible online study systems and digital tools for students.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Digital Products & UI',
-    detail: 'Focusing on clean typography, smooth layouts, and mobile-first usability.',
-  },
-  {
-    icon: Globe,
-    title: 'Live Deployment',
-    detail: 'Shipping production projects using Firebase Hosting, Vercel, and GitHub.',
-  },
-];
+function FactIcon({ label }: { label: string }) {
+  const cls = 'w-4 h-4 text-[#D18BFF] shrink-0';
+  if (label === 'From') return <MapPin className={cls} aria-hidden="true" />;
+  if (label === 'Education' || label === 'College')
+    return <GraduationCap className={cls} aria-hidden="true" />;
+  if (label === 'Interest') return <Sparkles className={cls} aria-hidden="true" />;
+  return <Heart className={cls} aria-hidden="true" />;
+}
 
 export function AboutSection() {
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
 
   return (
-    <section id="about" className="py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Narrative */}
+    <section id="about" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-10">
+        {/* Centered Header matching Reference Screen 2 */}
+        <div className="flex flex-col items-center text-center gap-1.5">
+          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
+            <span
+              aria-hidden="true"
+              className="w-10 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-[#B44CFF]/70"
+            />
+            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white">
+              About <span className="text-purple-accent">Me</span>
+            </h2>
+            <span
+              aria-hidden="true"
+              className="w-10 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-[#B44CFF]/70"
+            />
+          </div>
+          <p className="text-xs sm:text-sm text-[#C9C5E8]">Know More About Me</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
+          {/* Portrait Showcase */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 flex flex-col gap-4"
+            className="lg:col-span-5 flex justify-center relative"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-6 rounded-full bg-[#812BFF]/30 blur-3xl"
+            />
+            <img
+              src={PORTFOLIO_DATA.owner.portraitUrl}
+              alt="Sayan Kumar Patra"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              className="hero-portrait-mask relative z-10 w-60 sm:w-72 lg:w-full max-w-[320px] aspect-[4/5] object-cover object-top"
+            />
+          </motion.div>
+
+          {/* Identity & Personal Snapshot Card matching Reference Screen 2 */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-7 flex flex-col gap-5"
           >
             <div className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="w-8 h-[2px] rounded-full bg-gradient-to-r from-[#812BFF] to-[#D18BFF]"
-              />
-              <span className="text-xs font-mono tracking-wider uppercase text-[#D18BFF]">
-                Introduction
-              </span>
+              <div className="w-10 h-10 rounded-xl bg-[#812BFF]/20 border border-[#B44CFF]/35 flex items-center justify-center shrink-0">
+                <User className="w-5 h-5 text-[#D18BFF]" aria-hidden="true" />
+              </div>
+              <h3 className="font-display font-bold text-xl sm:text-2xl text-white">
+                I&apos;m {PORTFOLIO_DATA.owner.fullName}
+              </h3>
             </div>
 
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-white text-balance">
-              About <span className="text-purple-accent">Me</span>
-            </h2>
-
             <p className="text-sm sm:text-base text-[#C9C5E8] leading-relaxed">
-              I am <strong className="text-white font-semibold">Sayan Kumar Patra</strong>, a
-              technology enthusiast and web developer passionate about crafting clean websites,
-              modern web applications, and practical educational platforms.
+              A BCA student, web developer, and lifelong learner from Purba Medinipur, West Bengal.
+              I love technology, creative problem solving, and building useful digital products
+              while continuously learning from every stage of my personal and academic journey.
             </p>
 
-            <p className="text-sm sm:text-base text-[#C9C5E8] leading-relaxed">
-              My project journey revolves around solving real everyday problems—from building
-              organized study portals for students to designing responsive digital storefronts and
-              deploying fast, maintainable web experiences.
-            </p>
+            {/* Quick Facts Rows */}
+            <dl className="flex flex-col divide-y divide-[#B44CFF]/15 border-t border-[#B44CFF]/20 pt-2">
+              {PORTFOLIO_DATA.aboutFacts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
+                >
+                  <dt className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#C9C5E8] shrink-0">
+                    <FactIcon label={fact.label} />
+                    <span>{fact.label}</span>
+                  </dt>
+                  <dd className="text-xs sm:text-sm font-semibold text-white sm:text-right">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href={PORTFOLIO_DATA.owner.githubProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#171044]/85 border border-[#B44CFF]/35 text-xs sm:text-sm font-semibold text-white hover:border-[#D18BFF] transition-colors whitespace-nowrap"
-              >
-                <Github className="w-4 h-4 text-[#D18BFF]" aria-hidden="true" />
-                <span>GitHub Profile</span>
-              </a>
-
+            {/* CV Action / Ready Slot */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               {resumeUrl ? (
                 <a
                   href={resumeUrl}
                   download
-                  className="btn-purple-gradient inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
+                  className="btn-purple-gradient inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
                 >
                   <Download className="w-4 h-4" aria-hidden="true" />
                   <span>Download CV</span>
                 </a>
               ) : (
                 <a
-                  href={PORTFOLIO_DATA.owner.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#090923]/75 border border-[#B44CFF]/25 text-xs sm:text-sm font-medium text-[#C9C5E8] hover:text-white hover:border-[#D18BFF]/60 transition-colors whitespace-nowrap"
+                  href="#story"
+                  className="btn-purple-gradient inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white whitespace-nowrap"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#D18BFF]" aria-hidden="true" />
-                  <span>sayankumarpatra.web.app</span>
+                  <span>Read My Story</span>
                 </a>
+              )}
+
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#090923]/75 border border-[#B44CFF]/30 text-xs sm:text-sm font-semibold text-white hover:border-[#D18BFF] transition-colors whitespace-nowrap"
+              >
+                <span>Get in Touch</span>
+              </a>
+
+              {!resumeUrl && (
+                <span className="text-[11px] font-mono text-[#C9C5E8]/70">
+                  CV download activates once PDF is added
+                </span>
               )}
             </div>
           </motion.div>
-
-          {/* Right Focus Area Glass Cards */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {FOCUS_AREAS.map((area, index) => {
-              const IconComponent = area.icon;
-              return (
-                <motion.div
-                  key={area.title}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className="glass-card rounded-2xl p-5 flex flex-col gap-3"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#812BFF]/20 border border-[#B44CFF]/35 flex items-center justify-center">
-                    <IconComponent className="w-5 h-5 text-[#D18BFF]" aria-hidden="true" />
-                  </div>
-                  <h3 className="font-display font-semibold text-base sm:text-lg text-white">
-                    {area.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#C9C5E8] leading-relaxed">
-                    {area.detail}
-                  </p>
-                </motion.div>
-              );
-            })}
-          </div>
         </div>
       </div>
     </section>

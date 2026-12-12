@@ -1,36 +1,45 @@
 import { MotionConfig } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { AcademicResultsSection } from './components/AcademicResultsSection';
+import { AchievementsSection } from './components/AchievementsSection';
 import { CaseStudyModal } from './components/CaseStudyModal';
+import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
+import { EducationSection } from './components/EducationSection';
+import { ExperienceSection } from './components/ExperienceSection';
 import { Footer } from './components/Footer';
 import { GitHubSection } from './components/GitHubSection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ServicesSection } from './components/ServicesSection';
 import { SkillsSection } from './components/SkillsSection';
 import { StatsBar } from './components/StatsBar';
-import { WorkflowSection } from './components/WorkflowSection';
+import { StorySection } from './components/StorySection';
+import { VisionSection } from './components/VisionSection';
 import type { FeaturedProject } from './config/portfolio';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 
 const SECTION_IDS = [
   'home',
-  'services',
-  'projects',
   'about',
+  'story',
+  'education',
+  'results',
+  'certifications',
+  'experience',
   'skills',
-  'workflow',
+  'projects',
   'github',
+  'achievements',
+  'vision',
   'contact',
 ] as const;
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
-  const [contactSubject, setContactSubject] = useState<string>('');
   const { repos, loading, error } = useGitHubRepos();
 
   useEffect(() => {
@@ -68,13 +77,18 @@ export default function App() {
         <main className="flex-1">
           <Hero />
           <StatsBar repoCount={repos.length} loadingRepos={loading} />
-          <ServicesSection onSelectService={(service) => setContactSubject(service)} />
-          <ProjectsSection repos={repos} onSelectProject={setSelectedProject} />
           <AboutSection />
+          <StorySection />
+          <EducationSection />
+          <AcademicResultsSection />
+          <CertificationsSection />
+          <ExperienceSection />
           <SkillsSection />
-          <WorkflowSection />
+          <ProjectsSection repos={repos} onSelectProject={setSelectedProject} />
           <GitHubSection repos={repos} loading={loading} error={error} />
-          <ContactSection prefilledSubject={contactSubject} />
+          <AchievementsSection />
+          <VisionSection />
+          <ContactSection />
         </main>
 
         <Footer />

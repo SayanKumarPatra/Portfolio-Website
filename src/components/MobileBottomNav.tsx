@@ -1,4 +1,4 @@
-import { Folder, Home, LayoutGrid, Mail, User } from 'lucide-react';
+import { BookOpen, Folder, GraduationCap, Home, Mail } from 'lucide-react';
 
 interface MobileBottomNavProps {
   activeSection: string;
@@ -6,25 +6,31 @@ interface MobileBottomNavProps {
 
 const BOTTOM_ITEMS = [
   { id: 'home', label: 'Home', href: '#home', icon: Home },
-  { id: 'services', label: 'Services', href: '#services', icon: LayoutGrid },
+  { id: 'story', label: 'Story', href: '#story', icon: BookOpen },
+  { id: 'education', label: 'Education', href: '#education', icon: GraduationCap },
   { id: 'projects', label: 'Projects', href: '#projects', icon: Folder },
-  { id: 'about', label: 'About', href: '#about', icon: User },
   { id: 'contact', label: 'Contact', href: '#contact', icon: Mail },
 ];
 
 export function MobileBottomNav({ activeSection }: MobileBottomNavProps) {
-  // Map secondary sections (skills, workflow, github) to nearest bottom tab so highlight stays logical
   const resolvedActive =
-    activeSection === 'skills' || activeSection === 'workflow'
-      ? 'about'
-      : activeSection === 'github'
-        ? 'projects'
-        : activeSection;
+    activeSection === 'about'
+      ? 'story'
+      : activeSection === 'results' ||
+          activeSection === 'certifications' ||
+          activeSection === 'experience'
+        ? 'education'
+        : activeSection === 'skills' ||
+            activeSection === 'github' ||
+            activeSection === 'achievements' ||
+            activeSection === 'vision'
+          ? 'projects'
+          : activeSection;
 
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-2.5 pt-1.5 bg-gradient-to-t from-[#090923] via-[#090923]/95 to-transparent pointer-events-none"
+      className="xl:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-2.5 pt-1.5 bg-gradient-to-t from-[#090923] via-[#090923]/95 to-transparent pointer-events-none"
     >
       <div className="pointer-events-auto max-w-md mx-auto rounded-2xl bg-[#110D35]/95 backdrop-blur-xl border border-[#B44CFF]/30 shadow-[0_8px_32px_rgba(5,4,24,0.85)] p-1.5 grid grid-cols-5 gap-1">
         {BOTTOM_ITEMS.map((item) => {
