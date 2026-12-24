@@ -1,6 +1,15 @@
-import { ArrowRight, Code2, Terminal } from 'lucide-react';
-import { motion } from 'motion/react';
-import { useState } from 'react';
+import {
+  ArrowRight,
+  ChevronDown,
+  Code2,
+  Play,
+  RotateCcw,
+  Terminal,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -10,72 +19,184 @@ interface HeroProps {
 
 export function Hero({ onNavigate }: HeroProps) {
   const { t } = useLanguage();
-  const [imageError, setImageError] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const [isMuted, setIsMuted] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [hasEnded, setHasEnded] = useState(false);
+  const [needsManualPlay, setNeedsManualPlay] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+
+  // Autoplay once on every page visit / refresh (try with audio first, fallback to muted autoplay so video always starts cleanly)
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || videoError) return;
+
+    let cancelled = false;
+
+    const startPlayback = async () => {
+      video.currentTime = 0;
+      setHasEnded(false);
+
+      // Attempt unmuted playback first
+      video.muted = false;
+      try {
+        await video.play();
+        if (!cancelled) {
+          setIsMuted(false);
+          setIsPlaying(true);
+          setNeedsManualPlay(false);
+        }
+        return;
+      } catch {
+        // Browser blocked unmuted autoplay before user gesture; fall back to muted autoplay
+      }
+
+      if (cancelled) return;
+      video.muted = true;
+      setIsMuted(true);
+
+      try {
+        await video.play();
+        if (!cancelled) {
+          setIsPlaying(true);
+          setNeedsManualPlay(false);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsPlaying(false);
+          setNeedsManualPlay(true);
+        }
+      }
+    };
+
+    startPlayback();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [videoError]);
+
+  const handleToggleSound = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const nextMuted = !isMuted;
+    video.muted = nextMuted;
+    setIsMuted(nextMuted);
+
+    if (video.paused && !hasEnded) {
+      try {
+        await video.play();
+        setIsPlaying(true);
+        setNeedsManualPlay(false);
+      } catch {
+        // Ignore playback rejection
+      }
+    }
+  };
+
+  const handleReplay = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = 0;
+    video.muted = false;
+    setIsMuted(false);
+    setHasEnded(false);
+    setNeedsManualPlay(false);
+
+    try {
+      await video.play();
+      setIsPlaying(true);
+    } catch {
+      video.muted = true;
+      setIsMuted(true);
+      await video.play().catch(() => {});
+    }
+  };
+
+  const handleManualStart = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.currentTime = 0;
+    video.muted = false;
+    setIsMuted(false);
+    setHasEnded(false);
+    try {
+      await video.play();
+      setIsPlaying(true);
+      setNeedsManualPlay(false);
+    } catch {
+      setNeedsManualPlay(true);
+    }
+  };
+
+  const handleVideoSurfaceClick = () => {
+    if (hasEnded) {
+      void handleReplay();
+      return;
+    }
+    if (needsManualPlay) {
+      void handleManualStart();
+      return;
+    }
+    if (isMuted) {
+      void handleToggleSound();
+    }
+  };
+
+  const handleScrollDown = () => {
+    onNavigate('about');
+    const target = document.getElementById('about');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[78px] pb-10 sm:pt-24 sm:pb-12 lg:pt-28 lg:pb-16 transition-colors duration-200"
+      className="hero-backdrop relative overflow-hidden pt-[74px] pb-12 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 transition-colors duration-200"
     >
       {/* Subtle Ambient Accent Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 right-0 w-72 h-72 sm:w-96 sm:h-96 rounded-full bg-[#7C3AED]/12 dark:bg-[#812BFF]/32 blur-[96px]"
+        className="pointer-events-none absolute -top-12 right-0 w-72 h-72 sm:w-[460px] sm:h-[460px] rounded-full bg-[#7C3AED]/14 dark:bg-[#6E28FA]/36 blur-[110px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#B44CFF]/20 blur-[80px]"
+        className="pointer-events-none absolute bottom-0 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#9E3EFF]/20 blur-[88px]"
       />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative grid grid-cols-1 md:grid-cols-12 items-center gap-6 lg:gap-8">
-          {/* Mobile Seamless / Framed Portrait */}
-          <div className="md:hidden pointer-events-none absolute right-0 top-1 bottom-0 w-[44%] max-w-[185px] flex items-end justify-end overflow-hidden">
-            {!imageError ? (
-              <motion.img
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-                src={PORTFOLIO_DATA.owner.portraitUrl}
-                alt={`${t.common.ownerFullName}`}
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="hero-portrait-mask w-full h-full max-h-[260px] object-cover object-top select-none rounded-2xl shadow-md ring-1 ring-indigo-950/10 dark:rounded-none dark:shadow-none dark:ring-0"
-              />
-            ) : (
-              <div className="w-36 h-48 rounded-2xl glass-card flex items-center justify-center">
-                <span className="font-display text-3xl font-bold text-[var(--accent-text)]">
-                  SKP
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Left Content Column */}
+        <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 sm:gap-6 lg:gap-8">
+          {/* Left Content Column (Below video on mobile, Left on desktop/tablet) */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 md:col-span-7 flex flex-col items-start gap-3.5 sm:gap-4 pr-2 md:pr-0"
+            className="order-2 md:order-1 relative z-10 md:col-span-6 lg:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-3.5 sm:gap-4"
           >
-            {/* Top Role Kicker (SVG icon — zero emojis) */}
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--accent-text)] max-w-[60%] md:max-w-full">
+            {/* Top Role Kicker */}
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--accent-text)]">
               <Terminal className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="truncate">{t.hero.badge}</span>
+              <span>{t.hero.badge}</span>
             </div>
 
             {/* Main Heading */}
-            <h1 className="font-display font-bold text-[26px] leading-[1.18] sm:text-[38px] sm:leading-[1.14] lg:text-[50px] lg:leading-[1.1] tracking-tight text-[var(--text-main)] max-w-[62%] sm:max-w-[64%] md:max-w-xl text-balance">
+            <h1 className="font-display font-bold text-[28px] leading-[1.18] sm:text-[38px] sm:leading-[1.14] lg:text-[50px] lg:leading-[1.1] tracking-tight text-[var(--text-main)] max-w-xl text-balance">
               {t.hero.headline}
             </h1>
 
             {/* Supporting Description */}
-            <p className="text-[13px] leading-[1.6] sm:text-base lg:text-lg text-[var(--text-muted)] max-w-[64%] sm:max-w-[62%] md:max-w-lg text-pretty">
+            <p className="text-[14px] leading-[1.6] sm:text-base lg:text-lg text-[var(--text-muted)] max-w-lg text-pretty">
               {t.hero.description}
             </p>
 
             {/* Primary & Outline Action Buttons */}
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 pt-1">
               <a
                 href="#contact"
                 onClick={() => onNavigate('contact')}
@@ -96,34 +217,137 @@ export function Hero({ onNavigate }: HeroProps) {
             </div>
           </motion.div>
 
-          {/* Desktop Right Column Portrait */}
-          <div className="hidden md:flex md:col-span-5 relative items-end justify-end">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 bottom-6 top-10 rounded-full bg-gradient-to-tr from-[#7C3AED]/15 via-[#9333EA]/10 to-transparent dark:from-[#812BFF]/38 dark:via-[#B44CFF]/22 blur-3xl"
-            />
-
-            {!imageError ? (
-              <motion.img
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                src={PORTFOLIO_DATA.owner.portraitUrl}
-                alt={t.common.ownerFullName}
-                referrerPolicy="no-referrer"
-                onError={() => setImageError(true)}
-                className="hero-portrait-mask relative z-10 w-full max-w-[360px] aspect-[4/5] object-cover object-top rounded-3xl shadow-lg ring-1 ring-indigo-950/10 dark:rounded-none dark:shadow-none dark:ring-0"
+          {/* Single Seamless Blended Intro Video (Prominent top on mobile, Right side on desktop/tablet — zero duplicate audio) */}
+          <div className="order-1 md:order-2 md:col-span-6 lg:col-span-5 relative flex flex-col items-center justify-center md:justify-end">
+            <div className="relative w-full max-w-[290px] sm:max-w-[340px] md:max-w-[410px] lg:max-w-[465px] aspect-square flex items-center justify-center">
+              {/* Soft Purple Studio Aura matching the video's ambient light */}
+              <div
+                aria-hidden="true"
+                className="hero-video-aura pointer-events-none absolute -inset-6 sm:-inset-10 rounded-full blur-2xl"
               />
-            ) : (
-              <div className="relative z-10 w-full max-w-[340px] aspect-[4/5] rounded-3xl glass-card flex flex-col items-center justify-center gap-2">
-                <span className="font-display text-5xl font-bold text-[var(--accent-text)]">
-                  SKP
-                </span>
-                <span className="text-sm text-[var(--text-muted)]">{t.common.ownerFullName}</span>
+
+              {!videoError ? (
+                <>
+                  <motion.video
+                    ref={videoRef}
+                    src={PORTFOLIO_DATA.owner.introVideoUrl}
+                    aria-label={t.hero.introVideoLabel}
+                    playsInline
+                    preload="auto"
+                    autoPlay
+                    muted={isMuted}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onEnded={() => {
+                      setIsPlaying(false);
+                      setHasEnded(true);
+                    }}
+                    onError={() => setVideoError(true)}
+                    onClick={handleVideoSurfaceClick}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="hero-video-mask relative z-10 w-full h-full object-cover object-top select-none cursor-pointer brightness-[0.99] contrast-[1.03]"
+                  />
+
+                  {/* Fallback manual Play trigger only if browser strictly blocks muted autoplay */}
+                  {needsManualPlay && !hasEnded && (
+                    <button
+                      type="button"
+                      onClick={handleManualStart}
+                      aria-label={t.hero.playIntro}
+                      className="btn-primary absolute z-20 bottom-6 text-xs sm:text-sm"
+                    >
+                      <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <span>{t.hero.playIntro}</span>
+                    </button>
+                  )}
+                </>
+              ) : (
+                <div className="relative z-10 w-full max-w-[320px] aspect-square rounded-full glass-card flex flex-col items-center justify-center gap-2">
+                  <span className="font-display text-5xl font-bold text-[var(--accent-text)]">
+                    SKP
+                  </span>
+                  <span className="text-sm text-[var(--text-muted)]">
+                    {t.common.ownerFullName}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Quiet Video Controls: Sound toggle while playing, Replay after ending */}
+            {!videoError && (
+              <div className="relative z-20 -mt-2 sm:-mt-3 min-h-[38px] flex items-center justify-center gap-2">
+                {!hasEnded && isPlaying && (
+                  <button
+                    type="button"
+                    onClick={handleToggleSound}
+                    aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/80 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[11px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                  >
+                    {isMuted ? (
+                      <>
+                        <VolumeX
+                          className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t.hero.soundOff}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2
+                          className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span>{t.hero.soundOn}</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
+                {hasEnded && (
+                  <button
+                    type="button"
+                    onClick={handleReplay}
+                    aria-label={t.hero.replayVideo}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[11px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                  >
+                    <RotateCcw
+                      className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>{t.hero.replayVideo}</span>
+                  </button>
+                )}
               </div>
             )}
           </div>
         </div>
+
+        {/* Scroll Down Prompt — Revealed cleanly after the intro video finishes playing */}
+        <AnimatePresence>
+          {hasEnded && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-5 sm:mt-6 flex justify-center relative z-20"
+            >
+              <button
+                type="button"
+                onClick={handleScrollDown}
+                className="inline-flex flex-col items-center gap-1 px-4 py-2 rounded-2xl bg-[var(--surface-elevated-bg)]/80 backdrop-blur-md border border-[var(--border-strong)] text-xs sm:text-sm font-semibold text-[var(--text-main)] hover:text-[var(--accent-text)] hover:bg-[var(--accent-soft-bg)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+              >
+                <span>{t.hero.scrollDownPrompt}</span>
+                <ChevronDown
+                  className="w-4 h-4 text-[var(--accent-text)] animate-scroll-cue"
+                  aria-hidden="true"
+                />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Subtle Bottom Wave Accent */}

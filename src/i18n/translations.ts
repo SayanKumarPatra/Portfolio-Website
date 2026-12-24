@@ -56,6 +56,12 @@ export interface PortfolioCopy {
     description: string;
     hireMe: string;
     viewProjects: string;
+    soundOn: string;
+    soundOff: string;
+    replayVideo: string;
+    scrollDownPrompt: string;
+    introVideoLabel: string;
+    playIntro: string;
   };
   stats: {
     githubRepos: string;
@@ -341,6 +347,12 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
         'A BCA student, web developer, and technology enthusiast, always learning, building, and improving.',
       hireMe: 'Hire Me',
       viewProjects: 'View Projects',
+      soundOn: 'Sound On',
+      soundOff: 'Unmute Intro',
+      replayVideo: 'Replay Intro',
+      scrollDownPrompt: 'Scroll down to explore more',
+      introVideoLabel: 'Introduction video of Sayan Kumar Patra',
+      playIntro: 'Play Intro',
     },
     stats: {
       githubRepos: 'GitHub Repos',
@@ -917,6 +929,12 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
         'একজন বিসিএ শিক্ষার্থী, ওয়েব ডেভেলপার এবং প্রযুক্তিপ্রেমী—যিনি প্রতিনিয়ত শিখছেন, নতুন কিছু তৈরি করছেন এবং নিজেকে উন্নত করছেন।',
       hireMe: 'কাজের জন্য যোগাযোগ',
       viewProjects: 'প্রজেক্ট দেখুন',
+      soundOn: 'সাউন্ড চালু আছে',
+      soundOff: 'সাউন্ড চালু করুন',
+      replayVideo: 'আবার দেখুন',
+      scrollDownPrompt: 'আরও জানতে নিচে স্ক্রল করুন',
+      introVideoLabel: 'সায়ন কুমার পাত্রের পরিচিতি ভিডিও',
+      playIntro: 'ভিডিও চালু করুন',
     },
     stats: {
       githubRepos: 'গিটহাব রিপোজিটরি',
@@ -1493,6 +1511,12 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
         'एक बीसीए छात्र, वेब डेवलपर और तकनीक प्रेमी, जो निरंतर सीखने, निर्माण करने और स्वयं को बेहतर बनाने के लिए समर्पित है।',
       hireMe: 'मुझसे जुड़ें',
       viewProjects: 'प्रोजेक्ट्स देखें',
+      soundOn: 'आवाज़ चालू है',
+      soundOff: 'आवाज़ चालू करें',
+      replayVideo: 'फिर से देखें',
+      scrollDownPrompt: 'आगे देखने के लिए नीचे स्क्रॉल करें',
+      introVideoLabel: 'सायन कुमार पात्र का परिचय वीडियो',
+      playIntro: 'परिचय चलाएं',
     },
     stats: {
       githubRepos: 'गिटहब रिपॉजिटरी',
