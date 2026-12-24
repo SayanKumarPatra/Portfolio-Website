@@ -9,6 +9,7 @@ import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { EducationSection } from './components/EducationSection';
 import { ExperienceSection } from './components/ExperienceSection';
+import { FocusShowcase } from './components/FocusShowcase';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -20,7 +21,6 @@ import { StorySection } from './components/StorySection';
 import { VisionSection } from './components/VisionSection';
 import type { FeaturedProject } from './config/portfolio';
 import { LanguageProvider } from './context/LanguageContext';
-import { ThemeProvider } from './context/ThemeContext';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 
 function PortfolioShell() {
@@ -41,6 +41,7 @@ function PortfolioShell() {
         <main className="flex-1">
           <Hero onNavigate={handleNavigate} />
           <StatsBar repoCount={repos.length} loadingRepos={loading} />
+          <FocusShowcase />
           <AboutSection onNavigate={handleNavigate} />
           <StorySection />
           <EducationSection />
@@ -69,10 +70,8 @@ function PortfolioShell() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <PortfolioShell />
-      </LanguageProvider>
-    </ThemeProvider>
+    <LanguageProvider>
+      <PortfolioShell />
+    </LanguageProvider>
   );
 }

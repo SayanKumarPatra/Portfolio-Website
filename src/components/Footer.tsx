@@ -33,7 +33,7 @@ export function Footer({ onNavigate }: FooterProps) {
               href="#home"
               onClick={() => onNavigate('home')}
               aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
-              className="inline-flex items-center self-start rounded-xl bg-[#161042] px-2.5 py-1.5 shadow-sm dark:bg-transparent dark:p-0 dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+              className="inline-flex items-center self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded-lg"
             >
               <img
                 src={PORTFOLIO_DATA.owner.logoUrl}

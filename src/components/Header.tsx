@@ -1,9 +1,8 @@
-import { Check, ChevronDown, Globe, Menu, Moon, Sun, X } from 'lucide-react';
+import { Check, ChevronDown, Globe, Menu, Send, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
-import { useTheme } from '../context/ThemeContext';
 import { LANGUAGE_OPTIONS, type LanguageCode } from '../i18n/translations';
 
 interface HeaderProps {
@@ -12,7 +11,6 @@ interface HeaderProps {
 }
 
 export function Header({ activeSection, onNavigate }: HeaderProps) {
-  const { theme, toggleTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
@@ -111,12 +109,12 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
       }`}
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-[68px] flex items-center justify-between gap-2.5 sm:gap-3">
-        {/* Left Official Brand Logo (Adaptive high-contrast dark indigo mount in Light Mode so white PNG logo stays 100% authentic and legible) */}
+        {/* Left Official Brand Logo */}
         <a
           href="#home"
           onClick={() => handleLinkClick('home')}
           aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
-          className="inline-flex items-center shrink-0 rounded-xl bg-[#161042] px-2.5 py-1.5 shadow-sm dark:bg-transparent dark:px-0 dark:py-1 dark:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] transition-colors duration-200"
+          className="inline-flex items-center shrink-0 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded-lg"
         >
           <img
             src={PORTFOLIO_DATA.owner.logoUrl}
@@ -124,7 +122,7 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             width={914}
             height={198}
             decoding="async"
-            className="h-7 sm:h-8 lg:h-9 w-auto max-w-[140px] sm:max-w-[175px] xl:max-w-[205px] object-contain select-none"
+            className="h-6 min-[400px]:h-7 sm:h-8 lg:h-9 w-auto max-w-[116px] min-[400px]:max-w-[138px] sm:max-w-[175px] xl:max-w-[205px] object-contain select-none"
           />
         </a>
 
@@ -150,9 +148,9 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
           })}
         </nav>
 
-        {/* Right Controls: Language Selector, Theme Toggle, Desktop CTA, Mobile/Tablet Menu */}
+        {/* Right Controls: Language Selector, Let's Connect CTA, Mobile/Tablet Menu (No Light/Dark Toggle) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Language Selector (EN / বাংলা / हिन्दी) */}
+          {/* Language Selector Pill (EN / বাংলা / हिन्दी) */}
           <div className="relative" ref={langMenuRef}>
             <button
               type="button"
@@ -160,12 +158,12 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
               aria-haspopup="listbox"
               aria-expanded={langOpen}
               onClick={() => setLangOpen((prev) => !prev)}
-              className="h-10 px-2.5 sm:px-3 rounded-xl bg-[var(--surface-subtle-bg)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-main)] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] cursor-pointer"
+              className="h-9 sm:h-10 px-2.5 sm:px-3 rounded-full bg-[rgba(18,12,56,0.82)] border border-[rgba(192,132,252,0.42)] hover:border-[rgba(216,180,254,0.72)] text-[11px] sm:text-xs font-semibold text-white inline-flex items-center gap-1 sm:gap-1.5 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] cursor-pointer backdrop-blur-md"
             >
-              <Globe className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
               <span>{activeLangMeta.shortLabel}</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-150 ${
+                className={`w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--text-muted)] transition-transform duration-150 ${
                   langOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -181,7 +179,7 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.14 }}
-                  className="absolute right-0 mt-2 w-36 rounded-xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] shadow-xl p-1.5 z-50 flex flex-col gap-0.5"
+                  className="absolute right-0 mt-2 w-36 rounded-xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] shadow-xl p-1.5 z-50 flex flex-col gap-0.5 backdrop-blur-xl"
                 >
                   {LANGUAGE_OPTIONS.map((opt) => {
                     const selected = language === opt.code;
@@ -210,28 +208,15 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             </AnimatePresence>
           </div>
 
-          {/* Dark / Light Theme Toggle Button with SVG Sun & Moon Icons */}
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'dark' ? t.common.switchToLight : t.common.switchToDark}
-            title={theme === 'dark' ? t.common.switchToLight : t.common.switchToDark}
-            className="btn-icon"
-          >
-            {theme === 'dark' ? (
-              <Sun className="w-[18px] h-[18px] text-amber-300" aria-hidden="true" />
-            ) : (
-              <Moon className="w-[18px] h-[18px] text-[#5B21B6]" aria-hidden="true" />
-            )}
-          </button>
-
-          {/* Primary Contact CTA on wide desktop */}
+          {/* Vibrant Let's Connect CTA Pill (Visible on Mobile & Desktop matching reference) */}
           <a
             href="#contact"
             onClick={() => handleLinkClick('contact')}
-            className="hidden xl:inline-flex btn-primary text-xs px-4 min-h-[40px]"
+            className="btn-primary !min-h-[36px] sm:!min-h-[40px] !px-2.5 sm:!px-4 text-[11px] sm:text-xs gap-1 sm:gap-1.5"
           >
-            {t.nav.letsConnect}
+            <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden min-[390px]:inline">{t.nav.letsConnect}</span>
+            <span className="min-[390px]:hidden">{t.nav.contact}</span>
           </a>
 
           {/* Hamburger Menu for Mobile & Tablet (< 1024px) */}
@@ -241,12 +226,12 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-slide-menu"
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden btn-icon"
+            className="lg:hidden btn-icon !w-9 !h-9 sm:!w-10 sm:!h-10 !rounded-full"
           >
             {menuOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
+              <Menu className="w-4 h-4 sm:w-5 sm:h-5" aria-hidden="true" />
             )}
           </button>
         </div>

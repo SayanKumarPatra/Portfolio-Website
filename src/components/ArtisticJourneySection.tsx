@@ -393,7 +393,7 @@ export function ArtisticJourneySection() {
                   />
                 )}
 
-                <p className="text-xs font-semibold text-amber-700 dark:text-amber-200">
+                <p className="text-xs font-semibold text-amber-200">
                   {comp.recognition}
                 </p>
                 <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">

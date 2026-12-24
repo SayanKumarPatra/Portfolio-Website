@@ -85,7 +85,7 @@ export function EducationSection() {
                         {edu.details}
                       </p>
                       {edu.status && (
-                        <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 pt-0.5">
+                        <p className="text-xs font-semibold text-emerald-300 pt-0.5">
                           {edu.status}
                         </p>
                       )}

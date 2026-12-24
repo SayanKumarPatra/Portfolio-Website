@@ -1,10 +1,11 @@
 import {
   ArrowRight,
   ChevronDown,
-  Code2,
+  Folder,
   Play,
+  Rocket,
   RotateCcw,
-  Terminal,
+  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -179,29 +180,31 @@ export function Hero({ onNavigate }: HeroProps) {
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2.5 sm:gap-3.5 md:gap-4"
           >
-            {/* Top Role Kicker */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm font-medium text-[var(--accent-text)]">
-              <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
-              <span>{t.hero.badge}</span>
-            </div>
-
-            {/* Main Heading */}
-            <h1 className="font-display font-bold text-[22px] leading-[1.18] min-[400px]:text-[25px] sm:text-[34px] sm:leading-[1.14] md:text-[38px] lg:text-[50px] lg:leading-[1.1] tracking-tight text-[var(--text-main)] max-w-xl text-balance">
-              {t.hero.headline}
+            {/* Main Greeting Headline matching reference */}
+            <h1 className="font-display font-extrabold text-[26px] leading-[1.12] min-[400px]:text-[30px] sm:text-[40px] md:text-[46px] lg:text-[56px] tracking-tight text-white text-balance">
+              {t.hero.headlinePrefix}{' '}
+              <span className="text-purple-accent">{t.hero.headlineAccent}</span>
             </h1>
 
-            {/* Supporting Description */}
-            <p className="text-[12.5px] leading-[1.52] min-[400px]:text-[13.5px] sm:text-[15px] md:text-base lg:text-lg text-[var(--text-muted)] max-w-lg text-pretty">
+            {/* Exact Supporting Introduction */}
+            <p className="text-[12.5px] leading-[1.52] min-[400px]:text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[19px] font-medium text-[var(--text-muted)] max-w-lg text-pretty">
               {t.hero.description}
             </p>
 
+            {/* Glowing Welcome Line */}
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[rgba(124,58,237,0.16)] border border-[rgba(192,132,252,0.45)] text-[11px] sm:text-xs md:text-sm font-semibold text-white shadow-[0_0_20px_-6px_rgba(147,51,234,0.5)]">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <span>{t.hero.welcomePill}</span>
+            </div>
+
             {/* Primary & Outline Action Buttons (Tablet & Desktop inside left column) */}
-            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1">
+            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1.5">
               <a
                 href="#contact"
                 onClick={() => onNavigate('contact')}
                 className="btn-primary text-sm"
               >
+                <Rocket className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t.hero.hireMe}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </a>
@@ -211,7 +214,7 @@ export function Hero({ onNavigate }: HeroProps) {
                 onClick={() => onNavigate('projects')}
                 className="btn-outline text-sm"
               >
-                <Code2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                <Folder className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
                 <span>{t.hero.viewProjects}</span>
               </a>
             </div>
@@ -328,8 +331,9 @@ export function Hero({ onNavigate }: HeroProps) {
               onClick={() => onNavigate('contact')}
               className="btn-primary text-xs sm:text-sm"
             >
+              <Rocket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t.hero.hireMe}</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             </a>
 
             <a
@@ -337,7 +341,7 @@ export function Hero({ onNavigate }: HeroProps) {
               onClick={() => onNavigate('projects')}
               className="btn-outline text-xs sm:text-sm"
             >
-              <Code2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <Folder className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
               <span>{t.hero.viewProjects}</span>
             </a>
           </div>

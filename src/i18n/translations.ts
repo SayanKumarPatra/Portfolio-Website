@@ -53,7 +53,10 @@ export interface PortfolioCopy {
   hero: {
     badge: string;
     headline: string;
+    headlinePrefix: string;
+    headlineAccent: string;
     description: string;
+    welcomePill: string;
     hireMe: string;
     viewProjects: string;
     soundOn: string;
@@ -66,9 +69,20 @@ export interface PortfolioCopy {
   stats: {
     githubRepos: string;
     projects: string;
+    featuredProjects: string;
     skills: string;
     degreeShort: string;
     semester: string;
+  };
+  focusShowcase: {
+    whatIDoPrefix: string;
+    whatIDoAccent: string;
+    techStackPrefix: string;
+    techStackAccent: string;
+    items: Array<{
+      id: string;
+      label: string;
+    }>;
   };
   about: {
     titlePrefix: string;
@@ -341,10 +355,13 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       letsConnect: "Let's Connect",
     },
     hero: {
-      badge: 'BCA Student · Web Developer · Learner',
-      headline: 'Designing Digital Experiences That Create Real Impact.',
+      badge: 'Full Stack Developer · Content Creator',
+      headline: "Hi, I'm Sayan.",
+      headlinePrefix: "Hi, I'm",
+      headlineAccent: 'Sayan.',
       description:
-        'A BCA student, web developer, and technology enthusiast, always learning, building, and improving.',
+        "I'm a Full Stack Developer, AI-Powered Vibe Coder, Graphic Designer, and Content Creator.",
+      welcomePill: 'Welcome to my portfolio.',
       hireMe: 'Hire Me',
       viewProjects: 'View Projects',
       soundOn: 'Sound On',
@@ -357,9 +374,24 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
     stats: {
       githubRepos: 'GitHub Repos',
       projects: 'Projects',
+      featuredProjects: 'Featured Projects',
       skills: 'Skills',
       degreeShort: 'BCA',
       semester: '3rd Semester',
+    },
+    focusShowcase: {
+      whatIDoPrefix: 'What I',
+      whatIDoAccent: 'Do',
+      techStackPrefix: 'Tech',
+      techStackAccent: 'Stack',
+      items: [
+        { id: 'web-dev', label: 'Web Development' },
+        { id: 'full-stack', label: 'Full Stack' },
+        { id: 'ai-vibe', label: 'AI Vibe Coding' },
+        { id: 'graphic-design', label: 'Graphic Design' },
+        { id: 'content', label: 'Content Creation' },
+        { id: 'problem-solving', label: 'Problem Solving' },
+      ],
     },
     about: {
       titlePrefix: 'About',
@@ -923,10 +955,13 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       letsConnect: 'যোগাযোগ করুন',
     },
     hero: {
-      badge: 'বিসিএ শিক্ষার্থী · ওয়েব ডেভেলপার · আজীবন শিক্ষার্থী',
-      headline: 'বাস্তব প্রভাব সৃষ্টিকারী আধুনিক ডিজিটাল অভিজ্ঞতা নির্মাণ।',
+      badge: 'ফুল স্ট্যাক ডেভেলপার · কন্টেন্ট ক্রিয়েটর',
+      headline: 'হাই, আমি সায়ন।',
+      headlinePrefix: 'হাই, আমি',
+      headlineAccent: 'সায়ন।',
       description:
-        'একজন বিসিএ শিক্ষার্থী, ওয়েব ডেভেলপার এবং প্রযুক্তিপ্রেমী—যিনি প্রতিনিয়ত শিখছেন, নতুন কিছু তৈরি করছেন এবং নিজেকে উন্নত করছেন।',
+        'আমি একজন ফুল স্ট্যাক ডেভেলপার, এআই-পাওয়ার্ড ভাইব কোডার, গ্রাফিক ডিজাইনার এবং কন্টেন্ট ক্রিয়েটর।',
+      welcomePill: 'আমার পোর্টফোলিওতে স্বাগতম।',
       hireMe: 'কাজের জন্য যোগাযোগ',
       viewProjects: 'প্রজেক্ট দেখুন',
       soundOn: 'সাউন্ড চালু আছে',
@@ -939,9 +974,24 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
     stats: {
       githubRepos: 'গিটহাব রিপোজিটরি',
       projects: 'প্রজেক্ট',
+      featuredProjects: 'ফিচার্ড প্রজেক্ট',
       skills: 'দক্ষতা',
       degreeShort: 'বিসিএ',
       semester: '৩য় সেমিস্টার',
+    },
+    focusShowcase: {
+      whatIDoPrefix: 'আমি যা',
+      whatIDoAccent: 'করি',
+      techStackPrefix: 'টেক',
+      techStackAccent: 'স্ট্যাক',
+      items: [
+        { id: 'web-dev', label: 'ওয়েব ডেভেলপমেন্ট' },
+        { id: 'full-stack', label: 'ফুল স্ট্যাক' },
+        { id: 'ai-vibe', label: 'এআই ভাইব কোডিং' },
+        { id: 'graphic-design', label: 'গ্রাফিক ডিজাইন' },
+        { id: 'content', label: 'কন্টেন্ট ক্রিয়েশন' },
+        { id: 'problem-solving', label: 'সমস্যা সমাধান' },
+      ],
     },
     about: {
       titlePrefix: 'আমার',
@@ -1505,10 +1555,13 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       letsConnect: 'संपर्क करें',
     },
     hero: {
-      badge: 'बीसीए छात्र · वेब डेवलपर · आजीवन शिक्षार्थी',
-      headline: 'वास्तविक प्रभाव बनाने वाले आधुनिक डिजिटल अनुभवों का निर्माण।',
+      badge: 'फुल स्टैक डेवलपर · कंटेंट क्रिएटर',
+      headline: 'नमस्ते, मैं सायन हूँ।',
+      headlinePrefix: 'नमस्ते, मैं',
+      headlineAccent: 'सायन हूँ।',
       description:
-        'एक बीसीए छात्र, वेब डेवलपर और तकनीक प्रेमी, जो निरंतर सीखने, निर्माण करने और स्वयं को बेहतर बनाने के लिए समर्पित है।',
+        'मैं एक फुल स्टैक डेवलपर, एआई-पावर्ड वाइब कोडर, ग्राफिक डिज़ाइनर और कंटेंट क्रिएटर हूँ।',
+      welcomePill: 'मेरे पोर्टफोलियो में आपका स्वागत है।',
       hireMe: 'मुझसे जुड़ें',
       viewProjects: 'प्रोजेक्ट्स देखें',
       soundOn: 'आवाज़ चालू है',
@@ -1521,9 +1574,24 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
     stats: {
       githubRepos: 'गिटहब रिपॉजिटरी',
       projects: 'प्रोजेक्ट्स',
+      featuredProjects: 'प्रमुख प्रोजेक्ट्स',
       skills: 'कौशल',
       degreeShort: 'बीसीए',
       semester: 'तीसरा सेमेस्टर',
+    },
+    focusShowcase: {
+      whatIDoPrefix: 'मैं क्या',
+      whatIDoAccent: 'करता हूँ',
+      techStackPrefix: 'टेक',
+      techStackAccent: 'स्टैक',
+      items: [
+        { id: 'web-dev', label: 'वेब डेवलपमेंट' },
+        { id: 'full-stack', label: 'फुल स्टैक' },
+        { id: 'ai-vibe', label: 'एआई वाइब कोडिंग' },
+        { id: 'graphic-design', label: 'ग्राफिक डिज़ाइन' },
+        { id: 'content', label: 'कंटेंट क्रिएशन' },
+        { id: 'problem-solving', label: 'समस्या समाधान' },
+      ],
     },
     about: {
       titlePrefix: 'मेरे',

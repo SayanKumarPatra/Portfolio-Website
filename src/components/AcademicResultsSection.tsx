@@ -67,7 +67,7 @@ export function AcademicResultsSection() {
                     <span
                       className={`text-right ${
                         row.isOngoing
-                          ? 'text-emerald-700 dark:text-emerald-300 font-semibold'
+                          ? 'text-emerald-300 font-semibold'
                           : 'text-[var(--text-subtle)]'
                       }`}
                     >

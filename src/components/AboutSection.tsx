@@ -53,15 +53,19 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-6 rounded-full bg-[#7C3AED]/15 dark:bg-[#812BFF]/28 blur-3xl"
+              className="pointer-events-none absolute inset-4 rounded-3xl bg-gradient-to-br from-[#8B3DFF]/35 to-[#3B82F6]/30 blur-3xl"
             />
-            <img
-              src={PORTFOLIO_DATA.owner.portraitUrl}
-              alt={t.common.ownerFullName}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              className="hero-portrait-mask relative z-10 w-44 sm:w-56 lg:w-full max-w-[290px] aspect-[4/5] object-cover object-top rounded-2xl shadow-md ring-1 ring-indigo-950/10 dark:rounded-none dark:shadow-none dark:ring-0"
-            />
+            <div className="portrait-neon-frame relative z-10 p-[2px] rounded-3xl">
+              <div className="rounded-[22px] overflow-hidden bg-[#0E0B30]">
+                <img
+                  src={PORTFOLIO_DATA.owner.portraitUrl}
+                  alt={t.common.ownerFullName}
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  className="w-48 sm:w-60 lg:w-[290px] aspect-[4/5] object-cover object-top block"
+                />
+              </div>
+            </div>
           </motion.div>
 
           {/* Identity & Personal Snapshot Card */}

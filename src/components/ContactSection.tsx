@@ -223,7 +223,7 @@ export function ContactSection() {
                   aria-live="polite"
                   className={`rounded-xl p-3.5 text-xs sm:text-sm flex flex-col gap-2.5 border ${
                     status.kind === 'error'
-                      ? 'bg-rose-50 border-rose-300 text-rose-800 dark:bg-rose-950/40 dark:border-rose-400/40 dark:text-rose-200'
+                      ? 'bg-rose-950/50 border-rose-400/45 text-rose-200'
                       : 'surface-subtle text-[var(--text-main)]'
                   }`}
                 >
