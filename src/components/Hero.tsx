@@ -171,36 +171,36 @@ export function Hero({ onNavigate }: HeroProps) {
       />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-4 sm:gap-6 lg:gap-8">
-          {/* Left Content Column (Below video on mobile, Left on desktop/tablet) */}
+        <div className="relative grid grid-cols-12 items-center gap-x-2 gap-y-4 md:gap-x-6 lg:gap-x-8">
+          {/* Left Content Column — Left side on mobile, tablet, and desktop */}
           <motion.div
-            initial={{ opacity: 0, y: 12 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="order-2 md:order-1 relative z-10 md:col-span-6 lg:col-span-7 flex flex-col items-center md:items-start text-center md:text-left gap-3.5 sm:gap-4"
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2.5 sm:gap-3.5 md:gap-4"
           >
             {/* Top Role Kicker */}
-            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[var(--accent-text)]">
-              <Terminal className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs lg:text-sm font-medium text-[var(--accent-text)]">
+              <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
               <span>{t.hero.badge}</span>
             </div>
 
             {/* Main Heading */}
-            <h1 className="font-display font-bold text-[28px] leading-[1.18] sm:text-[38px] sm:leading-[1.14] lg:text-[50px] lg:leading-[1.1] tracking-tight text-[var(--text-main)] max-w-xl text-balance">
+            <h1 className="font-display font-bold text-[22px] leading-[1.18] min-[400px]:text-[25px] sm:text-[34px] sm:leading-[1.14] md:text-[38px] lg:text-[50px] lg:leading-[1.1] tracking-tight text-[var(--text-main)] max-w-xl text-balance">
               {t.hero.headline}
             </h1>
 
             {/* Supporting Description */}
-            <p className="text-[14px] leading-[1.6] sm:text-base lg:text-lg text-[var(--text-muted)] max-w-lg text-pretty">
+            <p className="text-[12.5px] leading-[1.52] min-[400px]:text-[13.5px] sm:text-[15px] md:text-base lg:text-lg text-[var(--text-muted)] max-w-lg text-pretty">
               {t.hero.description}
             </p>
 
-            {/* Primary & Outline Action Buttons */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 sm:gap-3 pt-1">
+            {/* Primary & Outline Action Buttons (Tablet & Desktop inside left column) */}
+            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1">
               <a
                 href="#contact"
                 onClick={() => onNavigate('contact')}
-                className="btn-primary text-xs sm:text-sm"
+                className="btn-primary text-sm"
               >
                 <span>{t.hero.hireMe}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -209,7 +209,7 @@ export function Hero({ onNavigate }: HeroProps) {
               <a
                 href="#projects"
                 onClick={() => onNavigate('projects')}
-                className="btn-outline text-xs sm:text-sm"
+                className="btn-outline text-sm"
               >
                 <Code2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
                 <span>{t.hero.viewProjects}</span>
@@ -217,20 +217,21 @@ export function Hero({ onNavigate }: HeroProps) {
             </div>
           </motion.div>
 
-          {/* Single Seamless Blended Intro Video (Prominent top on mobile, Right side on desktop/tablet — zero duplicate audio) */}
-          <div className="order-1 md:order-2 md:col-span-6 lg:col-span-5 relative flex flex-col items-center justify-center md:justify-end">
-            <div className="relative w-full max-w-[290px] sm:max-w-[340px] md:max-w-[410px] lg:max-w-[465px] aspect-square flex items-center justify-center">
+          {/* Single Seamless Blended Intro Video — Right side on mobile, tablet, and desktop (zero duplicate audio) */}
+          <div className="col-span-5 md:col-span-6 lg:col-span-5 relative z-10 flex flex-col items-end justify-center">
+            <div className="relative w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px] aspect-square flex items-center justify-center">
               {/* Soft Purple Studio Aura matching the video's ambient light */}
               <div
                 aria-hidden="true"
-                className="hero-video-aura pointer-events-none absolute -inset-6 sm:-inset-10 rounded-full blur-2xl"
+                className="hero-video-aura pointer-events-none absolute -inset-4 sm:-inset-8 md:-inset-10 rounded-full blur-2xl"
               />
 
               {!videoError ? (
                 <>
-                  <motion.video
+                  <video
                     ref={videoRef}
                     src={PORTFOLIO_DATA.owner.introVideoUrl}
+                    poster={PORTFOLIO_DATA.owner.introVideoPosterUrl}
                     aria-label={t.hero.introVideoLabel}
                     playsInline
                     preload="auto"
@@ -244,9 +245,6 @@ export function Hero({ onNavigate }: HeroProps) {
                     }}
                     onError={() => setVideoError(true)}
                     onClick={handleVideoSurfaceClick}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                     className="hero-video-mask relative z-10 w-full h-full object-cover object-top select-none cursor-pointer brightness-[0.99] contrast-[1.03]"
                   />
 
@@ -256,19 +254,19 @@ export function Hero({ onNavigate }: HeroProps) {
                       type="button"
                       onClick={handleManualStart}
                       aria-label={t.hero.playIntro}
-                      className="btn-primary absolute z-20 bottom-6 text-xs sm:text-sm"
+                      className="btn-primary absolute z-20 bottom-3 md:bottom-6 text-[11px] sm:text-xs md:text-sm !min-h-[34px] md:!min-h-[42px] !px-3 md:!px-5"
                     >
-                      <Play className="w-4 h-4 shrink-0" aria-hidden="true" />
+                      <Play className="w-3.5 h-3.5 md:w-4 md:h-4 shrink-0" aria-hidden="true" />
                       <span>{t.hero.playIntro}</span>
                     </button>
                   )}
                 </>
               ) : (
                 <div className="relative z-10 w-full max-w-[320px] aspect-square rounded-full glass-card flex flex-col items-center justify-center gap-2">
-                  <span className="font-display text-5xl font-bold text-[var(--accent-text)]">
+                  <span className="font-display text-3xl md:text-5xl font-bold text-[var(--accent-text)]">
                     SKP
                   </span>
-                  <span className="text-sm text-[var(--text-muted)]">
+                  <span className="text-[11px] md:text-sm text-[var(--text-muted)] text-center px-2">
                     {t.common.ownerFullName}
                   </span>
                 </div>
@@ -277,18 +275,18 @@ export function Hero({ onNavigate }: HeroProps) {
 
             {/* Quiet Video Controls: Sound toggle while playing, Replay after ending */}
             {!videoError && (
-              <div className="relative z-20 -mt-2 sm:-mt-3 min-h-[38px] flex items-center justify-center gap-2">
+              <div className="relative z-20 -mt-3 sm:-mt-4 md:-mt-3 min-h-[32px] md:min-h-[38px] flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
                 {!hasEnded && isPlaying && (
                   <button
                     type="button"
                     onClick={handleToggleSound}
                     aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/80 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[11px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[10.5px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     {isMuted ? (
                       <>
                         <VolumeX
-                          className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                          className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
                         <span>{t.hero.soundOff}</span>
@@ -296,7 +294,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     ) : (
                       <>
                         <Volume2
-                          className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                          className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
                         <span>{t.hero.soundOn}</span>
@@ -310,10 +308,10 @@ export function Hero({ onNavigate }: HeroProps) {
                     type="button"
                     onClick={handleReplay}
                     aria-label={t.hero.replayVideo}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[11px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[10.5px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     <RotateCcw
-                      className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                      className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
                     <span>{t.hero.replayVideo}</span>
@@ -321,6 +319,27 @@ export function Hero({ onNavigate }: HeroProps) {
                 )}
               </div>
             )}
+          </div>
+
+          {/* Mobile Action Buttons Row — Full width below side-by-side text + video */}
+          <div className="col-span-12 md:hidden flex flex-wrap items-center justify-start gap-2.5 pt-1 relative z-20">
+            <a
+              href="#contact"
+              onClick={() => onNavigate('contact')}
+              className="btn-primary text-xs sm:text-sm"
+            >
+              <span>{t.hero.hireMe}</span>
+              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </a>
+
+            <a
+              href="#projects"
+              onClick={() => onNavigate('projects')}
+              className="btn-outline text-xs sm:text-sm"
+            >
+              <Code2 className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <span>{t.hero.viewProjects}</span>
+            </a>
           </div>
         </div>
 

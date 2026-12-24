@@ -150,7 +150,8 @@ export const PORTFOLIO_DATA = {
     portfolioRepoUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
     logoUrl: '/assets/logo.png',
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
-    introVideoUrl: '/assets/aistudio/1224_f970e820.mp4',
+    introVideoUrl: '/assets/hero-intro.mp4',
+    introVideoPosterUrl: '/assets/hero-intro-poster.webp',
     resumeUrl: '', // Set to '/cv/resume.pdf' once CV PDF is added to /public/cv/
   },
 
