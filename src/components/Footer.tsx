@@ -31,7 +31,7 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-gradient-to-b from-[var(--surface-footer-from)] to-[var(--surface-footer-to)] pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-6 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+    <footer className="border-t border-[var(--border-subtle)] bg-gradient-to-b from-[var(--surface-footer-from)] to-[var(--surface-footer-to)] pt-4 pb-[calc(4.65rem+env(safe-area-inset-bottom))] md:pb-4 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
       <div className="max-w-6xl mx-auto flex flex-col gap-4">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
           {/* Official Brand Logo & Identity */}

@@ -1,5 +1,4 @@
 import {
-  ChevronDown,
   Download,
   Folder,
   Play,
@@ -8,7 +7,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
@@ -150,18 +149,10 @@ export function Hero({ onNavigate }: HeroProps) {
     }
   };
 
-  const handleScrollDown = () => {
-    onNavigate('about');
-    const target = document.getElementById('about');
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[68px] pb-7 sm:pt-[76px] sm:pb-8 lg:pt-[84px] lg:pb-9 transition-colors duration-200"
+      className="hero-backdrop relative overflow-hidden pt-[52px] pb-1.5 sm:pt-[58px] sm:pb-2 lg:pt-[60px] lg:pb-2 transition-colors duration-200"
     >
       {/* Subtle Ambient Accent Glows */}
       <div
@@ -174,13 +165,13 @@ export function Hero({ onNavigate }: HeroProps) {
       />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative grid grid-cols-12 items-center gap-x-2 gap-y-2.5 md:gap-x-6 lg:gap-x-8">
-          {/* Left Content Column — Left side on mobile, tablet, and desktop */}
+        <div className="relative grid grid-cols-12 items-start gap-x-2 gap-y-1 md:gap-x-6 lg:gap-x-8">
+          {/* Left Content Column — Lifted neatly on mobile, tablet, and desktop */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2.5 sm:gap-3.5 md:gap-4"
+            className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2 sm:gap-3 md:gap-3.5 pt-2 sm:pt-4 md:pt-7 lg:pt-10"
           >
             {/* Subtle "From Kanchichak to Code" hand-sketch tagline */}
             <div className="sketch-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-medium text-[var(--accent-text)]">
@@ -220,8 +211,8 @@ export function Hero({ onNavigate }: HeroProps) {
           </motion.div>
 
           {/* Single Seamless Blended Intro Video — Right side on mobile, tablet, and desktop (zero duplicate audio) */}
-          <div className="col-span-5 md:col-span-6 lg:col-span-5 relative z-10 flex flex-col items-end justify-center">
-            <div className="relative w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px] aspect-square flex items-center justify-center">
+          <div className="col-span-5 md:col-span-6 lg:col-span-5 relative z-10 flex flex-col items-end justify-start -mt-3 sm:-mt-4 md:-mt-5 lg:-mt-6">
+            <div className="relative w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px] aspect-[10/9] flex items-center justify-center">
               {/* Soft Purple Studio Aura matching the video's ambient light */}
               <div
                 aria-hidden="true"
@@ -247,7 +238,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     }}
                     onError={() => setVideoError(true)}
                     onClick={handleVideoSurfaceClick}
-                    className="hero-video-mask relative z-10 w-full h-full object-cover object-top select-none cursor-pointer brightness-[0.99] contrast-[1.03]"
+                    className="hero-video-mask relative z-10 w-full h-full object-cover object-[50%_18%] select-none cursor-pointer brightness-[0.99] contrast-[1.03]"
                   />
 
                   {/* Fallback manual Play trigger only if browser strictly blocks muted autoplay */}
@@ -277,7 +268,7 @@ export function Hero({ onNavigate }: HeroProps) {
 
             {/* Quiet Video Controls: Sound toggle while playing, Replay after ending */}
             {!videoError && (
-              <div className="relative z-20 -mt-3 sm:-mt-4 md:-mt-3 min-h-[32px] md:min-h-[38px] flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
+              <div className="relative z-20 -mt-5 sm:-mt-6 md:-mt-4 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
                 {!hasEnded && isPlaying && (
                   <button
                     type="button"
@@ -323,56 +314,31 @@ export function Hero({ onNavigate }: HeroProps) {
             )}
           </div>
 
-          {/* Mobile Action Buttons Row — Full width below side-by-side text + video */}
-          <div className="col-span-12 md:hidden flex flex-wrap items-center justify-start gap-2.5 pt-1 relative z-20">
+          {/* Mobile Action Buttons Row — Compact below side-by-side text + video */}
+          <div className="col-span-12 md:hidden flex flex-wrap items-center justify-start gap-2 -mt-1 relative z-20">
             <a
               href="#projects"
               onClick={() => onNavigate('projects')}
-              className="btn-primary text-xs sm:text-sm"
+              className="btn-primary text-xs sm:text-sm !min-h-[38px]"
             >
               <Folder className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t.hero.viewProjects}</span>
             </a>
 
             {resumeUrl && (
-              <a href={resumeUrl} download className="btn-outline text-xs sm:text-sm">
+              <a href={resumeUrl} download className="btn-outline text-xs sm:text-sm !min-h-[38px]">
                 <Download className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
                 <span>{t.about.downloadCv}</span>
               </a>
             )}
           </div>
         </div>
-
-        {/* Scroll Down Prompt — Revealed cleanly after the intro video finishes playing */}
-        <AnimatePresence>
-          {hasEnded && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 6 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 sm:mt-6 flex justify-center relative z-20"
-            >
-              <button
-                type="button"
-                onClick={handleScrollDown}
-                className="inline-flex flex-col items-center gap-1 px-4 py-2 rounded-2xl bg-[var(--surface-elevated-bg)]/80 backdrop-blur-md border border-[var(--border-strong)] text-xs sm:text-sm font-semibold text-[var(--text-main)] hover:text-[var(--accent-text)] hover:bg-[var(--accent-soft-bg)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
-              >
-                <span>{t.hero.scrollDownPrompt}</span>
-                <ChevronDown
-                  className="w-4 h-4 text-[var(--accent-text)] animate-scroll-cue"
-                  aria-hidden="true"
-                />
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Subtle Bottom Wave Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-10 sm:h-12 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-5 sm:h-6 overflow-hidden"
       >
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full">
           <defs>

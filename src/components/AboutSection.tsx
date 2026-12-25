@@ -23,7 +23,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
 
   return (
-    <section id="about" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+    <section id="about" className="pt-2.5 pb-3.5 sm:pt-3.5 sm:pb-4 lg:pt-4 lg:pb-5 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         <SectionHeading
           prefix={t.about.titlePrefix}
