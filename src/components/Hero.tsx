@@ -3,15 +3,23 @@ import {
   Folder,
   Play,
   RotateCcw,
-  Sparkles,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { PORTFOLIO_DATA } from '../config/portfolio';
+import { PORTFOLIO_DATA, type SocialProfile } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
+import { BrandGlyph } from './SocialIconsRow';
+
+const HERO_SOCIAL_ORDER: SocialProfile['id'][] = [
+  'github',
+  'youtube',
+  'instagram',
+  'linkedin',
+  'x',
+];
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -19,15 +27,19 @@ interface HeroProps {
 
 export function Hero({ onNavigate }: HeroProps) {
   const { language, t } = useLanguage();
-  const extra = EXTRA_LABELS[language];
+  const intro = EXTRA_LABELS[language].heroIntro;
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const heroSocials = HERO_SOCIAL_ORDER.map((id) =>
+    PORTFOLIO_DATA.socials.find((s) => s.id === id)
+  ).filter((s): s is SocialProfile => Boolean(s));
 
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [needsManualPlay, setNeedsManualPlay] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [cvNoticeOpen, setCvNoticeOpen] = useState(false);
 
   // Autoplay once on every page visit / refresh (try with audio first, fallback to muted autoplay so video always starts cleanly)
   useEffect(() => {
@@ -166,47 +178,81 @@ export function Hero({ onNavigate }: HeroProps) {
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative grid grid-cols-12 items-start gap-x-2 gap-y-1 md:gap-x-6 lg:gap-x-8">
-          {/* Left Content Column — Lifted neatly on mobile, tablet, and desktop */}
+          {/* Left Content Column — Compact requested hierarchy */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2 sm:gap-3 md:gap-3.5 pt-2 sm:pt-4 md:pt-7 lg:pt-10"
+            className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-1.5 sm:gap-2 pt-3 sm:pt-5 md:pt-8 lg:pt-11"
           >
-            {/* Subtle "From Kanchichak to Code" hand-sketch tagline */}
-            <div className="sketch-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-medium text-[var(--accent-text)]">
-              <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>{extra.themeTagline}</span>
+            {/* Greeting on top (bigger & pure white), Full Name together on one line below */}
+            <div className="flex flex-col items-start gap-0.5">
+              <p className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-white leading-tight">
+                {intro.greeting}
+              </p>
+              <h1 className="font-display font-extrabold text-[19px] leading-[1.12] min-[360px]:text-[21px] min-[400px]:text-[23px] sm:text-[31px] md:text-[38px] lg:text-[46px] tracking-tight text-purple-accent whitespace-nowrap">
+                {intro.fullName}
+              </h1>
             </div>
 
-            {/* Main Greeting Headline matching reference */}
-            <h1 className="font-display font-extrabold text-[26px] leading-[1.12] min-[400px]:text-[30px] sm:text-[40px] md:text-[46px] lg:text-[56px] tracking-tight text-white text-balance">
-              {t.hero.headlinePrefix}{' '}
-              <span className="text-purple-accent">{t.hero.headlineAccent}</span>
-            </h1>
-
-            {/* Exact Supporting Introduction */}
-            <p className="text-[12.5px] leading-[1.52] min-[400px]:text-[13.5px] sm:text-[15.5px] md:text-[17px] lg:text-[19px] font-medium text-[var(--text-muted)] max-w-lg text-pretty">
-              {t.hero.description}
+            {/* Roles Line */}
+            <p className="text-[11px] leading-[1.38] min-[380px]:text-[11.5px] sm:text-[13.5px] md:text-[15px] lg:text-[16px] font-medium text-[var(--text-muted)] max-w-lg">
+              {intro.roles}
             </p>
 
-            {/* Primary & Optional Download CV Buttons (Tablet & Desktop inside left column) */}
-            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1">
+            {/* Left-aligned Compact Button Pair directly below roles line (Mobile + Desktop) */}
+            <div className="flex flex-wrap items-center justify-start gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
               <a
                 href="#projects"
                 onClick={() => onNavigate('projects')}
-                className="btn-primary text-sm"
+                className="btn-primary !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
               >
-                <Folder className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Folder className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
                 <span>{t.hero.viewProjects}</span>
               </a>
 
-              {resumeUrl && (
-                <a href={resumeUrl} download className="btn-outline text-sm">
-                  <Download className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              {resumeUrl ? (
+                <a
+                  href={resumeUrl}
+                  download
+                  className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
+                >
+                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
                   <span>{t.about.downloadCv}</span>
                 </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCvNoticeOpen((prev) => !prev)}
+                  className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
+                >
+                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
+                  <span>{t.about.downloadCv}</span>
+                </button>
               )}
+            </div>
+
+            {!resumeUrl && cvNoticeOpen && (
+              <p className="text-[10.5px] sm:text-[11px] text-[var(--text-muted)]">
+                {t.about.cvPendingNote}
+              </p>
+            )}
+
+            {/* Desktop & Tablet Centered 5 Tiny White Social Icons under button pair */}
+            <div className="hidden md:flex items-center justify-center gap-2 pt-0.5 w-full max-w-[260px]" aria-label="Social Links">
+              {heroSocials.map((social) => (
+                <a
+                  key={social.id}
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${social.label} — ${social.handle}`}
+                  title={social.label}
+                  className="w-6 h-6 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 hover:border-white/50 text-white inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                >
+                  <BrandGlyph id={social.id} className="w-3 h-3" />
+                </a>
+              ))}
             </div>
           </motion.div>
 
@@ -266,7 +312,7 @@ export function Hero({ onNavigate }: HeroProps) {
               )}
             </div>
 
-            {/* Quiet Video Controls: Sound toggle while playing, Replay after ending */}
+            {/* Ultra-compact Video Controls: Sound toggle while playing, Replay after ending */}
             {!videoError && (
               <div className="relative z-20 -mt-5 sm:-mt-6 md:-mt-4 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
                 {!hasEnded && isPlaying && (
@@ -274,12 +320,12 @@ export function Hero({ onNavigate }: HeroProps) {
                     type="button"
                     onClick={handleToggleSound}
                     aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[10.5px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[9.5px] sm:text-[10.5px] font-medium leading-tight text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     {isMuted ? (
                       <>
                         <VolumeX
-                          className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
                         <span>{t.hero.soundOff}</span>
@@ -287,7 +333,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     ) : (
                       <>
                         <Volume2
-                          className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
+                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
                         <span>{t.hero.soundOn}</span>
@@ -301,10 +347,10 @@ export function Hero({ onNavigate }: HeroProps) {
                     type="button"
                     onClick={handleReplay}
                     aria-label={t.hero.replayVideo}
-                    className="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[10.5px] sm:text-xs font-medium text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[9.5px] sm:text-[10.5px] font-medium leading-tight text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     <RotateCcw
-                      className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[var(--accent-text)] shrink-0"
+                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
                     <span>{t.hero.replayVideo}</span>
@@ -314,23 +360,21 @@ export function Hero({ onNavigate }: HeroProps) {
             )}
           </div>
 
-          {/* Mobile Action Buttons Row — Compact below side-by-side text + video */}
-          <div className="col-span-12 md:hidden flex flex-wrap items-center justify-start gap-2 -mt-1 relative z-20">
-            <a
-              href="#projects"
-              onClick={() => onNavigate('projects')}
-              className="btn-primary text-xs sm:text-sm !min-h-[38px]"
-            >
-              <Folder className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t.hero.viewProjects}</span>
-            </a>
-
-            {resumeUrl && (
-              <a href={resumeUrl} download className="btn-outline text-xs sm:text-sm !min-h-[38px]">
-                <Download className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-                <span>{t.about.downloadCv}</span>
+          {/* Mobile Centered 5 Tiny White Social Icons Row */}
+          <div className="col-span-12 md:hidden flex items-center justify-center gap-2 pt-1.5 relative z-20" aria-label="Social Links">
+            {heroSocials.map((social) => (
+              <a
+                key={social.id}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${social.label} — ${social.handle}`}
+                title={social.label}
+                className="w-6 h-6 rounded-full border border-white/25 bg-white/5 active:bg-white/20 text-white inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              >
+                <BrandGlyph id={social.id} className="w-3 h-3" />
               </a>
-            )}
+            ))}
           </div>
         </div>
       </div>

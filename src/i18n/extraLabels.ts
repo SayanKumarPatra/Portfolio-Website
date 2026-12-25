@@ -2,6 +2,12 @@ import type { LanguageCode } from './translations';
 
 interface ExtraLocaleLabels {
   themeTagline: string;
+  heroIntro: {
+    greeting: string;
+    fullName: string;
+    roles: string;
+    summary: string;
+  };
   projects: {
     viewAll: string;
     showFeatured: string;
@@ -42,6 +48,13 @@ interface ExtraLocaleLabels {
 export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
   en: {
     themeTagline: 'From Kanchichak to Code',
+    heroIntro: {
+      greeting: "Hi, I'm",
+      fullName: 'Sayan Kumar Patra',
+      roles: 'Full-Stack Developer · AI-Powered Vibe Coder · Graphic Designer & Content Creator',
+      summary:
+        'I build modern, responsive web applications and digital experiences with clean design and reliable code.',
+    },
     projects: {
       viewAll: 'View All',
       showFeatured: 'Show Featured',
@@ -80,6 +93,13 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
   },
   bn: {
     themeTagline: 'কাঁচিচক থেকে কোডের পথে',
+    heroIntro: {
+      greeting: 'হাই, আমি',
+      fullName: 'সায়ন কুমার পাত্র',
+      roles: 'ফুল-স্ট্যাক ডেভেলপার · এআই-পাওয়ারড ভাইব কোডার · গ্রাফিক ডিজাইনার ও কন্টেন্ট ক্রিয়েটর',
+      summary:
+        'আমি আধুনিক ও রেসপনসিভ ওয়েব অ্যাপ্লিকেশন এবং ডিজিটাল অভিজ্ঞতা তৈরি করি—সহজ ডিজাইন ও নির্ভরযোগ্য কোডের মাধ্যমে।',
+    },
     projects: {
       viewAll: 'সব দেখুন',
       showFeatured: 'শুধু ফিচার্ড',
@@ -118,6 +138,13 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
   },
   hi: {
     themeTagline: 'कांचीचक से कोड तक',
+    heroIntro: {
+      greeting: 'नमस्ते, मैं हूँ',
+      fullName: 'सायन कुमार पात्र',
+      roles: 'फुल-स्टैक डेवलपर · एआई-पावर्ड वाइब कोडर · ग्राफ़िक डिज़ाइनर एवं कंटेंट क्रिएटर',
+      summary:
+        'मैं आधुनिक और रेस्पॉन्सिव वेब एप्लिकेशन तथा डिजिटल अनुभव बनाता हूँ—साफ़ डिज़ाइन और भरोसेमंद कोड के साथ।',
+    },
     projects: {
       viewAll: 'सभी देखें',
       showFeatured: 'केवल प्रमुख',

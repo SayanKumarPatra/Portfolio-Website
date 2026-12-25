@@ -7,7 +7,7 @@ interface SocialIconsRowProps {
   className?: string;
 }
 
-function BrandGlyph({ id, className }: { id: SocialProfile['id']; className: string }) {
+export function BrandGlyph({ id, className }: { id: SocialProfile['id']; className: string }) {
   switch (id) {
     case 'github':
       return <Github className={className} aria-hidden="true" />;
