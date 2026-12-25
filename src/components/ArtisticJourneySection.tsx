@@ -139,8 +139,8 @@ export function ArtisticJourneySection() {
   }));
 
   return (
-    <section id="drawing" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="drawing" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -168,13 +168,13 @@ export function ArtisticJourneySection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="glass-card rounded-2xl p-4 sm:p-6 flex flex-col gap-4 sm:gap-5"
+          className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3 sm:gap-4"
         >
           <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-3xl">
             {journeyCopy.intro}
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {journeyCopy.highlights.map((item, idx) => (
               <div
                 key={item.title}
@@ -288,7 +288,7 @@ export function ArtisticJourneySection() {
 
         {/* TAB 1: ARTWORK GALLERY */}
         {activeTab === 'artworks' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
             {filteredArtworks.map((art, idx) => (
               <motion.button
                 key={art.id}
@@ -349,7 +349,7 @@ export function ArtisticJourneySection() {
 
         {/* TAB 2: COMPETITIONS & AWARDS */}
         {activeTab === 'competitions' && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-3.5 lg:gap-4">
             {mergedCompetitions.map((comp, idx) => (
               <motion.button
                 key={comp.id}
@@ -406,7 +406,7 @@ export function ArtisticJourneySection() {
 
         {/* TAB 3: DRAWING CERTIFICATES GALLERY */}
         {activeTab === 'certificates' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
             {mergedCertificates.map((cert, idx) => (
               <motion.button
                 key={cert.id}

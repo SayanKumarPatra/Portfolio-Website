@@ -194,8 +194,8 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
   };
 
   return (
-    <section id="projects" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col gap-5 sm:gap-6">
+    <section id="projects" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto flex flex-col gap-3.5 sm:gap-4">
         {/* Header Row */}
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
@@ -372,7 +372,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
             </div>
 
             {/* Desktop Grid Layout */}
-            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-5">
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 gap-3.5 lg:gap-4">
               {filteredProjects.map((project, index) => (
                 <motion.article
                   key={project.id}
@@ -380,9 +380,9 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-40px' }}
                   transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  className={`rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-1 ${getProjectCardTheme(project, index)}`}
+                  className={`rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 transition-all duration-200 hover:-translate-y-1 ${getProjectCardTheme(project, index)}`}
                 >
-                  <div className="flex flex-col gap-3.5">
+                  <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="w-10 h-10 rounded-xl bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
                         <ProjectCornerIcon previewType={project.previewType} />

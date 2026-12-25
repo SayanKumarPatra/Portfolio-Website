@@ -28,11 +28,11 @@ export function FocusShowcase() {
   return (
     <section
       aria-label="What I Do and Tech Stack"
-      className="py-5 sm:py-8 px-4 sm:px-6 lg:px-8"
+      className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-5xl mx-auto flex flex-col gap-7 sm:gap-9">
+      <div className="max-w-5xl mx-auto flex flex-col gap-4 sm:gap-5">
         {/* What I Do Strip — Reference-Inspired Neon Icon Tiles */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5 sm:gap-3">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             <span
               aria-hidden="true"
@@ -63,7 +63,7 @@ export function FocusShowcase() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-30px' }}
                   transition={{ duration: 0.28, delay: idx * 0.04 }}
-                  className={`shrink-0 w-[94px] sm:w-[112px] md:w-auto min-h-[88px] sm:min-h-[96px] rounded-2xl px-2 py-3 flex flex-col items-center justify-center text-center gap-2 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
+                  className={`shrink-0 w-[92px] sm:w-[108px] md:w-auto min-h-[78px] sm:min-h-[84px] rounded-2xl px-2 py-2.5 flex flex-col items-center justify-center text-center gap-1.5 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
                     isActive
                       ? 'focus-tile-active text-white -translate-y-0.5'
                       : 'bg-[rgba(18,14,56,0.72)] border border-[rgba(139,92,246,0.28)] text-[var(--text-muted)] hover:border-[rgba(192,132,252,0.62)] hover:text-white'
@@ -85,7 +85,7 @@ export function FocusShowcase() {
         </div>
 
         {/* Tech Stack Strip — Official Brand Icons of Verified Existing Skills */}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2.5 sm:gap-3">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             <span
               aria-hidden="true"
@@ -110,7 +110,7 @@ export function FocusShowcase() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-30px' }}
                 transition={{ duration: 0.24, delay: Math.min(idx * 0.03, 0.25) }}
-                className="shrink-0 w-[76px] sm:w-[86px] rounded-2xl bg-[rgba(14,12,48,0.78)] border border-[rgba(96,165,250,0.28)] hover:border-[rgba(192,132,252,0.68)] hover:-translate-y-0.5 transition-all duration-150 px-2 py-2.5 sm:py-3 flex flex-col items-center justify-center gap-1.5 shadow-[0_6px_18px_-8px_rgba(37,99,235,0.28)]"
+                className="shrink-0 w-[74px] sm:w-[82px] rounded-2xl bg-[rgba(14,12,48,0.78)] border border-[rgba(96,165,250,0.28)] hover:border-[rgba(192,132,252,0.68)] hover:-translate-y-0.5 transition-all duration-150 px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-1 shadow-[0_6px_18px_-8px_rgba(37,99,235,0.28)]"
               >
                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[rgba(24,18,74,0.85)] border border-white/10 flex items-center justify-center">
                   <TechBrandIcon name={skill.iconKey} className="w-5 h-5 sm:w-6 sm:h-6" />

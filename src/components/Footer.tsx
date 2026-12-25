@@ -24,9 +24,9 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-gradient-to-b from-[var(--surface-footer-from)] to-[var(--surface-footer-to)] pt-8 pb-[calc(5.75rem+env(safe-area-inset-bottom))] md:pb-8 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
-      <div className="max-w-6xl mx-auto flex flex-col gap-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+    <footer className="border-t border-[var(--border-subtle)] bg-gradient-to-b from-[var(--surface-footer-from)] to-[var(--surface-footer-to)] pt-6 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-6 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
+      <div className="max-w-6xl mx-auto flex flex-col gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
           {/* Official Brand Logo & Identity */}
           <div className="md:col-span-5 flex flex-col gap-2.5">
             <a

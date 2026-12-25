@@ -45,7 +45,7 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
   return (
     <section
       aria-label="Quick Profile Overview"
-      className="relative z-20 -mt-5 sm:-mt-6 pb-3 sm:pb-5 px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-3.5"
+      className="relative z-20 -mt-4 sm:-mt-5 pb-1.5 sm:pb-2 px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-2.5 sm:gap-3"
     >
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -59,7 +59,7 @@ export function StatsBar({ repoCount, loadingRepos }: StatsBarProps) {
           return (
             <div
               key={item.label}
-              className="px-2.5 py-3 sm:px-4 sm:py-4 flex flex-col items-center justify-center text-center gap-0.5 sm:gap-1"
+              className="px-2.5 py-2.5 sm:px-4 sm:py-3 flex flex-col items-center justify-center text-center gap-0.5"
             >
               <IconComponent
                 className="w-4 h-4 sm:w-5 sm:h-5 text-[#C4B5FD] mb-0.5"

@@ -9,8 +9,8 @@ export function EducationSection() {
   const { t } = useLanguage();
 
   return (
-    <section id="education" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="education" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -30,7 +30,7 @@ export function EducationSection() {
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.education.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
           {/* Vertical Education Timeline */}
           <div className="lg:col-span-7 relative pl-7 sm:pl-9 flex flex-col gap-3">
             <div

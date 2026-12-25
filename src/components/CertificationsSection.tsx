@@ -26,8 +26,8 @@ export function CertificationsSection() {
   }, [selectedCert]);
 
   return (
-    <section id="certifications" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="certifications" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -50,7 +50,7 @@ export function CertificationsSection() {
         </div>
 
         {/* Certification Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
           {t.certifications.items.map((cert, index) => {
             const rawCert = PORTFOLIO_DATA.certifications[index];
             return (

@@ -6,8 +6,8 @@ export function AchievementsSection() {
   const { t } = useLanguage();
 
   return (
-    <section id="achievements" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="achievements" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
             <span
@@ -26,7 +26,7 @@ export function AchievementsSection() {
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.achievements.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
           {t.achievements.items.map((item, index) => (
             <motion.article
               key={item.id}
@@ -45,7 +45,7 @@ export function AchievementsSection() {
                   <ImageIcon className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
                 ) : index === 0 ? (
                   <Trophy
-                    className="w-5 h-5 text-amber-600 dark:text-amber-300"
+                    className="w-5 h-5 text-amber-300"
                     aria-hidden="true"
                   />
                 ) : (

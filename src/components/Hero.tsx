@@ -159,7 +159,7 @@ export function Hero({ onNavigate }: HeroProps) {
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[74px] pb-12 sm:pt-20 sm:pb-14 lg:pt-24 lg:pb-16 transition-colors duration-200"
+      className="hero-backdrop relative overflow-hidden pt-[68px] pb-7 sm:pt-[76px] sm:pb-8 lg:pt-[84px] lg:pb-9 transition-colors duration-200"
     >
       {/* Subtle Ambient Accent Glows */}
       <div
@@ -172,7 +172,7 @@ export function Hero({ onNavigate }: HeroProps) {
       />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative grid grid-cols-12 items-center gap-x-2 gap-y-4 md:gap-x-6 lg:gap-x-8">
+        <div className="relative grid grid-cols-12 items-center gap-x-2 gap-y-2.5 md:gap-x-6 lg:gap-x-8">
           {/* Left Content Column — Left side on mobile, tablet, and desktop */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}

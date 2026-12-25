@@ -38,8 +38,8 @@ export function SkillsSection() {
   const { t } = useLanguage();
 
   return (
-    <section id="skills" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="skills" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -59,14 +59,14 @@ export function SkillsSection() {
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.skills.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
           {/* Technical Skills Panel with Official SVG Technology Brand Icons */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
+            className="lg:col-span-7 glass-card rounded-2xl p-4 flex flex-col gap-3"
           >
             <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
               <Code2 className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
@@ -102,7 +102,7 @@ export function SkillsSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-4"
+            className="lg:col-span-5 glass-card rounded-2xl p-4 flex flex-col gap-3"
           >
             <div className="flex items-center gap-2.5 pb-3 border-b border-[var(--border-subtle)]">
               <Users className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />

@@ -38,8 +38,8 @@ export function StorySection() {
   const [expandedId, setExpandedId] = useState<string>(PORTFOLIO_DATA.storyChapters[0].id);
 
   return (
-    <section id="story" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="story" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">

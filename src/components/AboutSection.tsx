@@ -21,8 +21,8 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
 
   return (
-    <section id="about" className="py-7 sm:py-10 lg:py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-5 sm:gap-7">
+    <section id="about" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
         {/* Centered Header */}
         <div className="flex flex-col items-center text-center gap-1.5">
           <div className="flex items-center justify-center gap-3.5 sm:gap-5">
@@ -42,7 +42,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
           <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.about.subtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-center">
           {/* Portrait Showcase */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -74,7 +74,7 @@ export function AboutSection({ onNavigate }: AboutSectionProps) {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-6 flex flex-col gap-4"
+            className="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft-bg)] border border-[var(--accent-soft-border)] flex items-center justify-center shrink-0">
