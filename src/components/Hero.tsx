@@ -1,9 +1,8 @@
 import {
-  ArrowRight,
   ChevronDown,
+  Download,
   Folder,
   Play,
-  Rocket,
   RotateCcw,
   Sparkles,
   Volume2,
@@ -13,13 +12,16 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
+import { EXTRA_LABELS } from '../i18n/extraLabels';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
 }
 
 export function Hero({ onNavigate }: HeroProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const extra = EXTRA_LABELS[language];
+  const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const [isMuted, setIsMuted] = useState(false);
@@ -180,6 +182,12 @@ export function Hero({ onNavigate }: HeroProps) {
             transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-20 col-span-7 md:col-span-6 lg:col-span-7 flex flex-col items-start text-left gap-2.5 sm:gap-3.5 md:gap-4"
           >
+            {/* Subtle "From Kanchichak to Code" hand-sketch tagline */}
+            <div className="sketch-badge inline-flex items-center gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-xs font-medium text-[var(--accent-text)]">
+              <Sparkles className="w-3 h-3 shrink-0" aria-hidden="true" />
+              <span>{extra.themeTagline}</span>
+            </div>
+
             {/* Main Greeting Headline matching reference */}
             <h1 className="font-display font-extrabold text-[26px] leading-[1.12] min-[400px]:text-[30px] sm:text-[40px] md:text-[46px] lg:text-[56px] tracking-tight text-white text-balance">
               {t.hero.headlinePrefix}{' '}
@@ -191,32 +199,23 @@ export function Hero({ onNavigate }: HeroProps) {
               {t.hero.description}
             </p>
 
-            {/* Glowing Welcome Line */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[rgba(124,58,237,0.16)] border border-[rgba(192,132,252,0.45)] text-[11px] sm:text-xs md:text-sm font-semibold text-white shadow-[0_0_20px_-6px_rgba(147,51,234,0.5)]">
-              <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-              <span>{t.hero.welcomePill}</span>
-            </div>
-
-            {/* Primary & Outline Action Buttons (Tablet & Desktop inside left column) */}
-            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1.5">
-              <a
-                href="#contact"
-                onClick={() => onNavigate('contact')}
-                className="btn-primary text-sm"
-              >
-                <Rocket className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>{t.hero.hireMe}</span>
-                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              </a>
-
+            {/* Primary & Optional Download CV Buttons (Tablet & Desktop inside left column) */}
+            <div className="hidden md:flex flex-wrap items-center justify-start gap-3 pt-1">
               <a
                 href="#projects"
                 onClick={() => onNavigate('projects')}
-                className="btn-outline text-sm"
+                className="btn-primary text-sm"
               >
-                <Folder className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                <Folder className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>{t.hero.viewProjects}</span>
               </a>
+
+              {resumeUrl && (
+                <a href={resumeUrl} download className="btn-outline text-sm">
+                  <Download className="w-4 h-4 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                  <span>{t.about.downloadCv}</span>
+                </a>
+              )}
             </div>
           </motion.div>
 
@@ -327,23 +326,20 @@ export function Hero({ onNavigate }: HeroProps) {
           {/* Mobile Action Buttons Row — Full width below side-by-side text + video */}
           <div className="col-span-12 md:hidden flex flex-wrap items-center justify-start gap-2.5 pt-1 relative z-20">
             <a
-              href="#contact"
-              onClick={() => onNavigate('contact')}
-              className="btn-primary text-xs sm:text-sm"
-            >
-              <Rocket className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{t.hero.hireMe}</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
-
-            <a
               href="#projects"
               onClick={() => onNavigate('projects')}
-              className="btn-outline text-xs sm:text-sm"
+              className="btn-primary text-xs sm:text-sm"
             >
-              <Folder className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+              <Folder className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t.hero.viewProjects}</span>
             </a>
+
+            {resumeUrl && (
+              <a href={resumeUrl} download className="btn-outline text-xs sm:text-sm">
+                <Download className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
+                <span>{t.about.downloadCv}</span>
+              </a>
+            )}
           </div>
         </div>
 

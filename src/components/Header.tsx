@@ -19,40 +19,43 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
   );
   const langMenuRef = useRef<HTMLDivElement | null>(null);
 
+  const hasArtContent =
+    PORTFOLIO_DATA.artisticJourney.artworks.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
+    PORTFOLIO_DATA.artisticJourney.competitions.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
+    PORTFOLIO_DATA.artisticJourney.certificates.some((i) => !i.isPlaceholder || Boolean(i.imageUrl));
+
   const desktopNavItems = [
     { id: 'home', label: t.nav.home, href: '#home', match: ['home'] },
-    { id: 'about', label: t.nav.about, href: '#about', match: ['about'] },
-    { id: 'story', label: t.nav.story, href: '#story', match: ['story'] },
+    { id: 'about', label: t.nav.about, href: '#about', match: ['about', 'what-i-do'] },
+    { id: 'skills', label: t.nav.skills, href: '#skills', match: ['skills', 'learning'] },
+    { id: 'projects', label: t.nav.projects, href: '#projects', match: ['projects', 'github'] },
+    { id: 'experience', label: t.nav.experience, href: '#experience', match: ['experience'] },
     {
       id: 'education',
       label: t.nav.education,
       href: '#education',
-      match: ['education', 'results', 'certifications'],
+      match: ['education', 'results', 'certifications', 'achievements'],
     },
-    { id: 'experience', label: t.nav.experience, href: '#experience', match: ['experience'] },
-    { id: 'skills', label: t.nav.skills, href: '#skills', match: ['skills'] },
-    {
-      id: 'projects',
-      label: t.nav.projects,
-      href: '#projects',
-      match: ['projects', 'achievements', 'vision'],
-    },
-    { id: 'drawing', label: t.nav.drawing, href: '#drawing', match: ['drawing'] },
+    { id: 'story', label: t.nav.story, href: '#story', match: ['story', 'vision'] },
+    ...(hasArtContent
+      ? [{ id: 'drawing', label: t.nav.drawing, href: '#drawing', match: ['drawing'] }]
+      : []),
     { id: 'contact', label: t.nav.contact, href: '#contact', match: ['contact'] },
   ];
 
   const mobileDrawerItems = [
     { id: 'home', label: t.nav.home, href: '#home' },
     { id: 'about', label: t.nav.aboutFull, href: '#about' },
-    { id: 'story', label: t.nav.storyFull, href: '#story' },
-    { id: 'education', label: t.nav.education, href: '#education' },
-    { id: 'results', label: t.nav.results, href: '#results' },
-    { id: 'certifications', label: t.nav.certifications, href: '#certifications' },
-    { id: 'experience', label: t.nav.experience, href: '#experience' },
     { id: 'skills', label: t.nav.skills, href: '#skills' },
     { id: 'projects', label: t.nav.projects, href: '#projects' },
+    { id: 'experience', label: t.nav.experience, href: '#experience' },
+    { id: 'education', label: t.nav.education, href: '#education' },
+    { id: 'certifications', label: t.nav.certifications, href: '#certifications' },
     { id: 'achievements', label: t.nav.achievements, href: '#achievements' },
-    { id: 'drawing', label: t.nav.drawingFull, href: '#drawing' },
+    { id: 'story', label: t.nav.storyFull, href: '#story' },
+    ...(hasArtContent
+      ? [{ id: 'drawing', label: t.nav.drawingFull, href: '#drawing' }]
+      : []),
     { id: 'vision', label: t.nav.vision, href: '#vision' },
     { id: 'contact', label: t.nav.contact, href: '#contact' },
   ];

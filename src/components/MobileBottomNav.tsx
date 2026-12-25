@@ -10,11 +10,29 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
   const { t } = useLanguage();
 
   const bottomItems = [
-    { id: 'home', label: t.nav.home, href: '#home', icon: Home },
-    { id: 'about', label: t.nav.about, href: '#about', icon: User },
-    { id: 'education', label: t.nav.education, href: '#education', icon: GraduationCap },
-    { id: 'projects', label: t.nav.projects, href: '#projects', icon: Folder },
-    { id: 'contact', label: t.nav.contact, href: '#contact', icon: Mail },
+    { id: 'home', label: t.nav.home, href: '#home', icon: Home, match: ['home'] },
+    {
+      id: 'about',
+      label: t.nav.about,
+      href: '#about',
+      icon: User,
+      match: ['about', 'what-i-do', 'skills', 'learning'],
+    },
+    {
+      id: 'projects',
+      label: t.nav.projects,
+      href: '#projects',
+      icon: Folder,
+      match: ['projects', 'github', 'experience'],
+    },
+    {
+      id: 'education',
+      label: t.nav.education,
+      href: '#education',
+      icon: GraduationCap,
+      match: ['education', 'results', 'certifications', 'achievements', 'story', 'drawing', 'vision'],
+    },
+    { id: 'contact', label: t.nav.contact, href: '#contact', icon: Mail, match: ['contact'] },
   ] as const;
 
   return (
@@ -25,7 +43,7 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
       <div className="w-full max-w-md mx-auto rounded-2xl bg-[var(--surface-bottom-nav)] backdrop-blur-xl border border-[rgba(192,132,252,0.45)] shadow-[0_10px_32px_rgba(3,2,18,0.8),0_0_24px_-8px_rgba(124,58,237,0.45)] p-1.5 grid grid-cols-5 gap-1">
         {bottomItems.map((item) => {
           const IconComponent = item.icon;
-          const isActive = activeSection === item.id;
+          const isActive = (item.match as readonly string[]).includes(activeSection);
 
           return (
             <a

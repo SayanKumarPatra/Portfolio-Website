@@ -115,6 +115,13 @@ export interface DrawingCertificateItem {
   isPlaceholder?: boolean;
 }
 
+export interface CurrentlyLearningItem {
+  id: string;
+  name: string;
+  focus: string;
+  status?: string;
+}
+
 export const PORTFOLIO_DATA = {
   owner: {
     firstName: 'SAYAN',
@@ -410,6 +417,9 @@ export const PORTFOLIO_DATA = {
     { name: 'Public Speaking', detail: 'Confidence in presentation', icon: 'mic' as const },
     { name: 'Problem Solving', detail: 'Practical digital thinking', icon: 'lightbulb' as const },
   ],
+
+  // Add real topics you are currently learning here — the section appears automatically once non-empty.
+  currentlyLearning: [] as CurrentlyLearningItem[],
 
   featuredProjects: [
     {

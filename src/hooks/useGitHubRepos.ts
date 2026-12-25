@@ -38,7 +38,7 @@ export function useGitHubRepos(): UseGitHubReposResult {
         setLoading(true);
         setError(null);
         const response = await fetch(
-          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=12`,
+          `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`,
           {
             signal: controller.signal,
             headers: {

@@ -11,15 +11,22 @@ export function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
 
+  const hasArtContent =
+    PORTFOLIO_DATA.artisticJourney.artworks.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
+    PORTFOLIO_DATA.artisticJourney.competitions.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
+    PORTFOLIO_DATA.artisticJourney.certificates.some((i) => !i.isPlaceholder || Boolean(i.imageUrl));
+
   const footerLinks = [
     { id: 'home', label: t.nav.home, href: '#home' },
     { id: 'about', label: t.nav.aboutFull, href: '#about' },
-    { id: 'story', label: t.nav.storyFull, href: '#story' },
-    { id: 'education', label: t.nav.education, href: '#education' },
-    { id: 'experience', label: t.nav.experience, href: '#experience' },
     { id: 'skills', label: t.nav.skills, href: '#skills' },
     { id: 'projects', label: t.nav.projects, href: '#projects' },
-    { id: 'drawing', label: t.nav.drawingFull, href: '#drawing' },
+    { id: 'experience', label: t.nav.experience, href: '#experience' },
+    { id: 'education', label: t.nav.education, href: '#education' },
+    { id: 'story', label: t.nav.storyFull, href: '#story' },
+    ...(hasArtContent
+      ? [{ id: 'drawing', label: t.nav.drawingFull, href: '#drawing' }]
+      : []),
     { id: 'contact', label: t.nav.contact, href: '#contact' },
   ];
 

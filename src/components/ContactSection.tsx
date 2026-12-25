@@ -2,6 +2,7 @@ import { Check, Copy, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
+import { SectionHeading } from './SketchAccents';
 import { SocialIconsRow } from './SocialIconsRow';
 
 export function ContactSection() {
@@ -62,24 +63,11 @@ export function ContactSection() {
   return (
     <section id="contact" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        {/* Centered Header */}
-        <div className="flex flex-col items-center text-center gap-1.5">
-          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-[var(--accent-primary)]/60"
-            />
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)]">
-              {t.contact.titlePrefix}{' '}
-              <span className="text-purple-accent">{t.contact.titleAccent}</span>
-            </h2>
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-[var(--accent-primary)]/60"
-            />
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.contact.subtitle}</p>
-        </div>
+        <SectionHeading
+          prefix={t.contact.titlePrefix}
+          accent={t.contact.titleAccent}
+          subtitle={t.contact.subtitle}
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* Left Column: Direct Contact Info + Connect With Me Socials */}

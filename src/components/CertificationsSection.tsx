@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
+import { SectionHeading } from './SketchAccents';
 
 interface SelectedCertificate {
   id: string;
@@ -25,34 +26,25 @@ export function CertificationsSection() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCert]);
 
+  const visibleCerts = t.certifications.items.filter((cert) => !cert.isPlaceholder);
+
   return (
     <section id="certifications" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        {/* Centered Header */}
-        <div className="flex flex-col items-center text-center gap-1.5">
-          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-[var(--accent-primary)]/60"
-            />
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)]">
-              {t.certifications.titlePrefix}
-              <span className="text-purple-accent">{t.certifications.titleAccent}</span>
-            </h2>
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-[var(--accent-primary)]/60"
-            />
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-            {t.certifications.subtitle}
-          </p>
-        </div>
+        <SectionHeading
+          prefix={t.certifications.titlePrefix.trim()}
+          accent={t.certifications.titleAccent}
+          subtitle={t.certifications.subtitle}
+        />
 
         {/* Certification Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
-          {t.certifications.items.map((cert, index) => {
-            const rawCert = PORTFOLIO_DATA.certifications[index];
+        <div
+          className={`grid grid-cols-1 ${
+            visibleCerts.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
+          } gap-3 sm:gap-3.5 lg:gap-4`}
+        >
+          {visibleCerts.map((cert, index) => {
+            const rawCert = PORTFOLIO_DATA.certifications.find((c) => c.id === cert.id);
             return (
               <motion.button
                 key={cert.id}
@@ -73,14 +65,8 @@ export function CertificationsSection() {
                 className="glass-card-interactive group w-full text-left rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
               >
                 <div className="flex items-start gap-3.5 min-w-0">
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
-                      cert.isPlaceholder
-                        ? 'bg-[var(--accent-soft-bg)] border-[var(--accent-soft-border)] text-[var(--accent-text)]'
-                        : 'bg-amber-500/12 border-amber-500/30 text-amber-600 dark:text-amber-300'
-                    }`}
-                  >
-                    {cert.isPlaceholder ? (
+                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border bg-amber-500/12 border-amber-500/30 text-amber-300">
+                    {rawCert?.imageUrl ? (
                       <FileText className="w-5 h-5" aria-hidden="true" />
                     ) : (
                       <Award className="w-5 h-5" aria-hidden="true" />

@@ -1,6 +1,7 @@
-import { Briefcase, CheckCircle2, FolderPlus } from 'lucide-react';
+import { Briefcase, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
+import { SectionHeading } from './SketchAccents';
 
 export function ExperienceSection() {
   const { t } = useLanguage();
@@ -8,24 +9,11 @@ export function ExperienceSection() {
   return (
     <section id="experience" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        {/* Centered Header */}
-        <div className="flex flex-col items-center text-center gap-1.5">
-          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-[var(--accent-primary)]/60"
-            />
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)]">
-              {t.experience.titlePrefix}{' '}
-              <span className="text-purple-accent">{t.experience.titleAccent}</span>
-            </h2>
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-[var(--accent-primary)]/60"
-            />
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.experience.subtitle}</p>
-        </div>
+        <SectionHeading
+          prefix={t.experience.titlePrefix}
+          accent={t.experience.titleAccent}
+          subtitle={t.experience.subtitle}
+        />
 
         <div className="flex flex-col gap-3">
           {t.experience.items.map((exp, index) => (
@@ -72,20 +60,6 @@ export function ExperienceSection() {
             </motion.div>
           ))}
 
-          {/* Extensible Other Experiences Card */}
-          <div className="glass-card rounded-2xl p-4 sm:p-5 flex items-center gap-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[var(--accent-soft-bg)] border border-[var(--accent-soft-border)] flex items-center justify-center shrink-0">
-              <FolderPlus className="w-5 h-5 text-[var(--accent-text)]" aria-hidden="true" />
-            </div>
-            <div>
-              <h3 className="font-display font-semibold text-base text-[var(--text-main)]">
-                {t.experience.otherTitle}
-              </h3>
-              <p className="text-xs sm:text-sm text-[var(--text-muted)]">
-                {t.experience.otherDescription}
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </section>

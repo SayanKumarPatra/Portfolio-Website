@@ -12,6 +12,7 @@ import { motion } from 'motion/react';
 import { useState } from 'react';
 import { PORTFOLIO_DATA, type StoryChapter } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
+import { SectionHeading } from './SketchAccents';
 
 function ChapterIcon({ icon }: { icon: StoryChapter['icon'] }) {
   const cls = 'w-5 h-5 text-white shrink-0';
@@ -40,31 +41,17 @@ export function StorySection() {
   return (
     <section id="story" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        {/* Centered Header */}
-        <div className="flex flex-col items-center text-center gap-1.5">
-          <div className="flex items-center justify-center gap-3.5 sm:gap-5">
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-r from-transparent to-[var(--accent-primary)]/60"
-            />
-            <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)]">
-              {t.story.titlePrefix}{' '}
-              <span className="text-purple-accent">{t.story.titleAccent}</span>
-            </h2>
-            <span
-              aria-hidden="true"
-              className="w-10 sm:w-16 h-[1px] bg-gradient-to-l from-transparent to-[var(--accent-primary)]/60"
-            />
-          </div>
-          <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.story.subtitle}</p>
-        </div>
+        <SectionHeading
+          prefix={t.story.titlePrefix}
+          accent={t.story.titleAccent}
+          subtitle={t.story.subtitle}
+        />
 
-        {/* Interactive Vertical Timeline */}
+        {/* Interactive Vertical Timeline with subtle dashed sketch rail */}
         <div className="relative pl-7 sm:pl-9 flex flex-col gap-3">
-          {/* Connecting Vertical Rail */}
           <div
             aria-hidden="true"
-            className="absolute left-[11px] sm:left-[15px] top-4 bottom-4 w-[2px] bg-gradient-to-b from-[var(--accent-primary)] via-[var(--accent-primary)]/60 to-[var(--border-subtle)]"
+            className="sketch-rail absolute left-[11px] sm:left-[15px] top-4 bottom-4"
           />
 
           {t.story.chapters.map((chapter, index) => {
