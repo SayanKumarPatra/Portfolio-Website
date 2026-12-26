@@ -31,8 +31,8 @@ const TRACKED_SECTION_IDS = [
   'projects',
   'github',
   'experience',
-  'education',
   'certifications',
+  'education',
   'story',
   'vision',
   'drawing',
@@ -145,10 +145,10 @@ function PortfolioShell() {
           <GitHubActivitySection repos={repos} loadingRepos={loading} />
           {/* 06. My Experience */}
           <ExperienceSection />
-          {/* 07. Education & Results */}
-          <EducationSection />
-          {/* 08. Certificates */}
+          {/* 07. Certificates */}
           <CertificationsSection />
+          {/* 08. Education & Results */}
+          <EducationSection />
           {/* 09. My Story & Mission (grouped: My Story & My Vision) */}
           <div data-section-group="story-and-mission">
             <StorySection />

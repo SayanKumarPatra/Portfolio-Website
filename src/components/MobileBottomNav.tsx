@@ -23,14 +23,14 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
       label: t.nav.projects,
       href: '#projects',
       icon: Folder,
-      match: ['projects', 'github', 'experience'],
+      match: ['projects', 'github', 'experience', 'certifications'],
     },
     {
       id: 'education',
       label: t.nav.education,
       href: '#education',
       icon: GraduationCap,
-      match: ['education', 'results', 'certifications', 'story', 'vision', 'drawing'],
+      match: ['education', 'results', 'story', 'vision', 'drawing'],
     },
     { id: 'contact', label: t.nav.contact, href: '#contact', icon: Mail, match: ['contact'] },
   ] as const;
