@@ -11,6 +11,8 @@ export interface StoryChapter {
   title: string;
   summary: string;
   details: string;
+  year?: string;
+  imageUrl?: string;
   icon: 'home' | 'book' | 'refresh' | 'trending' | 'school' | 'briefcase' | 'graduation';
 }
 
@@ -220,6 +222,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Born and raised in Kanchichak village, Kanthi, Purba Medinipur, West Bengal.',
       details:
         'Growing up in Kanchichak taught me simplicity, patience, and strong community values that continue to guide how I learn and collaborate today.',
+      year: '2006',
       icon: 'home',
     },
     {
@@ -229,6 +232,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Started early education at an ICDS school and studied up to Class 4 at Kanchichak Primary School.',
       details:
         'My foundational school years began at an ICDS center before continuing through Class 4 at Kanchichak Primary School, building my early curiosity for learning.',
+      year: '2013',
       icon: 'book',
     },
     {
@@ -238,6 +242,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Moved to my maternal family’s home after Class 4 and enrolled again in Class 4 at Jalchak Nursery School.',
       details:
         'Due to age-related admission requirements, I re-enrolled in Class 4 at Jalchak Nursery School. Adapting to a brand-new environment, English language, and multiple new subjects was genuinely challenging at first.',
+      year: '2016',
       icon: 'refresh',
     },
     {
@@ -247,6 +252,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Initially received Roll Number 57, then improved to Roll Number 47 in the annual result through steady effort.',
       details:
         'Instead of feeling discouraged by early struggles, I focused on daily practice and consistency. Moving from Roll 57 to Roll 47 became an important turning point in my confidence and determination.',
+      year: '2017',
       icon: 'trending',
     },
     {
@@ -256,6 +262,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Studied from Class 5 through Class 12 — completing Secondary and Higher Secondary (Science, without Mathematics).',
       details:
         'Over eight formative years at Jalchak Nateswari Netaji Vidyayatan, I completed both Secondary (Class 10) and Higher Secondary (Class 11–12) education in the Science stream (with Mathematics excluded).',
+      year: '2018',
       icon: 'school',
     },
     {
@@ -265,6 +272,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Earned a computer certificate from APLL and gained ~6 months of teamwork and communication experience at Smart Value Private Limited.',
       details:
         'Alongside academics, I built computer literacy through APLL – Computer Education and spent around six months at Smart Value Private Limited learning network marketing fundamentals, communication, public speaking, and team collaboration.',
+      year: '2023/2024',
       icon: 'briefcase',
     },
     {
@@ -274,6 +282,7 @@ export const PORTFOLIO_DATA = {
       summary: 'Currently pursuing Bachelor of Computer Applications (BCA), 3rd Semester at Eastern Institute for Integrated Learning in Management.',
       details:
         'Admission Year: 2025 (Tentative). Today I am combining my formal BCA studies with hands-on web development, creating digital tools, educational platforms, and practical web applications.',
+      year: '2025',
       icon: 'graduation',
     },
   ] as StoryChapter[],
