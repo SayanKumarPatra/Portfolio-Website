@@ -1,9 +1,9 @@
 import { Award, ChevronRight, FileText, Image as ImageIcon, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
-import { SectionHeading } from './SketchAccents';
+import { LeftSectionHeading } from './SketchAccents';
 
 interface SelectedCertificate {
   id: string;
@@ -15,6 +15,7 @@ interface SelectedCertificate {
 
 export function CertificationsSection() {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
   const [selectedCert, setSelectedCert] = useState<SelectedCertificate | null>(null);
 
   useEffect(() => {
@@ -29,71 +30,72 @@ export function CertificationsSection() {
   const visibleCerts = t.certifications.items.filter((cert) => !cert.isPlaceholder);
 
   return (
-    <section id="certifications" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        <SectionHeading
+    <section id="certifications" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3">
+        <LeftSectionHeading
           prefix={t.certifications.titlePrefix.trim()}
           accent={t.certifications.titleAccent}
-          subtitle={t.certifications.subtitle}
         />
 
-        {/* Certification Cards Grid */}
-        <div
-          className={`grid grid-cols-1 ${
-            visibleCerts.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'
-          } gap-3 sm:gap-3.5 lg:gap-4`}
-        >
+        {/* Compact borderless hairline list */}
+        <ul className="flex flex-col border-t border-white/10">
           {visibleCerts.map((cert, index) => {
             const rawCert = PORTFOLIO_DATA.certifications.find((c) => c.id === cert.id);
             return (
-              <motion.button
+              <motion.li
                 key={cert.id}
-                type="button"
-                onClick={() =>
-                  setSelectedCert({
-                    id: cert.id,
-                    title: cert.title,
-                    issuer: cert.issuer,
-                    details: cert.details,
-                    imageUrl: rawCert?.imageUrl,
-                  })
-                }
-                initial={{ opacity: 0, y: 12 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.3, delay: index * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                className="glass-card-interactive group w-full text-left rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                viewport={{ once: true, amount: 'some' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.28,
+                  delay: prefersReducedMotion ? 0 : index * 0.04,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="border-b border-white/10"
               >
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border bg-amber-500/12 border-amber-500/30 text-amber-300">
-                    {rawCert?.imageUrl ? (
-                      <FileText className="w-5 h-5" aria-hidden="true" />
-                    ) : (
-                      <Award className="w-5 h-5" aria-hidden="true" />
-                    )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedCert({
+                      id: cert.id,
+                      title: cert.title,
+                      issuer: cert.issuer,
+                      details: cert.details,
+                      imageUrl: rawCert?.imageUrl,
+                    })
+                  }
+                  className="group w-full min-h-[44px] text-left py-2.5 sm:py-3 px-1 flex items-start justify-between gap-3 hover:bg-white/[0.03] active:opacity-75 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
+                >
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="pt-0.5 shrink-0 text-amber-300">
+                      {rawCert?.imageUrl ? (
+                        <FileText className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <Award className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <h3 className="font-display font-semibold text-sm sm:text-[15px] text-[var(--text-main)] leading-snug">
+                        {cert.title}
+                      </h3>
+                      <p className="text-[11px] font-medium text-[#C084FC]">{cert.issuer}</p>
+                      <p className="text-xs sm:text-[13px] text-[var(--text-muted)] leading-snug">
+                        {cert.summary}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <h3 className="font-display font-bold text-base text-[var(--text-main)] leading-snug">
-                      {cert.title}
-                    </h3>
-                    <p className="text-[11px] font-medium text-[var(--accent-text)]">
-                      {cert.issuer}
-                    </p>
-                    <p className="text-xs text-[var(--text-muted)] leading-relaxed mt-0.5">
-                      {cert.summary}
-                    </p>
-                  </div>
-                </div>
-
-                <ChevronRight
-                  className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[var(--accent-text)] group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
-                  aria-hidden="true"
-                />
-              </motion.button>
+                  <ChevronRight
+                    className="w-4 h-4 text-white/40 group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
+                    aria-hidden="true"
+                  />
+                </button>
+              </motion.li>
             );
           })}
-        </div>
+        </ul>
       </div>
 
       {/* Certificate Detail Modal */}
@@ -106,27 +108,27 @@ export function CertificationsSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.16 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.16 }}
             onClick={(e) => {
               if (e.target === e.currentTarget) setSelectedCert(null);
             }}
             className="fixed inset-0 z-50 bg-[var(--surface-overlay)] backdrop-blur-md flex items-center justify-center p-4"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96, y: 8 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 8 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card w-full max-w-lg rounded-2xl p-5 sm:p-6 flex flex-col gap-4"
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="w-full max-w-lg rounded-2xl bg-[#0D0A1A] border border-white/15 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl"
             >
-              <div className="flex items-start justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]">
-                <div>
-                  <p className="text-xs font-medium text-[var(--accent-text)]">
+              <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-white/10">
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-[#C084FC]">
                     {selectedCert.issuer}
                   </p>
                   <h3
                     id="cert-modal-title"
-                    className="font-display font-bold text-lg sm:text-xl text-[var(--text-main)] mt-0.5"
+                    className="font-display font-bold text-base sm:text-lg text-[var(--text-main)] mt-0.5 leading-snug"
                   >
                     {selectedCert.title}
                   </h3>
@@ -135,7 +137,7 @@ export function CertificationsSection() {
                   type="button"
                   aria-label={t.common.close}
                   onClick={() => setSelectedCert(null)}
-                  className="btn-icon"
+                  className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 flex items-center justify-center rounded-lg text-white/70 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -146,11 +148,11 @@ export function CertificationsSection() {
                   src={selectedCert.imageUrl}
                   alt={selectedCert.title}
                   referrerPolicy="no-referrer"
-                  className="w-full rounded-xl border border-[var(--border-subtle)] object-contain max-h-72 bg-[var(--surface-subtle-bg)]"
+                  className="w-full rounded-xl border border-white/10 object-contain max-h-72 bg-black/30"
                 />
               ) : (
-                <div className="w-full rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle-bg)] py-8 px-4 flex flex-col items-center justify-center text-center gap-2">
-                  <ImageIcon className="w-7 h-7 text-[var(--accent-text)]" aria-hidden="true" />
+                <div className="w-full rounded-xl border border-dashed border-white/20 bg-white/[0.02] py-6 px-4 flex flex-col items-center justify-center text-center gap-2">
+                  <ImageIcon className="w-6 h-6 text-[#C084FC]" aria-hidden="true" />
                   <p className="text-xs font-semibold text-[var(--text-main)]">
                     {t.certifications.modalSlotTitle}
                   </p>
@@ -160,7 +162,7 @@ export function CertificationsSection() {
                 </div>
               )}
 
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">
                 {selectedCert.details}
               </p>
             </motion.div>

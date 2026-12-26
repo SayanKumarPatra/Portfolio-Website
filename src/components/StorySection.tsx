@@ -8,14 +8,14 @@ import {
   School,
   TrendingUp,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { PORTFOLIO_DATA, type StoryChapter } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
-import { SectionHeading } from './SketchAccents';
+import { LeftSectionHeading } from './SketchAccents';
 
 function ChapterIcon({ icon }: { icon: StoryChapter['icon'] }) {
-  const cls = 'w-5 h-5 text-white shrink-0';
+  const cls = 'w-4 h-4 text-[#C084FC] shrink-0';
   switch (icon) {
     case 'home':
       return <Home className={cls} aria-hidden="true" />;
@@ -36,22 +36,22 @@ function ChapterIcon({ icon }: { icon: StoryChapter['icon'] }) {
 
 export function StorySection() {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
   const [expandedId, setExpandedId] = useState<string>(PORTFOLIO_DATA.storyChapters[0].id);
 
   return (
-    <section id="story" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        <SectionHeading
+    <section id="story" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3">
+        <LeftSectionHeading
           prefix={t.story.titlePrefix}
           accent={t.story.titleAccent}
-          subtitle={t.story.subtitle}
         />
 
-        {/* Interactive Vertical Timeline with subtle dashed sketch rail */}
-        <div className="relative pl-7 sm:pl-9 flex flex-col gap-3">
+        {/* Compact Interactive Timeline with subtle dashed rail */}
+        <div className="relative pl-6 sm:pl-7 flex flex-col border-t border-white/10">
           <div
             aria-hidden="true"
-            className="sketch-rail absolute left-[11px] sm:left-[15px] top-4 bottom-4"
+            className="sketch-rail absolute left-[7px] sm:left-[9px] top-3.5 bottom-3.5"
           />
 
           {t.story.chapters.map((chapter, index) => {
@@ -61,19 +61,22 @@ export function StorySection() {
             return (
               <motion.div
                 key={chapter.id}
-                initial={{ opacity: 0, y: 12 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.3, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
-                className="relative"
+                viewport={{ once: true, amount: 'some' }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.28,
+                  delay: prefersReducedMotion ? 0 : index * 0.035,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="relative border-b border-white/10"
               >
-                {/* Timeline Node */}
                 <span
                   aria-hidden="true"
-                  className={`absolute -left-[25px] sm:-left-[29px] top-6 w-4 h-4 rounded-full border-2 transition-colors ${
+                  className={`absolute -left-[22px] sm:-left-[24px] top-3.5 w-3.5 h-3.5 rounded-full border-2 transition-colors ${
                     isExpanded
-                      ? 'bg-[var(--accent-primary)] border-white dark:border-white shadow-sm'
-                      : 'bg-[var(--canvas-bg)] border-[var(--accent-primary)]/60'
+                      ? 'bg-[var(--accent-primary)] border-white'
+                      : 'bg-[var(--canvas-bg)] border-[var(--accent-primary)]/65'
                   }`}
                 />
 
@@ -83,41 +86,37 @@ export function StorySection() {
                   onClick={() =>
                     setExpandedId((prev) => (prev === chapter.id ? '' : chapter.id))
                   }
-                  className={`w-full text-left rounded-2xl p-4 sm:p-5 transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
-                    isExpanded
-                      ? 'glass-card border-[var(--border-strong)]'
-                      : 'glass-card-interactive'
-                  }`}
+                  className="w-full min-h-[44px] text-left py-2.5 sm:py-3 px-1 hover:bg-white/[0.02] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
                 >
-                  <div className="flex items-start gap-3.5 sm:gap-4">
-                    <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[var(--accent-primary)] flex items-center justify-center shrink-0">
+                  <div className="flex items-start gap-2.5">
+                    <div className="pt-0.5 shrink-0">
                       <ChapterIcon icon={iconKey} />
                     </div>
 
-                    <div className="flex-1 min-w-0 flex flex-col gap-1">
+                    <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <span className="text-[11px] font-semibold text-[var(--accent-text)]">
+                        <div className="min-w-0">
+                          <span className="text-[10.5px] font-semibold text-[#C084FC]">
                             {chapter.phase}
                           </span>
-                          <h3 className="font-display font-bold text-base sm:text-lg text-[var(--text-main)] leading-snug">
+                          <h3 className="font-display font-semibold text-sm sm:text-[15px] text-[var(--text-main)] leading-snug">
                             {chapter.title}
                           </h3>
                         </div>
                         <ChevronDown
-                          className={`w-4 h-4 text-[var(--text-muted)] shrink-0 mt-1 transition-transform duration-200 ${
-                            isExpanded ? 'rotate-180 text-[var(--accent-text)]' : ''
+                          className={`w-4 h-4 text-white/45 shrink-0 mt-1 transition-transform duration-200 ${
+                            isExpanded ? 'rotate-180 text-[#C084FC]' : ''
                           }`}
                           aria-hidden="true"
                         />
                       </div>
 
-                      <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[var(--text-muted)] leading-snug">
                         {chapter.summary}
                       </p>
 
                       {isExpanded && (
-                        <p className="mt-2 pt-2.5 border-t border-[var(--border-subtle)] text-xs sm:text-sm text-[var(--text-main)] leading-relaxed">
+                        <p className="mt-1.5 pt-1.5 border-t border-white/10 text-xs sm:text-[13px] text-white/90 leading-relaxed">
                           {chapter.details}
                         </p>
                       )}

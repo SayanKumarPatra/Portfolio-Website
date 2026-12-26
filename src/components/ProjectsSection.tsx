@@ -1,7 +1,11 @@
 import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import { PORTFOLIO_DATA, type FeaturedProject } from '../config/portfolio';
+import {
+  PORTFOLIO_DATA,
+  resolveProjectLiveUrl,
+  type FeaturedProject,
+} from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import type { GitHubRepository } from '../hooks/useGitHubRepos';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
@@ -41,7 +45,7 @@ export function ProjectLogo({
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const dimensionClass =
-    size === 'modal' ? 'w-11 h-11 rounded-xl text-sm' : 'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs';
+    size === 'modal' ? 'w-10 h-10 rounded-xl text-sm' : 'w-8 h-8 sm:w-9 sm:h-9 rounded-lg text-[11px]';
 
   if (project.logoUrl && !imgFailed) {
     return (
@@ -95,12 +99,14 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
         description: localized?.description ?? (match?.description || project.description),
         highlights: localized?.highlights ?? project.highlights,
         githubUrl: match ? match.html_url : project.githubUrl,
-        liveUrl:
-          project.liveUrl || (match?.homepage?.startsWith('http') ? match.homepage : undefined),
+        liveUrl: resolveProjectLiveUrl({
+          candidates: [project.id, project.name, project.repoMatchKey, match?.name],
+          manualLiveUrl: project.liveUrl,
+          githubHomepage: match?.homepage,
+        }),
       };
     });
 
-    // Append all remaining public non-fork GitHub repositories
     const extraRepos: FeaturedProject[] = repos
       .filter((repo) => !matchedRepoIds.has(repo.id))
       .map((repo) => ({
@@ -109,7 +115,10 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
         category: 'Open Source',
         description: repo.description || t.projects.openSourceFallbackDesc,
         technologies: repo.language ? [repo.language] : [],
-        liveUrl: repo.homepage && repo.homepage.startsWith('http') ? repo.homepage : undefined,
+        liveUrl: resolveProjectLiveUrl({
+          candidates: [repo.name, repo.name.replace(/[-_]+/g, ' ')],
+          githubHomepage: repo.homepage,
+        }),
         githubUrl: repo.html_url,
         previewType: 'github',
       }));
@@ -123,21 +132,27 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
     : combinedProjects.slice(0, INITIAL_VISIBLE_COUNT);
 
   return (
-    <section id="projects" className="pt-2 pb-4 sm:pt-3 sm:pb-5 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-1.5 sm:gap-2">
-        {/* Minimal Section Heading with short horizontal accent line */}
-        <div className="flex items-center gap-3 pb-1">
-          <h2 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-[var(--text-main)] leading-tight whitespace-nowrap">
+    <section id="projects" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3">
+        {/* Heading: subtle fade-up reveal, 20–24px mobile */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 'some' }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+          className="flex items-center gap-2.5"
+        >
+          <h2 className="font-display font-bold text-[20px] sm:text-2xl text-[var(--text-main)] leading-tight whitespace-nowrap">
             {t.projects.titlePrefix}{' '}
             <span className="text-purple-accent">{t.projects.titleAccent}</span>
           </h2>
           <span
             aria-hidden="true"
-            className="h-[2px] w-10 sm:w-14 rounded-full bg-gradient-to-r from-[#A855F7] to-[#60A5FA]/50 shrink-0"
+            className="h-[2px] w-8 sm:w-12 rounded-full bg-gradient-to-r from-[#A855F7] to-[#60A5FA]/50 shrink-0"
           />
-        </div>
+        </motion.div>
 
-        {/* Ultra-Compact Borderless List Layout */}
+        {/* Ultra-Compact Borderless List Layout (32–36px logo, 60–72px row height) */}
         <ul className="flex flex-col border-t border-white/10">
           {visibleProjects.map((project, index) => {
             const matchedTechIcons = project.technologies
@@ -153,32 +168,32 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
             return (
               <motion.li
                 key={project.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 'some' }}
                 transition={{
-                  duration: prefersReducedMotion ? 0 : 0.2,
-                  delay: prefersReducedMotion ? 0 : Math.min(index * 0.025, 0.12),
+                  duration: prefersReducedMotion ? 0 : 0.26,
+                  delay: prefersReducedMotion ? 0 : Math.min(index * 0.045, 0.22),
+                  ease: [0.22, 1, 0.36, 1],
                 }}
                 className="border-b border-white/10"
               >
                 <button
                   type="button"
                   onClick={() => onSelectProject(project)}
-                  className="group w-full min-h-[64px] py-2.5 sm:py-3 px-1 sm:px-2 flex items-center gap-3 sm:gap-3.5 text-left hover:bg-white/[0.03] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
+                  className="group w-full min-h-[60px] py-2.5 px-1 sm:px-2 flex items-center gap-3 text-left hover:bg-white/[0.03] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
                 >
-                  {/* Real Project Logo (36–40px) or Clean Monogram */}
                   <ProjectLogo project={project} size="row" />
 
-                  {/* Name + Tech Icons + One-line Short Description */}
                   <div className="flex-1 min-w-0 flex flex-col gap-0.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-semibold text-[15px] sm:text-base text-white truncate leading-tight">
+                      <span className="font-display font-semibold text-[14px] sm:text-[15px] text-white truncate leading-tight">
                         {project.name}
                       </span>
 
                       {matchedTechIcons.length > 0 && (
                         <span
-                          className="flex items-center gap-1.5 sm:gap-2 shrink-0"
+                          className="flex items-center gap-1.5 shrink-0"
                           aria-label={matchedTechIcons.map((item) => item.name).join(', ')}
                         >
                           {matchedTechIcons.map((item) => (
@@ -202,7 +217,6 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
                     </p>
                   </div>
 
-                  {/* Right Arrow Affordance */}
                   <ChevronRight
                     className="w-4 h-4 text-white/40 group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all duration-150 shrink-0"
                     aria-hidden="true"
@@ -213,22 +227,20 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
           })}
         </ul>
 
-        {/* Minimal Purple Accent Text Toggle for View More / Show Less */}
+        {/* Minimal Purple Accent Text Toggle (44px touch target) */}
         {hasMore && (
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={() => setExpanded((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-semibold text-[#C084FC] hover:text-[#D8B4FE] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/70 rounded"
-            >
-              <span>{expanded ? labels.showLess : labels.viewMore}</span>
-              {expanded ? (
-                <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
-              ) : (
-                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
-              )}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="self-start min-h-[44px] inline-flex items-center gap-1 text-xs sm:text-[13px] font-semibold text-[#C084FC] hover:text-[#D8B4FE] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/70 rounded"
+          >
+            <span>{expanded ? labels.showLess : labels.viewMore}</span>
+            {expanded ? (
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
         )}
       </div>
     </section>

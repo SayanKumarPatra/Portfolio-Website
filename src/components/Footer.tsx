@@ -11,94 +11,75 @@ export function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
 
-  const hasArtContent =
-    PORTFOLIO_DATA.artisticJourney.artworks.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
-    PORTFOLIO_DATA.artisticJourney.competitions.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
-    PORTFOLIO_DATA.artisticJourney.certificates.some((i) => !i.isPlaceholder || Boolean(i.imageUrl));
-
   const footerLinks = [
     { id: 'home', label: t.nav.home, href: '#home' },
-    { id: 'about', label: t.nav.aboutFull, href: '#about' },
+    { id: 'about', label: t.nav.about, href: '#about' },
     { id: 'skills', label: t.nav.skills, href: '#skills' },
     { id: 'projects', label: t.nav.projects, href: '#projects' },
-    { id: 'experience', label: t.nav.experience, href: '#experience' },
     { id: 'education', label: t.nav.education, href: '#education' },
-    { id: 'story', label: t.nav.storyFull, href: '#story' },
-    ...(hasArtContent
-      ? [{ id: 'drawing', label: t.nav.drawingFull, href: '#drawing' }]
-      : []),
+    { id: 'story', label: t.nav.story, href: '#story' },
     { id: 'contact', label: t.nav.contact, href: '#contact' },
   ];
 
   return (
-    <footer className="border-t border-[var(--border-subtle)] bg-gradient-to-b from-[var(--surface-footer-from)] to-[var(--surface-footer-to)] pt-4 pb-[calc(4.65rem+env(safe-area-inset-bottom))] md:pb-4 px-4 sm:px-6 lg:px-8 transition-colors duration-200">
-      <div className="max-w-6xl mx-auto flex flex-col gap-4">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start">
-          {/* Official Brand Logo & Identity */}
-          <div className="md:col-span-5 flex flex-col gap-2.5">
-            <a
-              href="#home"
-              onClick={() => onNavigate('home')}
-              aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
-              className="inline-flex items-center self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded-lg"
-            >
-              <img
-                src={PORTFOLIO_DATA.owner.logoUrl}
-                alt="Sayan Kumar Patra Logo"
-                width={914}
-                height={198}
-                loading="lazy"
-                decoding="async"
-                className="h-8 sm:h-9 w-auto max-w-[195px] sm:max-w-[220px] object-contain select-none"
-              />
-            </a>
-            <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-sm leading-relaxed">
-              {t.footer.bio}
-            </p>
-          </div>
+    <footer className="border-t border-white/10 pt-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-3 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-2.5">
+        {/* Top compact row: Logo + Social Icons + Back to Top */}
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <a
+            href="#home"
+            onClick={() => onNavigate('home')}
+            aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
+            className="min-h-[44px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded"
+          >
+            <img
+              src={PORTFOLIO_DATA.owner.logoUrl}
+              alt="Sayan Kumar Patra Logo"
+              width={914}
+              height={198}
+              loading="lazy"
+              decoding="async"
+              className="h-6 sm:h-7 w-auto max-w-[150px] object-contain select-none"
+            />
+          </a>
 
-          {/* Quick Navigation */}
-          <nav aria-label="Footer Quick Links" className="md:col-span-4 flex flex-col gap-2.5">
-            <span className="text-xs font-semibold text-[var(--accent-text)]">
-              {t.footer.exploreHeading}
-            </span>
-            <div className="grid grid-cols-3 gap-x-2 gap-y-1.5">
-              {footerLinks.map((link) => (
-                <a
-                  key={link.id}
-                  href={link.href}
-                  onClick={() => onNavigate(link.id)}
-                  className="text-xs sm:text-sm text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </nav>
-
-          {/* All 6 Verified Social Profiles & Back to Top Button */}
-          <div className="md:col-span-3 flex flex-col gap-2.5 md:items-end">
-            <span className="text-xs font-semibold text-[var(--accent-text)]">
-              {t.footer.socialHeading}
-            </span>
-            <SocialIconsRow size="sm" colored className="justify-start md:justify-end" />
+          <div className="flex items-center gap-2">
+            <SocialIconsRow size="sm" colored className="!gap-1.5" />
             <a
               href="#home"
               onClick={() => onNavigate('home')}
               aria-label={t.common.backToTop}
-              className="btn-outline self-start md:self-end mt-1 text-xs min-h-[38px] px-3.5 py-1.5"
+              title={t.common.backToTop}
+              className="w-10 h-10 sm:w-9 sm:h-9 rounded-lg border border-white/12 bg-white/[0.03] hover:border-[#A855F7]/60 text-[#C084FC] inline-flex items-center justify-center shrink-0 transition-colors"
             >
-              <ArrowUp className="w-3.5 h-3.5 text-[var(--accent-text)]" aria-hidden="true" />
-              <span>{t.common.backToTop}</span>
+              <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[var(--text-subtle)]">
+        {/* Compact inline navigation links */}
+        <nav
+          aria-label="Footer Quick Links"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-white/10 pt-2"
+        >
+          {footerLinks.map((link) => (
+            <a
+              key={link.id}
+              href={link.href}
+              onClick={() => onNavigate(link.id)}
+              className="text-[12px] text-[var(--text-muted)] hover:text-white transition-colors py-1"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* Bottom copyright line */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-subtle)] border-t border-white/10 pt-2">
           <p>
             © {currentYear} {t.footer.copyright}
           </p>
-          <p className="font-mono text-[11px] text-[var(--text-subtle)]">sayankumarpatra.web.app</p>
+          <p className="font-mono">sayankumarpatra.web.app</p>
         </div>
       </div>
     </footer>

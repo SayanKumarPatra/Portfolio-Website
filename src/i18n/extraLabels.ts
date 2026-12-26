@@ -27,7 +27,12 @@ interface ExtraLocaleLabels {
     titlePrefix: string;
     titleAccent: string;
     subtitle: string;
+    totalRepos: string;
     publicRepos: string;
+    privateRepos: string;
+    totalContributions: string;
+    contributionGraph: string;
+    privateCountPendingNote: string;
     followers: string;
     totalStars: string;
     following: string;
@@ -90,7 +95,12 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       titlePrefix: 'GitHub',
       titleAccent: 'Activity',
       subtitle: 'Live public profile stats, languages, and recent coding activity',
+      totalRepos: 'Total Repos',
       publicRepos: 'Public Repos',
+      privateRepos: 'Private Repos',
+      totalContributions: 'Contributions',
+      contributionGraph: 'Contribution Graph',
+      privateCountPendingNote: 'Add GITHUB_TOKEN in server environment to show live private repo count & contribution graph.',
       followers: 'Followers',
       totalStars: 'Stars',
       following: 'Following',
@@ -168,7 +178,12 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       titlePrefix: 'গিটহাব',
       titleAccent: 'অ্যাক্টিভিটি',
       subtitle: 'আমার গিটহাব প্রোফাইলের রিয়েল-টাইম তথ্য, ব্যবহৃত ভাষা ও সাম্প্রতিক কাজ',
+      totalRepos: 'মোট রিপো',
       publicRepos: 'পাবলিক রিপো',
+      privateRepos: 'প্রাইভেট রিপো',
+      totalContributions: 'কন্ট্রিবিউশন',
+      contributionGraph: 'কন্ট্রিবিউশন গ্রাফ',
+      privateCountPendingNote: 'প্রাইভেট রিপো সংখ্যা ও কন্ট্রিবিউশন গ্রাফ দেখতে সার্ভার এনভায়রনমেন্টে GITHUB_TOKEN যুক্ত করুন।',
       followers: 'ফলোয়ার',
       totalStars: 'স্টার',
       following: 'ফলোয়িং',
@@ -246,7 +261,12 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       titlePrefix: 'गिटहब',
       titleAccent: 'गतिविधि',
       subtitle: 'मेरे गिटहब प्रोफ़ाइल का वास्तविक लाइव डेटा, भाषाएँ और हाल की गतिविधि',
+      totalRepos: 'कुल रिपो',
       publicRepos: 'पब्लिक रिपो',
+      privateRepos: 'प्राइवेट रिपो',
+      totalContributions: 'योगदान',
+      contributionGraph: 'योगदान ग्राफ़',
+      privateCountPendingNote: 'प्राइवेट रिपो संख्या और योगदान ग्राफ़ के लिए सर्वर एनवायरनमेंट में GITHUB_TOKEN जोड़ें।',
       followers: 'फ़ॉलोअर्स',
       totalStars: 'स्टार्स',
       following: 'फ़ॉलोइंग',

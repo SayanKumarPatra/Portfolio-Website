@@ -1,46 +1,48 @@
 import { Compass, Sparkles } from 'lucide-react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useLanguage } from '../context/LanguageContext';
-import { SectionHeading } from './SketchAccents';
+import { LeftSectionHeading } from './SketchAccents';
 
 export function VisionSection() {
   const { t } = useLanguage();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section id="vision" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4 lg:gap-5">
-        <SectionHeading
+    <section id="vision" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-3">
+        <LeftSectionHeading
           prefix={t.vision.titlePrefix}
           accent={t.vision.titleAccent}
-          subtitle={t.vision.subtitle}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-3.5 lg:gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 border-y border-white/10 divide-y md:divide-y-0 md:divide-x divide-white/10">
           {t.vision.pillars.map((pillar, index) => (
             <motion.div
               key={pillar.step}
-              initial={{ opacity: 0, y: 12 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.3, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="glass-card rounded-2xl p-4 sm:p-5 flex flex-col gap-2.5"
+              viewport={{ once: true, amount: 'some' }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.28,
+                delay: prefersReducedMotion ? 0 : index * 0.04,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="py-2.5 sm:py-3 md:px-4 md:first:pl-0 md:last:pr-0 flex flex-col gap-1"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[var(--accent-text)]">
-                  {pillar.step}
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-[#C084FC]">{pillar.step}</span>
                 {index === 2 ? (
-                  <Sparkles className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
+                  <Sparkles className="w-3.5 h-3.5 text-[#C084FC]" aria-hidden="true" />
                 ) : (
-                  <Compass className="w-4 h-4 text-[var(--accent-text)]" aria-hidden="true" />
+                  <Compass className="w-3.5 h-3.5 text-[#C084FC]" aria-hidden="true" />
                 )}
               </div>
 
-              <h3 className="font-display font-bold text-lg text-[var(--text-main)] leading-snug">
+              <h3 className="font-display font-semibold text-sm sm:text-[15px] text-[var(--text-main)] leading-snug">
                 {pillar.title}
               </h3>
 
-              <p className="text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-[var(--text-muted)] leading-snug">
                 {pillar.text}
               </p>
             </motion.div>

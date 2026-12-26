@@ -1,3 +1,5 @@
+import { motion, useReducedMotion } from 'motion/react';
+
 interface SketchDividerProps {
   className?: string;
 }
@@ -70,5 +72,42 @@ export function SectionHeading({
         <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-2xl">{subtitle}</p>
       )}
     </div>
+  );
+}
+
+/**
+ * Compact left-aligned section heading (20–24px mobile) with a short horizontal accent line
+ * and subtle reduced-motion-safe fade-up reveal.
+ */
+export function LeftSectionHeading({
+  prefix,
+  accent,
+  rightSlot,
+}: {
+  prefix: string;
+  accent: string;
+  rightSlot?: React.ReactNode;
+}) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 'some' }}
+      transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="flex items-center justify-between gap-3"
+    >
+      <div className="flex items-center gap-2.5 min-w-0">
+        <h2 className="font-display font-bold text-[20px] sm:text-2xl text-[var(--text-main)] leading-tight truncate">
+          {prefix} <span className="text-purple-accent">{accent}</span>
+        </h2>
+        <span
+          aria-hidden="true"
+          className="h-[2px] w-8 sm:w-12 rounded-full bg-gradient-to-r from-[#A855F7] to-[#60A5FA]/50 shrink-0"
+        />
+      </div>
+      {rightSlot}
+    </motion.div>
   );
 }

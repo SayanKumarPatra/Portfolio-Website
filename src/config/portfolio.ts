@@ -157,6 +157,7 @@ export const PORTFOLIO_DATA = {
     githubUsername: 'SayanKumarPatra',
     githubProfileUrl: 'https://github.com/SayanKumarPatra',
     portfolioRepoUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
+    privateReposCount: null as number | null, // Set real private repo count here (GitHub public API hides private repos)
     logoUrl: '/assets/logo.png',
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
     introVideoUrl: '/assets/hero-intro.mp4',
@@ -423,6 +424,18 @@ export const PORTFOLIO_DATA = {
   // Add real topics you are currently learning here — the section appears automatically once non-empty.
   currentlyLearning: [] as CurrentlyLearningItem[],
 
+  // Manual Live Preview URL overrides (Priority #1 over GitHub repository homepage URL).
+  // Add future missing Live URLs here; keys match project id or GitHub repo name case-insensitively
+  // ignoring spaces, hyphens, and underscores (so GitHub API refreshes never clear them).
+  manualLiveUrls: {
+    'bca-study-point': 'https://bcastudypoint.vercel.app/',
+    giftkart: 'https://giftkarts.vercel.app/',
+    'gift-karts': 'https://giftkarts.vercel.app/',
+    'mobileboi-new': 'https://mobileboi.web.app/',
+    'mobile-boi': 'https://mobileboi.web.app/',
+    'portfolio-website': 'https://sayankumarpatra.web.app',
+  } as Record<string, string>,
+
   featuredProjects: [
     {
       id: 'bca-study-point',
@@ -432,6 +445,7 @@ export const PORTFOLIO_DATA = {
       description:
         'A digital study platform built for BCA students to browse structured learning resources and academic materials cleanly across devices.',
       technologies: ['React', 'Firebase', 'Vercel'],
+      liveUrl: 'https://bcastudypoint.vercel.app/',
       githubUrl: 'https://github.com/SayanKumarPatra',
       previewType: 'bca',
       highlights: [
@@ -448,6 +462,7 @@ export const PORTFOLIO_DATA = {
       description:
         'A responsive e-commerce web interface focused on intuitive product browsing, category discovery, and smooth storefront interaction.',
       technologies: ['React', 'Tailwind CSS', 'JavaScript'],
+      liveUrl: 'https://giftkarts.vercel.app/',
       githubUrl: 'https://github.com/SayanKumarPatra',
       previewType: 'giftkart',
       highlights: [
@@ -620,3 +635,48 @@ export const PORTFOLIO_DATA = {
     },
   ],
 };
+
+function normalizeProjectLookupKey(value: string): string {
+  return value.toLowerCase().replace(/[\s\-_]+/g, '');
+}
+
+function isValidHttpUrl(url?: string | null): url is string {
+  return Boolean(url && /^https?:\/\//i.test(url.trim()));
+}
+
+/**
+ * Resolves a project's Live Preview URL with strict priority:
+ * 1. Manual configuration (PORTFOLIO_DATA.manualLiveUrls override map, then direct manualLiveUrl)
+ * 2. GitHub Repository homepage URL
+ * 3. undefined (hides the Live Preview button)
+ */
+export function resolveProjectLiveUrl({
+  candidates,
+  manualLiveUrl,
+  githubHomepage,
+}: {
+  candidates: Array<string | undefined>;
+  manualLiveUrl?: string;
+  githubHomepage?: string | null;
+}): string | undefined {
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const normalized = normalizeProjectLookupKey(candidate);
+    const matchedOverride = Object.entries(PORTFOLIO_DATA.manualLiveUrls).find(
+      ([key]) => normalizeProjectLookupKey(key) === normalized
+    );
+    if (matchedOverride && isValidHttpUrl(matchedOverride[1])) {
+      return matchedOverride[1].trim();
+    }
+  }
+
+  if (isValidHttpUrl(manualLiveUrl)) {
+    return manualLiveUrl.trim();
+  }
+
+  if (isValidHttpUrl(githubHomepage)) {
+    return githubHomepage.trim();
+  }
+
+  return undefined;
+}
