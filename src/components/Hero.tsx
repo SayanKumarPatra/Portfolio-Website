@@ -8,16 +8,9 @@ import {
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { PORTFOLIO_DATA, type SocialProfile } from '../config/portfolio';
+import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
-import { BrandGlyph } from './SocialIconsRow';
-
-const HERO_SOCIAL_ORDER: SocialProfile['id'][] = [
-  'github',
-  'linkedin',
-  'x',
-];
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -28,9 +21,6 @@ export function Hero({ onNavigate }: HeroProps) {
   const intro = EXTRA_LABELS[language].heroIntro;
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const heroSocials = HERO_SOCIAL_ORDER.map((id) =>
-    PORTFOLIO_DATA.socials.find((s) => s.id === id)
-  ).filter((s): s is SocialProfile => Boolean(s));
 
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -162,7 +152,7 @@ export function Hero({ onNavigate }: HeroProps) {
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[52px] pb-1.5 sm:pt-[58px] sm:pb-2 lg:pt-[60px] lg:pb-2 transition-colors duration-200"
+      className="hero-backdrop relative overflow-hidden pt-[52px] pb-0 sm:pt-[58px] sm:pb-0.5 lg:pt-[60px] lg:pb-0.5 transition-colors duration-200"
     >
       {/* Subtle Ambient Accent Glows */}
       <div
@@ -198,54 +188,38 @@ export function Hero({ onNavigate }: HeroProps) {
               {intro.roles}
             </p>
 
-            {/* Left-aligned Compact Button Pair; 3 Tiny White Social Icons directly under Download CV */}
-            <div className="flex flex-wrap items-start justify-start gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
+            {/* Left-aligned Compact Button Pair on one line */}
+            <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 max-w-full">
               <a
                 href="#projects"
                 onClick={() => onNavigate('projects')}
-                className="btn-primary !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
+                className="btn-primary !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
               >
                 <Folder className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
                 <span>{t.hero.viewProjects}</span>
               </a>
 
-              <div className="flex flex-col items-center gap-1.5">
-                {resumeUrl ? (
-                  <a
-                    href={resumeUrl}
-                    download
-                    className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
-                  >
-                    <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                    <span>{t.about.downloadCv}</span>
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setCvNoticeOpen((prev) => !prev)}
-                    className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
-                  >
-                    <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                    <span>{t.about.downloadCv}</span>
-                  </button>
-                )}
-
-                <div className="flex items-center justify-center gap-1.5" aria-label="Social Links">
-                  {heroSocials.map((social) => (
-                    <a
-                      key={social.id}
-                      href={social.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${social.label} — ${social.handle}`}
-                      title={social.label}
-                      className="w-6 h-6 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 hover:border-white/50 active:bg-white/20 text-white inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                    >
-                      <BrandGlyph id={social.id} className="w-3 h-3" />
-                    </a>
-                  ))}
-                </div>
-              </div>
+              {resumeUrl ? (
+                <a
+                  href={resumeUrl}
+                  download
+                  aria-label={t.about.downloadCv}
+                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
+                  <span>CV</span>
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setCvNoticeOpen((prev) => !prev)}
+                  aria-label={t.about.downloadCv}
+                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+                >
+                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
+                  <span>CV</span>
+                </button>
+              )}
             </div>
 
             {!resumeUrl && cvNoticeOpen && (
@@ -313,7 +287,7 @@ export function Hero({ onNavigate }: HeroProps) {
 
             {/* Icon-only Video Controls: Sound toggle while playing, Replay after ending */}
             {!videoError && (
-              <div className="relative z-20 -mt-5 sm:-mt-6 md:-mt-4 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
+              <div className="relative z-20 -mt-7 sm:-mt-8 md:-mt-8 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
                 {!hasEnded && isPlaying && (
                   <button
                     type="button"
@@ -359,7 +333,7 @@ export function Hero({ onNavigate }: HeroProps) {
       {/* Subtle Bottom Wave Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-5 sm:h-6 overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-4 sm:h-5 overflow-hidden"
       >
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full">
           <defs>

@@ -32,7 +32,7 @@ export function FocusShowcase() {
     <section
       id="what-i-do"
       aria-label="What I Do"
-      className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8"
+      className="pt-2.5 pb-4 sm:pt-3 sm:pb-5 lg:pt-4 lg:pb-6 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-3.5 sm:gap-4">
         <SectionHeading

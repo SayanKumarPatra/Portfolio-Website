@@ -134,7 +134,7 @@ function PortfolioShell() {
           {/* 2. Hero: video, name, short intro, View Projects, conditional Download CV */}
           <Hero onNavigate={handleNavigate} />
           {/* 3. About */}
-          <AboutSection onNavigate={handleNavigate} />
+          <AboutSection />
           {/* 4. What I Do */}
           <FocusShowcase />
           {/* 5. Skills (unified Tech Stack + My Skills) */}
