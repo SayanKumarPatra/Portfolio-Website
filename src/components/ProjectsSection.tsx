@@ -16,7 +16,7 @@ interface ProjectsSectionProps {
   onSelectProject: (project: FeaturedProject) => void;
 }
 
-const INITIAL_VISIBLE_COUNT = 6;
+const INITIAL_VISIBLE_COUNT = 3;
 
 function getProjectInitials(name: string): string {
   const words = name
@@ -83,7 +83,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
   const combinedProjects = useMemo<FeaturedProject[]>(() => {
     const matchedRepoIds = new Set<number>();
 
-    const enrichedFeatured = PORTFOLIO_DATA.featuredProjects.map((project) => {
+    const enrichedFeatured = PORTFOLIO_DATA.featuredProjects.map((project, orderIndex) => {
       const localized = t.projects.featured[project.id];
       const match = project.repoMatchKey
         ? repos.find((r) => r.name.toLowerCase().includes(project.repoMatchKey!))
@@ -93,37 +93,52 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
         matchedRepoIds.add(match.id);
       }
 
+      const parsedTime = match?.updated_at ? Date.parse(match.updated_at) : 0;
+
       return {
-        ...project,
-        name: localized?.name ?? project.name,
-        description: localized?.description ?? (match?.description || project.description),
-        highlights: localized?.highlights ?? project.highlights,
-        githubUrl: match ? match.html_url : project.githubUrl,
-        liveUrl: resolveProjectLiveUrl({
-          candidates: [project.id, project.name, project.repoMatchKey, match?.name],
-          manualLiveUrl: project.liveUrl,
-          githubHomepage: match?.homepage,
-        }),
+        orderIndex,
+        updatedAtMs: Number.isFinite(parsedTime) ? parsedTime : 0,
+        project: {
+          ...project,
+          name: localized?.name ?? project.name,
+          description: localized?.description ?? (match?.description || project.description),
+          highlights: localized?.highlights ?? project.highlights,
+          githubUrl: match ? match.html_url : project.githubUrl,
+          liveUrl: resolveProjectLiveUrl({
+            candidates: [project.id, project.name, project.repoMatchKey, match?.name],
+            manualLiveUrl: project.liveUrl,
+            githubHomepage: match?.homepage,
+          }),
+        } satisfies FeaturedProject,
       };
     });
 
-    const extraRepos: FeaturedProject[] = repos
+    const extraRepos = repos
       .filter((repo) => !matchedRepoIds.has(repo.id))
-      .map((repo) => ({
-        id: `gh-${repo.id}`,
-        name: repo.name.replace(/[-_]+/g, ' '),
-        category: 'Open Source',
-        description: repo.description || t.projects.openSourceFallbackDesc,
-        technologies: repo.language ? [repo.language] : [],
-        liveUrl: resolveProjectLiveUrl({
-          candidates: [repo.name, repo.name.replace(/[-_]+/g, ' ')],
-          githubHomepage: repo.homepage,
-        }),
-        githubUrl: repo.html_url,
-        previewType: 'github',
-      }));
+      .map((repo, idx) => {
+        const parsedTime = repo.updated_at ? Date.parse(repo.updated_at) : 0;
+        return {
+          orderIndex: enrichedFeatured.length + idx,
+          updatedAtMs: Number.isFinite(parsedTime) ? parsedTime : 0,
+          project: {
+            id: `gh-${repo.id}`,
+            name: repo.name.replace(/[-_]+/g, ' '),
+            category: 'Open Source',
+            description: repo.description || t.projects.openSourceFallbackDesc,
+            technologies: repo.language ? [repo.language] : [],
+            liveUrl: resolveProjectLiveUrl({
+              candidates: [repo.name, repo.name.replace(/[-_]+/g, ' ')],
+              githubHomepage: repo.homepage,
+            }),
+            githubUrl: repo.html_url,
+            previewType: 'github',
+          } satisfies FeaturedProject,
+        };
+      });
 
-    return [...enrichedFeatured, ...extraRepos];
+    return [...enrichedFeatured, ...extraRepos]
+      .sort((a, b) => b.updatedAtMs - a.updatedAtMs || a.orderIndex - b.orderIndex)
+      .map((entry) => entry.project);
   }, [repos, t]);
 
   const hasMore = combinedProjects.length > INITIAL_VISIBLE_COUNT;

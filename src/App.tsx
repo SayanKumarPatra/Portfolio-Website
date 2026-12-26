@@ -1,7 +1,6 @@
 import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { AchievementsSection } from './components/AchievementsSection';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
@@ -34,7 +33,6 @@ const TRACKED_SECTION_IDS = [
   'experience',
   'education',
   'certifications',
-  'achievements',
   'story',
   'drawing',
   'vision',
@@ -151,9 +149,7 @@ function PortfolioShell() {
           <EducationSection />
           {/* 11. Certificates (click to enlarge; hides placeholders) */}
           <CertificationsSection />
-          {/* 12. Achievements (hides placeholders) */}
-          <AchievementsSection />
-          {/* 13. My Story */}
+          {/* 12. My Story */}
           <StorySection />
           {/* 14. Art Gallery (auto-hidden while only placeholders exist) */}
           <ArtisticJourneySection />
