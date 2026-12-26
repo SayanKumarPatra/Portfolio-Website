@@ -15,8 +15,6 @@ import { BrandGlyph } from './SocialIconsRow';
 
 const HERO_SOCIAL_ORDER: SocialProfile['id'][] = [
   'github',
-  'youtube',
-  'instagram',
   'linkedin',
   'x',
 ];
@@ -200,8 +198,8 @@ export function Hero({ onNavigate }: HeroProps) {
               {intro.roles}
             </p>
 
-            {/* Left-aligned Compact Button Pair directly below roles line (Mobile + Desktop) */}
-            <div className="flex flex-wrap items-center justify-start gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
+            {/* Left-aligned Compact Button Pair; 3 Tiny White Social Icons directly under Download CV */}
+            <div className="flex flex-wrap items-start justify-start gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
               <a
                 href="#projects"
                 onClick={() => onNavigate('projects')}
@@ -211,25 +209,43 @@ export function Hero({ onNavigate }: HeroProps) {
                 <span>{t.hero.viewProjects}</span>
               </a>
 
-              {resumeUrl ? (
-                <a
-                  href={resumeUrl}
-                  download
-                  className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
-                >
-                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                  <span>{t.about.downloadCv}</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setCvNoticeOpen((prev) => !prev)}
-                  className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
-                >
-                  <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                  <span>{t.about.downloadCv}</span>
-                </button>
-              )}
+              <div className="flex flex-col items-center gap-1.5">
+                {resumeUrl ? (
+                  <a
+                    href={resumeUrl}
+                    download
+                    className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
+                  >
+                    <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
+                    <span>{t.about.downloadCv}</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCvNoticeOpen((prev) => !prev)}
+                    className="btn-outline !text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5"
+                  >
+                    <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
+                    <span>{t.about.downloadCv}</span>
+                  </button>
+                )}
+
+                <div className="flex items-center justify-center gap-1.5" aria-label="Social Links">
+                  {heroSocials.map((social) => (
+                    <a
+                      key={social.id}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${social.label} — ${social.handle}`}
+                      title={social.label}
+                      className="w-6 h-6 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 hover:border-white/50 active:bg-white/20 text-white inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                    >
+                      <BrandGlyph id={social.id} className="w-3 h-3" />
+                    </a>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {!resumeUrl && cvNoticeOpen && (
@@ -237,23 +253,6 @@ export function Hero({ onNavigate }: HeroProps) {
                 {t.about.cvPendingNote}
               </p>
             )}
-
-            {/* Desktop & Tablet Centered 5 Tiny White Social Icons under button pair */}
-            <div className="hidden md:flex items-center justify-center gap-2 pt-0.5 w-full max-w-[260px]" aria-label="Social Links">
-              {heroSocials.map((social) => (
-                <a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${social.label} — ${social.handle}`}
-                  title={social.label}
-                  className="w-6 h-6 rounded-full border border-white/25 bg-white/5 hover:bg-white/15 hover:border-white/50 text-white inline-flex items-center justify-center transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-                >
-                  <BrandGlyph id={social.id} className="w-3 h-3" />
-                </a>
-              ))}
-            </div>
           </motion.div>
 
           {/* Single Seamless Blended Intro Video — Right side on mobile, tablet, and desktop (zero duplicate audio) */}
@@ -312,7 +311,7 @@ export function Hero({ onNavigate }: HeroProps) {
               )}
             </div>
 
-            {/* Ultra-compact Video Controls: Sound toggle while playing, Replay after ending */}
+            {/* Icon-only Video Controls: Sound toggle while playing, Replay after ending */}
             {!videoError && (
               <div className="relative z-20 -mt-5 sm:-mt-6 md:-mt-4 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
                 {!hasEnded && isPlaying && (
@@ -320,24 +319,19 @@ export function Hero({ onNavigate }: HeroProps) {
                     type="button"
                     onClick={handleToggleSound}
                     aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[9.5px] sm:text-[10.5px] font-medium leading-tight text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    title={isMuted ? t.hero.soundOff : t.hero.soundOn}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     {isMuted ? (
-                      <>
-                        <VolumeX
-                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{t.hero.soundOff}</span>
-                      </>
+                      <VolumeX
+                        className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                        aria-hidden="true"
+                      />
                     ) : (
-                      <>
-                        <Volume2
-                          className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span>{t.hero.soundOn}</span>
-                      </>
+                      <Volume2
+                        className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
+                        aria-hidden="true"
+                      />
                     )}
                   </button>
                 )}
@@ -347,34 +341,17 @@ export function Hero({ onNavigate }: HeroProps) {
                     type="button"
                     onClick={handleReplay}
                     aria-label={t.hero.replayVideo}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[9.5px] sm:text-[10.5px] font-medium leading-tight text-[var(--text-main)] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    title={t.hero.replayVideo}
+                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                   >
                     <RotateCcw
-                      className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[var(--accent-text)] shrink-0"
+                      className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{t.hero.replayVideo}</span>
                   </button>
                 )}
               </div>
             )}
-          </div>
-
-          {/* Mobile Centered 5 Tiny White Social Icons Row */}
-          <div className="col-span-12 md:hidden flex items-center justify-center gap-2 pt-1.5 relative z-20" aria-label="Social Links">
-            {heroSocials.map((social) => (
-              <a
-                key={social.id}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${social.label} — ${social.handle}`}
-                title={social.label}
-                className="w-6 h-6 rounded-full border border-white/25 bg-white/5 active:bg-white/20 text-white inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-              >
-                <BrandGlyph id={social.id} className="w-3 h-3" />
-              </a>
-            ))}
           </div>
         </div>
       </div>
