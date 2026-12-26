@@ -1,61 +1,80 @@
-import {
-  ArrowRight,
-  ArrowUpRight,
-  ExternalLink,
-  Gift,
-  Github,
-  Globe,
-  GraduationCap,
-  Layers,
-  User,
-} from 'lucide-react';
-import { motion } from 'motion/react';
+import { ArrowDown, ArrowUp, ChevronRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
-import {
-  PORTFOLIO_DATA,
-  type FeaturedProject,
-  type ProjectCategory,
-} from '../config/portfolio';
+import { PORTFOLIO_DATA, type FeaturedProject } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import type { GitHubRepository } from '../hooks/useGitHubRepos';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
-import { SectionHeading } from './SketchAccents';
+import { resolveTechIconKey, TechBrandIcon } from './TechBrandIcon';
 
 interface ProjectsSectionProps {
   repos: GitHubRepository[];
   onSelectProject: (project: FeaturedProject) => void;
 }
 
-const CATEGORIES: ProjectCategory[] = [
-  'All',
-  'Educational Platform',
-  'Web Application',
-  'E-Commerce',
-  'Open Source',
-];
+const INITIAL_VISIBLE_COUNT = 6;
 
-const CARD_THEMES = ['project-card-blue', 'project-card-pink', 'project-card-violet'] as const;
-
-function getProjectCardTheme(project: FeaturedProject, index: number): string {
-  if (project.previewType === 'giftkart') return 'project-card-pink';
-  if (project.previewType === 'bca') return 'project-card-blue';
-  if (project.previewType === 'portfolio') return 'project-card-violet';
-  return CARD_THEMES[index % CARD_THEMES.length];
+function getProjectInitials(name: string): string {
+  const words = name
+    .trim()
+    .split(/[\s\-_]+/)
+    .filter(Boolean);
+  if (words.length >= 2) {
+    return `${words[0][0]}${words[1][0]}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
 }
 
-function ProjectCornerIcon({ previewType }: { previewType: FeaturedProject['previewType'] }) {
-  if (previewType === 'giftkart') return <Gift className="w-4 h-4 text-pink-200" aria-hidden="true" />;
-  if (previewType === 'bca')
-    return <GraduationCap className="w-4 h-4 text-sky-200" aria-hidden="true" />;
-  if (previewType === 'portfolio') return <User className="w-4 h-4 text-purple-200" aria-hidden="true" />;
-  return <Github className="w-4 h-4 text-indigo-200" aria-hidden="true" />;
+function getMonogramTone(previewType: FeaturedProject['previewType']): string {
+  if (previewType === 'bca') return 'bg-sky-500/12 text-sky-300 border-sky-400/25';
+  if (previewType === 'giftkart') return 'bg-pink-500/12 text-pink-300 border-pink-400/25';
+  if (previewType === 'portfolio') return 'bg-purple-500/15 text-purple-200 border-purple-400/30';
+  return 'bg-indigo-500/12 text-indigo-200 border-indigo-400/22';
+}
+
+export function ProjectLogo({
+  project,
+  size = 'row',
+}: {
+  project: FeaturedProject;
+  size?: 'row' | 'modal';
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const dimensionClass =
+    size === 'modal' ? 'w-11 h-11 rounded-xl text-sm' : 'w-9 h-9 sm:w-10 sm:h-10 rounded-lg text-xs';
+
+  if (project.logoUrl && !imgFailed) {
+    return (
+      <div
+        className={`${dimensionClass} shrink-0 overflow-hidden bg-white/[0.04] border border-white/10 flex items-center justify-center p-1`}
+      >
+        <img
+          src={project.logoUrl}
+          alt={`${project.name} logo`}
+          onError={() => setImgFailed(true)}
+          loading="lazy"
+          decoding="async"
+          className="w-full h-full object-contain"
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className={`${dimensionClass} shrink-0 border font-display font-bold tracking-tight flex items-center justify-center select-none ${getMonogramTone(project.previewType)}`}
+    >
+      {getProjectInitials(project.name)}
+    </div>
+  );
 }
 
 export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps) {
   const { language, t } = useLanguage();
   const labels = EXTRA_LABELS[language].projects;
-  const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
-  const [showAll, setShowAll] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const [expanded, setExpanded] = useState(false);
 
   const combinedProjects = useMemo<FeaturedProject[]>(() => {
     const matchedRepoIds = new Set<number>();
@@ -81,7 +100,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
       };
     });
 
-    // Include ALL non-matched public GitHub repositories (no arbitrary cap)
+    // Append all remaining public non-fork GitHub repositories
     const extraRepos: FeaturedProject[] = repos
       .filter((repo) => !matchedRepoIds.has(repo.id))
       .map((repo) => ({
@@ -89,7 +108,7 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
         name: repo.name.replace(/[-_]+/g, ' '),
         category: 'Open Source',
         description: repo.description || t.projects.openSourceFallbackDesc,
-        technologies: repo.language ? [repo.language] : ['GitHub'],
+        technologies: repo.language ? [repo.language] : [],
         liveUrl: repo.homepage && repo.homepage.startsWith('http') ? repo.homepage : undefined,
         githubUrl: repo.html_url,
         previewType: 'github',
@@ -98,199 +117,118 @@ export function ProjectsSection({ repos, onSelectProject }: ProjectsSectionProps
     return [...enrichedFeatured, ...extraRepos];
   }, [repos, t]);
 
-  const featuredCount = PORTFOLIO_DATA.featuredProjects.length;
-  const hasExtraProjects = combinedProjects.length > featuredCount;
-
-  const filteredProjects = useMemo(() => {
-    if (activeCategory === 'All') {
-      return showAll ? combinedProjects : combinedProjects.slice(0, featuredCount);
-    }
-    return combinedProjects.filter((p) => p.category === activeCategory);
-  }, [activeCategory, combinedProjects, featuredCount, showAll]);
+  const hasMore = combinedProjects.length > INITIAL_VISIBLE_COUNT;
+  const visibleProjects = expanded
+    ? combinedProjects
+    : combinedProjects.slice(0, INITIAL_VISIBLE_COUNT);
 
   return (
-    <section id="projects" className="py-4 sm:py-5 lg:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto flex flex-col gap-3 sm:gap-3.5">
-        <SectionHeading
-          prefix={t.projects.titlePrefix}
-          accent={t.projects.titleAccent}
-          subtitle={t.projects.subtitle}
-        />
-
-        {/* Compact Filter Tabs + GitHub link */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
-          >
-            {CATEGORIES.map((category) => {
-              const isSelected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => setActiveCategory(category)}
-                  className={`min-h-[32px] px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
-                    isSelected
-                      ? 'bg-[var(--accent-primary)] text-white shadow-xs'
-                      : 'surface-subtle text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  {t.projects.categories[category]}
-                </button>
-              );
-            })}
-          </div>
-
-          <a
-            href={PORTFOLIO_DATA.owner.githubProfileUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[var(--accent-text)] hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded"
-          >
-            <span>{t.projects.allOnGithub}</span>
-            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </a>
+    <section id="projects" className="pt-2 pb-4 sm:pt-3 sm:pb-5 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-5xl mx-auto flex flex-col gap-1.5 sm:gap-2">
+        {/* Minimal Section Heading with short horizontal accent line */}
+        <div className="flex items-center gap-3 pb-1">
+          <h2 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-[var(--text-main)] leading-tight whitespace-nowrap">
+            {t.projects.titlePrefix}{' '}
+            <span className="text-purple-accent">{t.projects.titleAccent}</span>
+          </h2>
+          <span
+            aria-hidden="true"
+            className="h-[2px] w-10 sm:w-14 rounded-full bg-gradient-to-r from-[#A855F7] to-[#60A5FA]/50 shrink-0"
+          />
         </div>
 
-        {filteredProjects.length === 0 ? (
-          <div className="glass-card rounded-2xl p-6 text-center flex flex-col items-center gap-2.5">
-            <Layers className="w-6 h-6 text-[var(--accent-text)]" aria-hidden="true" />
-            <p className="text-xs sm:text-sm text-[var(--text-muted)]">{t.projects.emptyPrefix}</p>
-            <button
-              type="button"
-              onClick={() => setActiveCategory('All')}
-              className="btn-secondary text-xs"
-            >
-              {t.projects.showAll}
-            </button>
-          </div>
-        ) : (
-          <>
-            {/* Compact Responsive Grid across Mobile, Tablet, and Desktop */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-              {filteredProjects.map((project, index) => {
-                const isFeatured = PORTFOLIO_DATA.featuredProjects.some((fp) => fp.id === project.id);
-                return (
-                  <motion.article
-                    key={project.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-30px' }}
-                    transition={{
-                      duration: 0.24,
-                      delay: Math.min(index * 0.03, 0.18),
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className={`rounded-xl p-3 sm:p-3.5 flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-0.5 ${getProjectCardTheme(project, index)}`}
-                  >
-                    <div className="flex flex-col gap-2">
-                      {/* Header Row */}
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-white/12 border border-white/20 flex items-center justify-center shrink-0">
-                            <ProjectCornerIcon previewType={project.previewType} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-medium text-white/75 truncate">
-                                {t.projects.categories[project.category]}
-                              </span>
-                              {isFeatured && (
-                                <span className="text-[9.5px] font-semibold text-purple-200 bg-white/12 px-1.5 py-[1px] rounded shrink-0">
-                                  {labels.featuredBadge}
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="font-display font-bold text-sm sm:text-[15px] text-white leading-tight truncate flex items-center gap-1">
-                              <span className="truncate">{project.name}</span>
-                              <ArrowUpRight className="w-3.5 h-3.5 opacity-75 shrink-0" aria-hidden="true" />
-                            </h3>
-                          </div>
-                        </div>
+        {/* Ultra-Compact Borderless List Layout */}
+        <ul className="flex flex-col border-t border-white/10">
+          {visibleProjects.map((project, index) => {
+            const matchedTechIcons = project.technologies
+              .map((tech) => ({ name: tech, iconKey: resolveTechIconKey(tech) }))
+              .filter(
+                (
+                  item
+                ): item is { name: string; iconKey: NonNullable<typeof item.iconKey> } =>
+                  item.iconKey !== null
+              )
+              .slice(0, 5);
 
-                        <button
-                          type="button"
-                          onClick={() => onSelectProject(project)}
-                          aria-label={project.name}
-                          className="btn-icon !w-7 !h-7 !rounded-lg !bg-white/10 !border-white/20 shrink-0"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      {/* Concise Description */}
-                      <p className="text-[11.5px] sm:text-xs text-white/85 leading-relaxed line-clamp-2">
-                        {project.description}
-                      </p>
-
-                      {/* Compact Tech Labels */}
-                      <div className="flex flex-wrap gap-1">
-                        {project.technologies.slice(0, 4).map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2 py-0.5 rounded-md text-[10px] font-medium bg-white/10 border border-white/15 text-white/95"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Compact Action Buttons */}
-                    <div className="flex items-center gap-2 pt-2 border-t border-white/12">
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn-primary flex-1 !min-h-[32px] !py-1 !px-2.5 text-[11px] gap-1"
-                        >
-                          <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
-                          <span>{t.projects.liveDemo}</span>
-                        </a>
-                      )}
-                      <a
-                        href={project.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-outline flex-1 !min-h-[32px] !py-1 !px-2.5 text-[11px] gap-1"
-                      >
-                        <Github className="w-3 h-3 text-[var(--accent-text)] shrink-0" aria-hidden="true" />
-                        <span>{t.projects.sourceCode}</span>
-                      </a>
-                    </div>
-                  </motion.article>
-                );
-              })}
-            </div>
-
-            {/* View All / Show Featured toggle showing exact total project count */}
-            {activeCategory === 'All' && hasExtraProjects && (
-              <div className="flex justify-center pt-1">
+            return (
+              <motion.li
+                key={project.id}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.2,
+                  delay: prefersReducedMotion ? 0 : Math.min(index * 0.025, 0.12),
+                }}
+                className="border-b border-white/10"
+              >
                 <button
                   type="button"
-                  onClick={() => setShowAll((prev) => !prev)}
-                  className="btn-outline text-xs min-h-[36px] px-4 py-1.5"
+                  onClick={() => onSelectProject(project)}
+                  className="group w-full min-h-[64px] py-2.5 sm:py-3 px-1 sm:px-2 flex items-center gap-3 sm:gap-3.5 text-left hover:bg-white/[0.03] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
                 >
-                  <span>
-                    {showAll
-                      ? labels.showFeatured
-                      : `${labels.viewAll} (${combinedProjects.length})`}
-                  </span>
-                  <ArrowRight
-                    className={`w-3.5 h-3.5 text-[var(--accent-text)] transition-transform ${
-                      showAll ? 'rotate-180' : ''
-                    }`}
+                  {/* Real Project Logo (36–40px) or Clean Monogram */}
+                  <ProjectLogo project={project} size="row" />
+
+                  {/* Name + Tech Icons + One-line Short Description */}
+                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display font-semibold text-[15px] sm:text-base text-white truncate leading-tight">
+                        {project.name}
+                      </span>
+
+                      {matchedTechIcons.length > 0 && (
+                        <span
+                          className="flex items-center gap-1.5 sm:gap-2 shrink-0"
+                          aria-label={matchedTechIcons.map((item) => item.name).join(', ')}
+                        >
+                          {matchedTechIcons.map((item) => (
+                            <span
+                              key={item.name}
+                              title={item.name}
+                              className="inline-flex items-center justify-center"
+                            >
+                              <TechBrandIcon
+                                name={item.iconKey}
+                                className="w-3.5 h-3.5 sm:w-4 sm:h-4"
+                              />
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-[12px] sm:text-[13px] text-[var(--text-muted)] truncate leading-snug">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  {/* Right Arrow Affordance */}
+                  <ChevronRight
+                    className="w-4 h-4 text-white/40 group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all duration-150 shrink-0"
                     aria-hidden="true"
                   />
                 </button>
-              </div>
-            )}
-          </>
+              </motion.li>
+            );
+          })}
+        </ul>
+
+        {/* Minimal Purple Accent Text Toggle for View More / Show Less */}
+        {hasMore && (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setExpanded((prev) => !prev)}
+              className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-semibold text-[#C084FC] hover:text-[#D8B4FE] active:opacity-70 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/70 rounded"
+            >
+              <span>{expanded ? labels.showLess : labels.viewMore}</span>
+              {expanded ? (
+                <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         )}
       </div>
     </section>

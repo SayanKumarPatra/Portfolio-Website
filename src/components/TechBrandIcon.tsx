@@ -14,7 +14,45 @@ export type TechIconKey =
   | 'vercel'
   | 'vscode'
   | 'database'
-  | 'web';
+  | 'web'
+  | 'vite'
+  | 'mongodb'
+  | 'nextjs';
+
+const TECH_ICON_MAP: Array<[RegExp, TechIconKey]> = [
+  [/^html5?$/i, 'html'],
+  [/^css3?$/i, 'css'],
+  [/^(javascript|js|ecmascript)$/i, 'javascript'],
+  [/^(typescript|ts)$/i, 'typescript'],
+  [/^(react|reactjs|react\.js)$/i, 'react'],
+  [/^(tailwind|tailwindcss|tailwind css)$/i, 'tailwind'],
+  [/^(node|nodejs|node\.js)$/i, 'nodejs'],
+  [/^python$/i, 'python'],
+  [/^java$/i, 'java'],
+  [/^firebase$/i, 'firebase'],
+  [/^git$/i, 'git'],
+  [/^github$/i, 'github'],
+  [/^vercel$/i, 'vercel'],
+  [/^(vscode|vs code|visual studio code)$/i, 'vscode'],
+  [/^vite$/i, 'vite'],
+  [/^(mongo|mongodb)$/i, 'mongodb'],
+  [/^(next|nextjs|next\.js)$/i, 'nextjs'],
+  [/^(sql|mysql|postgres|postgresql|database)$/i, 'database'],
+];
+
+/**
+ * Resolves a real technology name string to its matching brand icon key.
+ * Returns null if no exact brand icon matches so fake/generic icons are never shown.
+ */
+export function resolveTechIconKey(techName: string): TechIconKey | null {
+  const normalized = techName.trim();
+  for (const [pattern, key] of TECH_ICON_MAP) {
+    if (pattern.test(normalized)) {
+      return key;
+    }
+  }
+  return null;
+}
 
 interface TechBrandIconProps {
   name: TechIconKey;
@@ -244,6 +282,43 @@ export function TechBrandIcon({ name, className = 'w-6 h-6' }: TechBrandIconProp
           <circle cx="12" cy="12" r="9.5" />
           <path d="M2.5 12h19" />
           <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19" />
+        </svg>
+      );
+
+    case 'vite':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <path
+            d="M22.84 3.74L12.56 22.1a.62.62 0 0 1-1.08-.01L1.16 3.74a.62.62 0 0 1 .65-.92l10.22 1.83a.62.62 0 0 0 .22 0L22.2 2.82a.62.62 0 0 1 .64.92z"
+            fill="#646CFF"
+          />
+          <path
+            d="M16.64 1.38L9.14 2.85a.31.31 0 0 0-.25.29l-.46 7.77a.31.31 0 0 0 .38.32l2.09-.48a.31.31 0 0 1 .37.37l-.62 3.04a.31.31 0 0 0 .39.36l1.29-.39a.31.31 0 0 1 .39.36l-.99 4.78c-.06.3.34.47.5.21l.11-.17 6.13-12.23a.31.31 0 0 0-.33-.44l-2.15.42a.31.31 0 0 1-.36-.39l1.4-4.87a.31.31 0 0 0-.39-.39z"
+            fill="#FFD62E"
+          />
+        </svg>
+      );
+
+    case 'mongodb':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <path
+            d="M12.25 1.2c-.34 1.22-.92 1.88-1.92 2.75C8.53 5.52 7 7.6 7 11.15c0 3.72 2.42 6.84 4.32 8.27l.37 3.38h.66l.28-3.36c1.9-1.42 4.37-4.53 4.37-8.29 0-3.55-1.58-5.63-3.38-7.2-.92-.81-1.15-1.52-1.37-2.75z"
+            fill="#47A248"
+          />
+          <path
+            d="M12.25 1.2c-.05.84-.12 18.23-.12 18.23l.5.01c1.9-1.42 4.37-4.53 4.37-8.29 0-3.55-1.58-5.63-3.38-7.2-.92-.81-1.15-1.52-1.37-2.75z"
+            fill="#4FAA41"
+          />
+        </svg>
+      );
+
+    case 'nextjs':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <circle cx="12" cy="12" r="10.5" fill="#111111" stroke="#FFFFFF" strokeWidth="1.2" />
+          <path d="M8.5 16V8l8.8 11.3" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M15.5 8v5.2" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
         </svg>
       );
   }

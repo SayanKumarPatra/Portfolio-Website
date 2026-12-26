@@ -106,7 +106,7 @@ function AboutFactsGrid({
       />
 
       {/* Full-width Goal row */}
-      <FactCell fact={goalFact} className="py-2" />
+      <FactCell fact={goalFact} className="pt-1.5 pb-0.5" />
     </dl>
   );
 }
@@ -170,11 +170,11 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative z-10 -mt-1.5 sm:-mt-3 lg:-mt-4 pt-0 pb-2.5 sm:pb-3.5 lg:pb-4 px-4 sm:px-6 lg:px-8"
+      className="relative z-10 -mt-1.5 sm:-mt-3 lg:-mt-4 pt-0 pb-1.5 sm:pb-2 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-0.5 sm:gap-1">
-        {/* Clean About Me heading without decorative underline below it */}
-        <h2 className="font-display font-bold text-2xl sm:text-3xl lg:text-4xl text-[var(--text-main)] text-center leading-tight">
+        {/* Clean left-aligned About Me heading without decorative underline */}
+        <h2 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-[var(--text-main)] text-left leading-tight">
           {t.about.titlePrefix}{' '}
           <span className="text-purple-accent">{t.about.titleAccent}</span>
         </h2>

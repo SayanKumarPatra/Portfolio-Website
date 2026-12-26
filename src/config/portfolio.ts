@@ -60,6 +60,8 @@ export interface FeaturedProject {
   category: Exclude<ProjectCategory, 'All'>;
   description: string;
   technologies: string[];
+  logoUrl?: string;
+  screenshots?: string[];
   liveUrl?: string;
   githubUrl: string;
   previewType: 'bca' | 'giftkart' | 'portfolio' | 'github';
@@ -462,6 +464,7 @@ export const PORTFOLIO_DATA = {
       description:
         'My live personal brand portfolio presenting my life story, education, projects, live GitHub repositories, and responsive dark glass UI.',
       technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Firebase'],
+      logoUrl: '/assets/logo.png',
       liveUrl: 'https://sayankumarpatra.web.app',
       githubUrl: 'https://github.com/SayanKumarPatra/Portfolio-Website',
       previewType: 'portfolio',

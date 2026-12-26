@@ -12,6 +12,11 @@ interface ExtraLocaleLabels {
     viewAll: string;
     showFeatured: string;
     featuredBadge: string;
+    viewMore: string;
+    showLess: string;
+    livePreview: string;
+    githubSourceCode: string;
+    screenshotsLabel: string;
   };
   currentlyLearning: {
     titlePrefix: string;
@@ -43,6 +48,17 @@ interface ExtraLocaleLabels {
     subtitle: string;
     resultsHeading: string;
   };
+  whatIDoList: Array<{
+    id: 'web-dev' | 'ai-vibe' | 'graphic-design' | 'content';
+    title: string;
+    description: string;
+  }>;
+  skillTabs: {
+    web: string;
+    programming: string;
+    tools: string;
+    others: string;
+  };
 }
 
 export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
@@ -59,6 +75,11 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       viewAll: 'View All',
       showFeatured: 'Show Featured',
       featuredBadge: 'Featured',
+      viewMore: 'View More Projects',
+      showLess: 'Show Less',
+      livePreview: 'Live Preview',
+      githubSourceCode: 'GitHub Source Code',
+      screenshotsLabel: 'Screenshots',
     },
     currentlyLearning: {
       titlePrefix: 'Currently',
@@ -90,6 +111,34 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       subtitle: 'Academic journey and verified progress',
       resultsHeading: 'Academic Status',
     },
+    whatIDoList: [
+      {
+        id: 'web-dev',
+        title: 'Web Development',
+        description: 'Build responsive and modern web interfaces.',
+      },
+      {
+        id: 'ai-vibe',
+        title: 'AI-Powered Vibe Coding',
+        description: 'Rapidly turn ideas into working full-stack apps.',
+      },
+      {
+        id: 'graphic-design',
+        title: 'Graphic Design',
+        description: 'Clean visuals, posters, and brand-focused layouts.',
+      },
+      {
+        id: 'content',
+        title: 'Content Creation',
+        description: 'Engaging tech and educational digital content.',
+      },
+    ],
+    skillTabs: {
+      web: 'Web',
+      programming: 'Programming',
+      tools: 'Tools',
+      others: 'Others',
+    },
   },
   bn: {
     themeTagline: 'কাঁচিচক থেকে কোডের পথে',
@@ -104,6 +153,11 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       viewAll: 'সব দেখুন',
       showFeatured: 'শুধু ফিচার্ড',
       featuredBadge: 'ফিচার্ড',
+      viewMore: 'আরও প্রজেক্ট দেখুন',
+      showLess: 'কম দেখুন',
+      livePreview: 'লাইভ প্রিভিউ',
+      githubSourceCode: 'গিটহাব সোর্স কোড',
+      screenshotsLabel: 'স্ক্রিনশট',
     },
     currentlyLearning: {
       titlePrefix: 'বর্তমানে যা',
@@ -135,6 +189,34 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       subtitle: 'আমার শিক্ষাজীবন ও বর্তমান অগ্রগতি',
       resultsHeading: 'বর্তমান শিক্ষাবর্ষ',
     },
+    whatIDoList: [
+      {
+        id: 'web-dev',
+        title: 'ওয়েব ডেভেলপমেন্ট',
+        description: 'রেসপনসিভ ও আধুনিক ওয়েব ইন্টারফেস তৈরি করি।',
+      },
+      {
+        id: 'ai-vibe',
+        title: 'এআই-পাওয়ারড ভাইব কোডিং',
+        description: 'দ্রুত নতুন আইডিয়াকে কার্যকর অ্যাপে রূপান্তর করি।',
+      },
+      {
+        id: 'graphic-design',
+        title: 'গ্রাফিক ডিজাইন',
+        description: 'পরিষ্কার ভিজ্যুয়াল, পোস্টার ও ডিজাইন লেআউট তৈরি।',
+      },
+      {
+        id: 'content',
+        title: 'কন্টেন্ট ক্রিয়েশন',
+        description: 'শিক্ষামূলক ও প্রযুক্তিনির্ভর ডিজিটাল কন্টেন্ট তৈরি।',
+      },
+    ],
+    skillTabs: {
+      web: 'ওয়েব',
+      programming: 'প্রোগ্রামিং',
+      tools: 'টুলস',
+      others: 'আদার্স',
+    },
   },
   hi: {
     themeTagline: 'कांचीचक से कोड तक',
@@ -149,6 +231,11 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       viewAll: 'सभी देखें',
       showFeatured: 'केवल प्रमुख',
       featuredBadge: 'प्रमुख',
+      viewMore: 'और प्रोजेक्ट देखें',
+      showLess: 'कम देखें',
+      livePreview: 'लाइव प्रीव्यू',
+      githubSourceCode: 'गिटहब सोर्स कोड',
+      screenshotsLabel: 'स्क्रीनशॉट',
     },
     currentlyLearning: {
       titlePrefix: 'वर्तमान में',
@@ -179,6 +266,34 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       titleAccent: 'परिणाम',
       subtitle: 'शैक्षणिक यात्रा और वर्तमान प्रगति',
       resultsHeading: 'वर्तमान स्थिति',
+    },
+    whatIDoList: [
+      {
+        id: 'web-dev',
+        title: 'वेब डेवलपमेंट',
+        description: 'रेस्पॉन्सिव और आधुनिक वेब इंटरफ़ेस बनाना।',
+      },
+      {
+        id: 'ai-vibe',
+        title: 'एआई-पावर्ड वाइब कोडिंग',
+        description: 'नए विचारों को तेजी से कार्यशील ऐप में बदलना।',
+      },
+      {
+        id: 'graphic-design',
+        title: 'ग्राफिक डिज़ाइन',
+        description: 'साफ़ विज़ुअल, पोस्टर और ब्रांड लेआउट डिज़ाइन।',
+      },
+      {
+        id: 'content',
+        title: 'कंटेंट क्रिएशन',
+        description: 'रोचक तकनीकी और शैक्षणिक डिजिटल कंटेंट।',
+      },
+    ],
+    skillTabs: {
+      web: 'वेब',
+      programming: 'प्रोग्रामिंग',
+      tools: 'टूल्स',
+      others: 'अन्य',
     },
   },
 };
