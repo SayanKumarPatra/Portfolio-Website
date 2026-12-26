@@ -76,6 +76,7 @@ export function useGitHubStats(): UseGitHubStatsResult {
         // 2. Static-hosting snapshot (generated securely at build time via GitHub Actions)
         const snapshotRes = await fetch('/github-stats.json', {
           signal: controller.signal,
+          cache: 'no-cache',
           headers: { Accept: 'application/json' },
         }).catch(() => null);
 
