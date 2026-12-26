@@ -30,12 +30,6 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
     { id: 'skills', label: t.nav.skills, href: '#skills', match: ['skills', 'what-i-do', 'learning'] },
     { id: 'projects', label: t.nav.projects, href: '#projects', match: ['projects', 'github'] },
     { id: 'experience', label: t.nav.experience, href: '#experience', match: ['experience', 'certifications'] },
-    {
-      id: 'education',
-      label: t.nav.education,
-      href: '#education',
-      match: ['education', 'results'],
-    },
     { id: 'story', label: t.nav.story, href: '#story', match: ['story', 'vision'] },
     ...(hasArtContent
       ? [{ id: 'drawing', label: t.nav.drawing, href: '#drawing', match: ['drawing'] }]
@@ -50,7 +44,6 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
     { id: 'projects', label: t.nav.projects, href: '#projects' },
     { id: 'experience', label: t.nav.experience, href: '#experience' },
     { id: 'certifications', label: t.nav.certifications, href: '#certifications' },
-    { id: 'education', label: t.nav.education, href: '#education' },
     { id: 'story', label: t.nav.storyFull, href: '#story' },
     { id: 'vision', label: t.nav.vision, href: '#vision' },
     ...(hasArtContent

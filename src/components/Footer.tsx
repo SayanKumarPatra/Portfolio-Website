@@ -16,7 +16,6 @@ export function Footer({ onNavigate }: FooterProps) {
     { id: 'about', label: t.nav.about, href: '#about' },
     { id: 'skills', label: t.nav.skills, href: '#skills' },
     { id: 'projects', label: t.nav.projects, href: '#projects' },
-    { id: 'education', label: t.nav.education, href: '#education' },
     { id: 'story', label: t.nav.story, href: '#story' },
     { id: 'contact', label: t.nav.contact, href: '#contact' },
   ];

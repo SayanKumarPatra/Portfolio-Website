@@ -1,4 +1,4 @@
-import { Folder, GraduationCap, Home, Mail, User } from 'lucide-react';
+import { BookOpen, Folder, Home, Mail, User } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface MobileBottomNavProps {
@@ -26,11 +26,11 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
       match: ['projects', 'github', 'experience', 'certifications'],
     },
     {
-      id: 'education',
-      label: t.nav.education,
-      href: '#education',
-      icon: GraduationCap,
-      match: ['education', 'results', 'story', 'vision', 'drawing'],
+      id: 'story',
+      label: t.nav.story,
+      href: '#story',
+      icon: BookOpen,
+      match: ['story', 'vision', 'drawing'],
     },
     { id: 'contact', label: t.nav.contact, href: '#contact', icon: Mail, match: ['contact'] },
   ] as const;

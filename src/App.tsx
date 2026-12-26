@@ -6,7 +6,6 @@ import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { CurrentlyLearningSection } from './components/CurrentlyLearningSection';
-import { EducationSection } from './components/EducationSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { FocusShowcase } from './components/FocusShowcase';
 import { Footer } from './components/Footer';
@@ -32,7 +31,6 @@ const TRACKED_SECTION_IDS = [
   'github',
   'experience',
   'certifications',
-  'education',
   'story',
   'vision',
   'drawing',
@@ -147,9 +145,7 @@ function PortfolioShell() {
           <ExperienceSection />
           {/* 07. Certificates */}
           <CertificationsSection />
-          {/* 08. Education & Results */}
-          <EducationSection />
-          {/* 09. My Story & Mission (grouped: My Story & My Vision) */}
+          {/* 08. My Story & Mission (grouped: My Story & My Vision) */}
           <div data-section-group="story-and-mission">
             <StorySection />
             <VisionSection />
