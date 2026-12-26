@@ -61,7 +61,7 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
     { icon: BookMarked, label: labels.publicRepos, value: publicRepos },
     { icon: Lock, label: labels.privateRepos, value: privateRepos },
     { icon: Calendar, label: labels.totalContributions, value: totalContributions },
-  ];
+  ].filter((m) => m.value !== null);
 
   const secondaryMetrics = [
     { icon: Users, label: labels.followers, value: followers },
@@ -107,30 +107,48 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
             transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
             className="flex flex-col gap-2.5"
           >
-            {/* Compact Inline Primary Stats (Total / Public / Private / Contributions) — Zero cards */}
-            <dl className="grid grid-cols-2 sm:grid-cols-4 border-y border-white/10 divide-y sm:divide-y-0 divide-white/10">
-              {primaryMetrics.map((metric, idx) => {
-                const IconComponent = metric.icon;
-                const borderClass =
-                  idx % 2 === 1 ? 'pl-3 border-l border-white/10' : 'pr-3';
-                const smBorderClass =
-                  idx > 0 ? 'sm:pl-4 sm:border-l sm:border-white/10' : 'sm:pl-0';
-                return (
-                  <div
-                    key={metric.label}
-                    className={`py-2.5 flex flex-col gap-0.5 ${borderClass} ${smBorderClass}`}
-                  >
-                    <dt className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
-                      <IconComponent className="w-3.5 h-3.5 text-[#C084FC] shrink-0" aria-hidden="true" />
-                      <span className="truncate">{metric.label}</span>
-                    </dt>
-                    <dd className="font-display font-bold text-[18px] sm:text-xl text-white tabular-nums leading-tight">
-                      {metric.value !== null ? metric.value : '—'}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
+            {/* Compact Inline Primary Stats — Zero cards, only real non-null metrics */}
+            {primaryMetrics.length > 0 && (
+              <dl
+                className={`grid border-y border-white/10 divide-y sm:divide-y-0 divide-white/10 ${
+                  primaryMetrics.length >= 4
+                    ? 'grid-cols-2 sm:grid-cols-4'
+                    : primaryMetrics.length === 3
+                      ? 'grid-cols-3'
+                      : primaryMetrics.length === 2
+                        ? 'grid-cols-2'
+                        : 'grid-cols-1'
+                }`}
+              >
+                {primaryMetrics.map((metric, idx) => {
+                  const IconComponent = metric.icon;
+                  const borderClass =
+                    primaryMetrics.length >= 4
+                      ? idx % 2 === 1
+                        ? 'pl-3 border-l border-white/10'
+                        : 'pr-3'
+                      : idx > 0
+                        ? 'pl-3 border-l border-white/10'
+                        : '';
+                  const smBorderClass =
+                    idx > 0 ? 'sm:pl-4 sm:border-l sm:border-white/10' : 'sm:pl-0';
+                  return (
+                    <div
+                      key={metric.label}
+                      className={`py-2.5 flex flex-col gap-0.5 ${borderClass} ${smBorderClass}`}
+                    >
+                      <dt className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--text-muted)]">
+                        <IconComponent className="w-3.5 h-3.5 text-[#C084FC] shrink-0" aria-hidden="true" />
+                        <span className="truncate">{metric.label}</span>
+                      </dt>
+                      <dd className="font-display font-bold text-[18px] sm:text-xl text-white tabular-nums leading-tight">
+                        {metric.value}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            )}
 
             {/* Compact Secondary Inline Row (Followers · Stars · Following) */}
             {secondaryMetrics.length > 0 && (

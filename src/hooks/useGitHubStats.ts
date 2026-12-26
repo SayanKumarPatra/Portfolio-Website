@@ -73,7 +73,24 @@ export function useGitHubStats(): UseGitHubStatsResult {
           }
         }
 
-        // 2. Static-hosting fallback: strictly public GitHub REST API (never fakes private counts)
+        // 2. Static-hosting snapshot (generated securely at build time via GitHub Actions)
+        const snapshotRes = await fetch('/github-stats.json', {
+          signal: controller.signal,
+          headers: { Accept: 'application/json' },
+        }).catch(() => null);
+
+        if (snapshotRes && snapshotRes.ok) {
+          const contentType = snapshotRes.headers.get('content-type') ?? '';
+          if (contentType.includes('application/json')) {
+            const payload = (await snapshotRes.json()) as GitHubStatsData;
+            if (!controller.signal.aborted && payload.publicRepos !== null) {
+              setStats(payload);
+              return;
+            }
+          }
+        }
+
+        // 3. Public-only fallback: strictly public GitHub REST API (never fakes private counts)
         if (!username) return;
         const headers = { Accept: 'application/vnd.github+json' };
         const [profileRes, eventsRes] = await Promise.all([
