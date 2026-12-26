@@ -25,8 +25,8 @@ import { useGitHubRepos } from './hooks/useGitHubRepos';
 const TRACKED_SECTION_IDS = [
   'home',
   'about',
-  'what-i-do',
   'skills',
+  'what-i-do',
   'learning',
   'projects',
   'github',
@@ -34,8 +34,8 @@ const TRACKED_SECTION_IDS = [
   'education',
   'certifications',
   'story',
-  'drawing',
   'vision',
+  'drawing',
   'contact',
 ] as const;
 
@@ -129,33 +129,34 @@ function PortfolioShell() {
         <Header activeSection={activeSection} onNavigate={handleNavigate} />
 
         <main className="flex-1">
-          {/* 2. Hero: video, name, short intro, View Projects, conditional Download CV */}
+          {/* 01. Hero Section */}
           <Hero onNavigate={handleNavigate} />
-          {/* 3. About */}
+          {/* 02. About Me */}
           <AboutSection />
-          {/* 4. What I Do */}
-          <FocusShowcase />
-          {/* 5. Skills (unified Tech Stack + My Skills) */}
-          <SkillsSection />
-          {/* 6. Currently Learning (auto-hidden until real items exist) */}
-          <CurrentlyLearningSection />
-          {/* 7. Projects (featured first, View All toggle, Live Demo & Source Code) */}
+          {/* 03. Technical Skills (grouped: My Skills, Categories, Tools, What I Do, Learning) */}
+          <div data-section-group="technical-skills">
+            <SkillsSection />
+            <FocusShowcase />
+            <CurrentlyLearningSection />
+          </div>
+          {/* 04. Featured Projects */}
           <ProjectsSection repos={repos} onSelectProject={setSelectedProject} />
-          {/* 8. GitHub Activity (real live GitHub API data) */}
+          {/* 05. GitHub Activity */}
           <GitHubActivitySection repos={repos} loadingRepos={loading} />
-          {/* 9. Experience */}
+          {/* 06. My Experience */}
           <ExperienceSection />
-          {/* 10. Education and Results (merged; hides empty placeholder rows) */}
+          {/* 07. Education & Results */}
           <EducationSection />
-          {/* 11. Certificates (click to enlarge; hides placeholders) */}
+          {/* 08. Certificates */}
           <CertificationsSection />
-          {/* 12. My Story */}
-          <StorySection />
-          {/* 14. Art Gallery (auto-hidden while only placeholders exist) */}
+          {/* 09. My Story & Mission (grouped: My Story & My Vision) */}
+          <div data-section-group="story-and-mission">
+            <StorySection />
+            <VisionSection />
+          </div>
+          {/* Art Gallery (auto-hidden while only placeholders exist; preserved intact) */}
           <ArtisticJourneySection />
-          {/* 15. My Vision */}
-          <VisionSection />
-          {/* 16. Contact */}
+          {/* 10. Let's Connect */}
           <ContactSection />
         </main>
 

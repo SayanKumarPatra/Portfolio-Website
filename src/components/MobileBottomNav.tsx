@@ -16,7 +16,7 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
       label: t.nav.about,
       href: '#about',
       icon: User,
-      match: ['about', 'what-i-do', 'skills', 'learning'],
+      match: ['about', 'skills', 'what-i-do', 'learning'],
     },
     {
       id: 'projects',
@@ -30,7 +30,7 @@ export function MobileBottomNav({ activeSection, onNavigate }: MobileBottomNavPr
       label: t.nav.education,
       href: '#education',
       icon: GraduationCap,
-      match: ['education', 'results', 'certifications', 'story', 'drawing', 'vision'],
+      match: ['education', 'results', 'certifications', 'story', 'vision', 'drawing'],
     },
     { id: 'contact', label: t.nav.contact, href: '#contact', icon: Mail, match: ['contact'] },
   ] as const;
