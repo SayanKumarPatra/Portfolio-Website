@@ -76,28 +76,21 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
   return (
     <section id="github" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-3">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
-          transition={{ duration: prefersReducedMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <LeftSectionHeading
-            prefix={labels.titlePrefix}
-            accent={labels.titleAccent}
-            rightSlot={
-              <a
-                href={PORTFOLIO_DATA.owner.githubProfileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#C084FC] hover:text-[#D8B4FE] whitespace-nowrap shrink-0"
-              >
-                <span>@{PORTFOLIO_DATA.owner.githubUsername}</span>
-                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
-              </a>
-            }
-          />
-        </motion.div>
+        <LeftSectionHeading
+          prefix={labels.titlePrefix}
+          accent={labels.titleAccent}
+          rightSlot={
+            <a
+              href={PORTFOLIO_DATA.owner.githubProfileUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center gap-1 text-[11px] sm:text-xs font-semibold text-[#C084FC] hover:text-[#D8B4FE] whitespace-nowrap shrink-0"
+            >
+              <span>@{PORTFOLIO_DATA.owner.githubUsername}</span>
+              <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+            </a>
+          }
+        />
 
         {(loading || loadingRepos) && publicRepos === null ? (
           <p className="py-3 text-xs sm:text-[13px] text-[var(--text-muted)] border-y border-white/10">
@@ -110,9 +103,8 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
         ) : (
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 'some' }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.3 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.28 }}
             className="flex flex-col gap-2.5"
           >
             {/* Compact Inline Primary Stats (Total / Public / Private / Contributions) — Zero cards */}
