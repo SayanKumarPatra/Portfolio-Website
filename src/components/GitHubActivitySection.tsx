@@ -149,7 +149,7 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
             )}
 
             {/* Authenticated Contribution Graph (only renders real data, never fabricated) */}
-            {hasRealCalendar ? (
+            {hasRealCalendar && (
               <div className="flex flex-col gap-1.5 pt-1 border-t border-white/10">
                 <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
                   <span className="font-medium text-white/90">{labels.contributionGraph}</span>
@@ -175,12 +175,6 @@ export function GitHubActivitySection({ repos, loadingRepos }: GitHubActivitySec
                   </div>
                 </div>
               </div>
-            ) : (
-              privateRepos === null && (
-                <p className="text-[11px] text-[var(--text-subtle)] leading-snug">
-                  {labels.privateCountPendingNote}
-                </p>
-              )
             )}
           </motion.div>
         )}
