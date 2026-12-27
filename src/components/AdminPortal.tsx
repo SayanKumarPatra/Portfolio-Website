@@ -1,7 +1,6 @@
 import type { User } from 'firebase/auth';
 import {
   ArrowLeft,
-  Award,
   ExternalLink,
   Image as ImageIcon,
   LogOut,
@@ -11,22 +10,19 @@ import {
 import { useEffect, useState, type FormEvent } from 'react';
 import { OWNER_EMAIL } from '../lib/firebase';
 import {
-  addCertificate,
   addPortfolioItem,
   BACKEND_LIMITS,
-  deleteCertificate,
   deletePortfolioItem,
   getFirebaseFriendlyError,
   isOwnerUser,
   signInOwnerWithGoogle,
   signOutOwner,
-  subscribeCertificates,
   subscribeOwnerAuth,
   subscribePortfolioCollection,
-  type PortfolioCertificateRecord,
   type PortfolioCollectionKey,
   type PortfolioItemRecord,
 } from '../services/portfolioBackend';
+import { AdminCertificatesTab } from './AdminCertificatesTab';
 
 interface AdminPortalProps {
   onBack: () => void;
@@ -46,12 +42,9 @@ export function AdminPortal({ onBack }: AdminPortalProps) {
   const [authReady, setAuthReady] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('certificates');
 
-  const [certs, setCerts] = useState<PortfolioCertificateRecord[]>([]);
   const [items, setItems] = useState<PortfolioItemRecord[]>([]);
 
   const [title, setTitle] = useState('');
-  const [issuer, setIssuer] = useState('');
-  const [issueDate, setIssueDate] = useState('');
   const [category, setCategory] = useState('');
   const [summary, setSummary] = useState('');
   const [details, setDetails] = useState('');
@@ -70,12 +63,7 @@ export function AdminPortal({ onBack }: AdminPortalProps) {
   }, []);
 
   useEffect(() => {
-    if (activeTab === 'certificates') {
-      return subscribeCertificates(
-        (list) => setCerts(list),
-        (err) => setFeedback({ kind: 'error', text: getFirebaseFriendlyError(err) })
-      );
-    }
+    if (activeTab === 'certificates') return;
     return subscribePortfolioCollection(
       activeTab,
       (list) => setItems(list),
@@ -87,8 +75,6 @@ export function AdminPortal({ onBack }: AdminPortalProps) {
 
   const resetForm = () => {
     setTitle('');
-    setIssuer('');
-    setIssueDate('');
     setCategory('');
     setSummary('');
     setDetails('');
@@ -115,48 +101,24 @@ export function AdminPortal({ onBack }: AdminPortalProps) {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!owner) return;
+    if (!owner || activeTab === 'certificates') return;
     setFeedback(null);
     setBusy(true);
     try {
-      if (activeTab === 'certificates') {
-        await addCertificate({
-          title,
-          issuer,
-          issueDate,
-          summary,
-          details: details || summary,
-          credentialUrl: linkUrl,
-          imageUrl,
-        });
-        setFeedback({ kind: 'ok', text: 'Certificate saved to Realtime Database.' });
-      } else {
-        await addPortfolioItem(activeTab, {
-          title,
-          category,
-          summary,
-          details: details || summary,
-          imageUrl,
-          linkUrl,
-        });
-        setFeedback({ kind: 'ok', text: 'Item saved to Realtime Database.' });
-      }
+      await addPortfolioItem(activeTab, {
+        title,
+        category,
+        summary,
+        details: details || summary,
+        imageUrl,
+        linkUrl,
+      });
+      setFeedback({ kind: 'ok', text: 'Item saved to Realtime Database.' });
       resetForm();
     } catch (err) {
       setFeedback({ kind: 'error', text: getFirebaseFriendlyError(err) });
     } finally {
       setBusy(false);
-    }
-  };
-
-  const handleDeleteCert = async (cert: PortfolioCertificateRecord) => {
-    if (!owner) return;
-    setFeedback(null);
-    try {
-      await deleteCertificate(cert.id);
-      setFeedback({ kind: 'ok', text: 'Certificate removed.' });
-    } catch (err) {
-      setFeedback({ kind: 'error', text: getFirebaseFriendlyError(err) });
     }
   };
 
@@ -270,221 +232,150 @@ export function AdminPortal({ onBack }: AdminPortalProps) {
               ))}
             </div>
 
-            <form
-              onSubmit={handleSubmit}
-              className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-5 border-b border-white/12"
-            >
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-[#C2C0DC]">Title *</span>
-                <input
-                  type="text"
-                  required
-                  maxLength={BACKEND_LIMITS.titleMax}
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                />
-              </label>
-
-              {activeTab === 'certificates' ? (
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-[#C2C0DC]">Issuer *</span>
-                  <input
-                    type="text"
-                    required
-                    maxLength={BACKEND_LIMITS.issuerMax}
-                    value={issuer}
-                    onChange={(e) => setIssuer(e.target.value)}
-                    className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                  />
-                </label>
-              ) : (
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-[#C2C0DC]">Category</span>
-                  <input
-                    type="text"
-                    maxLength={BACKEND_LIMITS.categoryMax}
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                  />
-                </label>
-              )}
-
-              {activeTab === 'certificates' && (
-                <label className="flex flex-col gap-1">
-                  <span className="text-xs font-medium text-[#C2C0DC]">Issue Date</span>
-                  <input
-                    type="text"
-                    placeholder="e.g. Jan 2025"
-                    maxLength={BACKEND_LIMITS.dateMax}
-                    value={issueDate}
-                    onChange={(e) => setIssueDate(e.target.value)}
-                    className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                  />
-                </label>
-              )}
-
-              <label className="flex flex-col gap-1">
-                <span className="text-xs font-medium text-[#C2C0DC]">
-                  {activeTab === 'certificates' ? 'Credential Link (optional)' : 'Link (optional)'}
-                </span>
-                <input
-                  type="url"
-                  maxLength={BACKEND_LIMITS.urlMax}
-                  value={linkUrl}
-                  onChange={(e) => setLinkUrl(e.target.value)}
-                  className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1 sm:col-span-2">
-                <span className="text-xs font-medium text-[#C2C0DC]">Short Summary</span>
-                <input
-                  type="text"
-                  maxLength={BACKEND_LIMITS.summaryMax}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1 sm:col-span-2">
-                <span className="text-xs font-medium text-[#C2C0DC]">Details</span>
-                <textarea
-                  rows={2}
-                  maxLength={BACKEND_LIMITS.detailsMax}
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
-                  className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                />
-              </label>
-
-              <label className="flex flex-col gap-1 sm:col-span-2">
-                <span className="text-xs font-medium text-[#C2C0DC]">
-                  Image URL (optional — e.g. ImgBB, Cloudinary, GitHub or direct Drive image link)
-                </span>
-                <input
-                  type="url"
-                  maxLength={BACKEND_LIMITS.urlMax}
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
-                />
-              </label>
-
-              <div className="sm:col-span-2 flex justify-end pt-1">
-                <button
-                  type="submit"
-                  disabled={busy}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#A855F7] hover:bg-[#9333EA] disabled:opacity-60 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
+            {activeTab === 'certificates' ? (
+              <AdminCertificatesTab onFeedback={setFeedback} />
+            ) : (
+              <>
+                <form
+                  onSubmit={handleSubmit}
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-5 border-b border-white/12"
                 >
-                  <Plus className="w-4 h-4" aria-hidden="true" />
-                  <span>{busy ? 'Saving…' : `Add to ${activeTab}`}</span>
-                </button>
-              </div>
-            </form>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-medium text-[#C2C0DC]">Title *</span>
+                    <input
+                      type="text"
+                      required
+                      maxLength={BACKEND_LIMITS.titleMax}
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
 
-            <div className="flex flex-col gap-2">
-              <h2 className="font-display font-semibold text-sm text-white">
-                Saved {activeTab} ({activeTab === 'certificates' ? certs.length : items.length})
-              </h2>
+                  <label className="flex flex-col gap-1">
+                    <span className="text-xs font-medium text-[#C2C0DC]">Category</span>
+                    <input
+                      type="text"
+                      maxLength={BACKEND_LIMITS.categoryMax}
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
 
-              {activeTab === 'certificates' ? (
-                certs.length === 0 ? (
-                  <p className="text-xs text-[var(--text-muted)]">
-                    No certificates stored in Realtime Database yet.
-                  </p>
-                ) : (
-                  <ul className="flex flex-col border-t border-white/10">
-                    {certs.map((cert) => (
-                      <li
-                        key={cert.id}
-                        className="py-2.5 border-b border-white/10 flex items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Award className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                          <div className="min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">{cert.title}</p>
-                            <p className="text-xs text-[#C084FC] truncate">
-                              {cert.issuer}
-                              {cert.issueDate ? ` · ${cert.issueDate}` : ''}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {cert.imageUrl && (
-                            <a
-                              href={cert.imageUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label="Open image"
-                              className="p-1.5 text-[#C2C0DC] hover:text-white"
-                            >
-                              <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                            </a>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCert(cert)}
-                            aria-label="Delete certificate"
-                            className="p-1.5 text-rose-300 hover:text-rose-200 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" aria-hidden="true" />
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )
-              ) : items.length === 0 ? (
-                <p className="text-xs text-[var(--text-muted)]">
-                  No {activeTab} stored in Realtime Database yet.
-                </p>
-              ) : (
-                <ul className="flex flex-col border-t border-white/10">
-                  {items.map((item) => (
-                    <li
-                      key={item.id}
-                      className="py-2.5 border-b border-white/10 flex items-center justify-between gap-3"
+                  <label className="flex flex-col gap-1 sm:col-span-2">
+                    <span className="text-xs font-medium text-[#C2C0DC]">Link (optional)</span>
+                    <input
+                      type="url"
+                      maxLength={BACKEND_LIMITS.urlMax}
+                      value={linkUrl}
+                      onChange={(e) => setLinkUrl(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1 sm:col-span-2">
+                    <span className="text-xs font-medium text-[#C2C0DC]">Short Summary</span>
+                    <input
+                      type="text"
+                      maxLength={BACKEND_LIMITS.summaryMax}
+                      value={summary}
+                      onChange={(e) => setSummary(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1 sm:col-span-2">
+                    <span className="text-xs font-medium text-[#C2C0DC]">Details</span>
+                    <textarea
+                      rows={2}
+                      maxLength={BACKEND_LIMITS.detailsMax}
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
+
+                  <label className="flex flex-col gap-1 sm:col-span-2">
+                    <span className="text-xs font-medium text-[#C2C0DC]">
+                      Image URL (optional — e.g. ImgBB, Cloudinary, GitHub or direct Drive image link)
+                    </span>
+                    <input
+                      type="url"
+                      maxLength={BACKEND_LIMITS.urlMax}
+                      value={imageUrl}
+                      onChange={(e) => setImageUrl(e.target.value)}
+                      className="rounded-lg bg-white/[0.04] border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#A855F7]"
+                    />
+                  </label>
+
+                  <div className="sm:col-span-2 flex justify-end pt-1">
+                    <button
+                      type="submit"
+                      disabled={busy}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#A855F7] hover:bg-[#9333EA] disabled:opacity-60 text-xs sm:text-sm font-semibold text-white transition-colors cursor-pointer"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <ImageIcon className="w-4 h-4 text-[#C084FC] shrink-0" aria-hidden="true" />
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-white truncate">{item.title}</p>
-                          {item.category && (
-                            <p className="text-xs text-[var(--text-muted)] truncate">
-                              {item.category}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        {item.imageUrl && (
-                          <a
-                            href={item.imageUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Open image"
-                            className="p-1.5 text-[#C2C0DC] hover:text-white"
-                          >
-                            <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                          </a>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteItem(item)}
-                          aria-label="Delete item"
-                          className="p-1.5 text-rose-300 hover:text-rose-200 cursor-pointer"
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                      <span>{busy ? 'Saving…' : `Add to ${activeTab}`}</span>
+                    </button>
+                  </div>
+                </form>
+
+                <div className="flex flex-col gap-2">
+                  <h2 className="font-display font-semibold text-sm text-white">
+                    Saved {activeTab} ({items.length})
+                  </h2>
+
+                  {items.length === 0 ? (
+                    <p className="text-xs text-[var(--text-muted)]">
+                      No {activeTab} stored in Realtime Database yet.
+                    </p>
+                  ) : (
+                    <ul className="flex flex-col border-t border-white/10">
+                      {items.map((item) => (
+                        <li
+                          key={item.id}
+                          className="py-2.5 border-b border-white/10 flex items-center justify-between gap-3"
                         >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ImageIcon className="w-4 h-4 text-[#C084FC] shrink-0" aria-hidden="true" />
+                            <div className="min-w-0">
+                              <p className="text-sm font-semibold text-white truncate">{item.title}</p>
+                              {item.category && (
+                                <p className="text-xs text-[var(--text-muted)] truncate">
+                                  {item.category}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            {item.imageUrl && (
+                              <a
+                                href={item.imageUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="Open image"
+                                className="p-1.5 text-[#C2C0DC] hover:text-white"
+                              >
+                                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteItem(item)}
+                              aria-label="Delete item"
+                              className="p-1.5 text-rose-300 hover:text-rose-200 cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </>
+            )}
           </>
         )}
       </div>

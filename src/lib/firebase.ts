@@ -36,12 +36,14 @@ export const auth = getAuth(app);
 export const OWNER_EMAIL = 'sayankumarpatra2006@gmail.com';
 
 export const PORTFOLIO_DB_PATHS = {
+  certificateFolders: 'portfolio/certificateFolders',
   certificates: 'portfolio/certificates',
   artworks: 'portfolio/artworks',
   competitions: 'portfolio/competitions',
   experiences: 'portfolio/experiences',
   projects: 'portfolio/projects',
   updates: 'portfolio/updates',
+  assets: 'portfolio_assets',
   messages: 'messages',
 } as const;
 

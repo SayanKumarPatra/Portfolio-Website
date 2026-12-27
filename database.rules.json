@@ -5,9 +5,14 @@
     "portfolio": {
       ".read": true,
       ".write": "auth != null && auth.token.email == 'sayankumarpatra2006@gmail.com' && auth.token.email_verified == true",
+      "certificateFolders": {
+        "$folderId": {
+          ".validate": "newData.hasChildren(['name', 'slug', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 120 && newData.child('slug').isString() && newData.child('slug').val().length > 0 && newData.child('slug').val().length <= 120 && newData.child('createdAt').isNumber()"
+        }
+      },
       "certificates": {
         "$certId": {
-          ".validate": "newData.hasChildren(['title', 'issuer', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 140 && newData.child('issuer').isString() && newData.child('issuer').val().length > 0 && newData.child('issuer').val().length <= 120 && newData.child('createdAt').isNumber() && (!newData.child('summary').exists() || (newData.child('summary').isString() && newData.child('summary').val().length <= 240)) && (!newData.child('details').exists() || (newData.child('details').isString() && newData.child('details').val().length <= 1500)) && (!newData.child('imageUrl').exists() || (newData.child('imageUrl').isString() && newData.child('imageUrl').val().length <= 2048)) && (!newData.child('credentialUrl').exists() || (newData.child('credentialUrl').isString() && newData.child('credentialUrl').val().length <= 2048))"
+          ".validate": "newData.hasChildren(['title', 'issuer', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 140 && newData.child('issuer').isString() && newData.child('issuer').val().length > 0 && newData.child('issuer').val().length <= 120 && newData.child('createdAt').isNumber() && (!newData.child('recipientName').exists() || (newData.child('recipientName').isString() && newData.child('recipientName').val().length <= 120)) && (!newData.child('summary').exists() || (newData.child('summary').isString() && newData.child('summary').val().length <= 240)) && (!newData.child('details').exists() || (newData.child('details').isString() && newData.child('details').val().length <= 2000)) && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 2000)) && (!newData.child('imageUrl').exists() || (newData.child('imageUrl').isString() && newData.child('imageUrl').val().length <= 2048)) && (!newData.child('credentialUrl').exists() || (newData.child('credentialUrl').isString() && newData.child('credentialUrl').val().length <= 2048)) && (!newData.child('credentialId').exists() || (newData.child('credentialId').isString() && newData.child('credentialId').val().length <= 100))"
         }
       },
       "artworks": {
@@ -25,6 +30,10 @@
           ".validate": "newData.hasChildren(['title', 'createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 140 && newData.child('createdAt').isNumber()"
         }
       }
+    },
+    "portfolio_assets": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email == 'sayankumarpatra2006@gmail.com' && auth.token.email_verified == true"
     }
   }
 }

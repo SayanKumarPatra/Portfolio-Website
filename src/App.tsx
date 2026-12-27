@@ -4,6 +4,7 @@ import { AboutSection } from './components/AboutSection';
 import { AdminPortal } from './components/AdminPortal';
 import { AllCertificatesPage } from './components/AllCertificatesPage';
 import { AllProjectsPage } from './components/AllProjectsPage';
+import { CertificateFolderPage } from './components/CertificateFolderPage';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
@@ -49,6 +50,12 @@ function PortfolioShell() {
   const [showAllCertificates, setShowAllCertificates] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.hash === '#all-certificates' : false
   );
+  const [certRoute, setCertRoute] = useState<{ folderId: string; certId?: string } | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const match = window.location.hash.match(/^#certificates\/([^/]+)(?:\/([^/]+))?$/);
+    return match ? { folderId: decodeURIComponent(match[1]), certId: match[2] ? decodeURIComponent(match[2]) : undefined } : null;
+  });
+  const certOriginRef = useRef<'home' | 'all-certificates'>('home');
   const [showAdmin, setShowAdmin] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.hash === '#admin' : false
   );
@@ -60,16 +67,26 @@ function PortfolioShell() {
   }, []);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setShowAllProjects(window.location.hash === '#all-projects');
-      setShowAllCertificates(window.location.hash === '#all-certificates');
-      setShowAdmin(window.location.hash === '#admin');
+    const syncRoute = () => {
+      const hash = window.location.hash;
+      setShowAllProjects(hash === '#all-projects');
+      setShowAllCertificates(hash === '#all-certificates');
+      setShowAdmin(hash === '#admin');
+      const match = hash.match(/^#certificates\/([^/]+)(?:\/([^/]+))?$/);
+      setCertRoute(
+        match
+          ? {
+              folderId: decodeURIComponent(match[1]),
+              certId: match[2] ? decodeURIComponent(match[2]) : undefined,
+            }
+          : null
+      );
     };
-    window.addEventListener('hashchange', onHashChange);
-    window.addEventListener('popstate', onHashChange);
+    window.addEventListener('hashchange', syncRoute);
+    window.addEventListener('popstate', syncRoute);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
-      window.removeEventListener('popstate', onHashChange);
+      window.removeEventListener('hashchange', syncRoute);
+      window.removeEventListener('popstate', syncRoute);
     };
   }, []);
 
@@ -77,14 +94,56 @@ function PortfolioShell() {
     if (window.location.hash !== '#all-certificates') {
       window.history.pushState(null, '', '#all-certificates');
     }
+    setCertRoute(null);
     setShowAllCertificates(true);
   };
 
   const handleBackFromAllCertificates = () => {
+    setCertRoute(null);
     setShowAllCertificates(false);
     if (window.location.hash === '#all-certificates') {
       window.history.pushState(null, '', '#certifications');
     }
+    window.requestAnimationFrame(() => {
+      document.getElementById('certifications')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  };
+
+  const handleOpenCertificateFolder = (folderId: string, origin: 'home' | 'all-certificates') => {
+    certOriginRef.current = origin;
+    const nextHash = `#certificates/${encodeURIComponent(folderId)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    setShowAllCertificates(false);
+    setCertRoute({ folderId });
+  };
+
+  const handleSelectCertificateInFolder = (folderId: string, certId: string) => {
+    const nextHash = `#certificates/${encodeURIComponent(folderId)}/${encodeURIComponent(certId)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    setCertRoute({ folderId, certId });
+  };
+
+  const handleBackToFolder = (folderId: string) => {
+    const nextHash = `#certificates/${encodeURIComponent(folderId)}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    setCertRoute({ folderId });
+  };
+
+  const handleBackFromCertificateFolder = () => {
+    setCertRoute(null);
+    if (certOriginRef.current === 'all-certificates') {
+      window.history.pushState(null, '', '#all-certificates');
+      setShowAllCertificates(true);
+      return;
+    }
+    setShowAllCertificates(false);
+    window.history.pushState(null, '', '#certifications');
     window.requestAnimationFrame(() => {
       document.getElementById('certifications')?.scrollIntoView({ behavior: 'auto', block: 'start' });
     });
@@ -124,7 +183,7 @@ function PortfolioShell() {
   };
 
   useEffect(() => {
-    if (showAllProjects || showAllCertificates || showAdmin) return;
+    if (showAllProjects || showAllCertificates || certRoute || showAdmin) return;
     const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -193,7 +252,7 @@ function PortfolioShell() {
       observer.disconnect();
       window.removeEventListener('scroll', updateFromScroll);
     };
-  }, [showAllProjects, showAllCertificates, showAdmin]);
+  }, [showAllProjects, showAllCertificates, certRoute, showAdmin]);
 
   if (showAdmin) {
     return (
@@ -203,10 +262,29 @@ function PortfolioShell() {
     );
   }
 
+  if (certRoute) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <CertificateFolderPage
+          folderId={certRoute.folderId}
+          initialCertId={certRoute.certId}
+          onSelectCert={(certId) =>
+            handleSelectCertificateInFolder(certRoute.folderId, certId)
+          }
+          onBackToFolder={() => handleBackToFolder(certRoute.folderId)}
+          onBack={handleBackFromCertificateFolder}
+        />
+      </MotionConfig>
+    );
+  }
+
   if (showAllCertificates) {
     return (
       <MotionConfig reducedMotion="user">
-        <AllCertificatesPage onBack={handleBackFromAllCertificates} />
+        <AllCertificatesPage
+          onOpenFolder={(folderId) => handleOpenCertificateFolder(folderId, 'all-certificates')}
+          onBack={handleBackFromAllCertificates}
+        />
       </MotionConfig>
     );
   }
@@ -255,7 +333,10 @@ function PortfolioShell() {
           {/* 06. My Experience */}
           <ExperienceSection />
           {/* 07. Certificates */}
-          <CertificationsSection onViewAll={handleOpenAllCertificates} />
+          <CertificationsSection
+            onOpenFolder={(folderId) => handleOpenCertificateFolder(folderId, 'home')}
+            onViewAll={handleOpenAllCertificates}
+          />
           {/* 08. My Story & Mission (grouped: My Story & My Vision) */}
           <div data-section-group="story-and-mission">
             <StorySection />
