@@ -1,148 +1,226 @@
-import {
-  Award,
-  Lightbulb,
-  Megaphone,
-  MessageSquare,
-  Mic,
-  Users,
-} from 'lucide-react';
+import { Award, Megaphone, MessageSquare, Users } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useState } from 'react';
-import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
-import { TechBrandIcon } from './TechBrandIcon';
+import SpecularButton from './SpecularButton';
+import { TechBrandIcon, type TechIconKey } from './TechBrandIcon';
 
-type SkillTabId = 'web' | 'programming' | 'tools' | 'others';
+type SkillTabId = 'programming' | 'web' | 'tools' | 'professional';
 
-const SKILL_TAB_GROUPS: Record<Exclude<SkillTabId, 'others'>, ReadonlySet<string>> = {
-  web: new Set(['html', 'css', 'react', 'tailwind']),
-  programming: new Set(['javascript', 'typescript']),
-  tools: new Set(['git', 'github', 'firebase', 'vercel', 'vscode']),
-};
-
-function ProSkillIcon({
-  icon,
-}: {
-  icon: 'megaphone' | 'message' | 'users' | 'award' | 'mic' | 'lightbulb';
-}) {
-  const cls = 'w-4 h-4 text-[#C084FC] shrink-0';
-  switch (icon) {
-    case 'megaphone':
-      return <Megaphone className={cls} aria-hidden="true" />;
-    case 'message':
-      return <MessageSquare className={cls} aria-hidden="true" />;
-    case 'users':
-      return <Users className={cls} aria-hidden="true" />;
-    case 'award':
-      return <Award className={cls} aria-hidden="true" />;
-    case 'mic':
-      return <Mic className={cls} aria-hidden="true" />;
-    case 'lightbulb':
-      return <Lightbulb className={cls} aria-hidden="true" />;
-  }
+interface TechSkillEntry {
+  name: string;
+  iconKey: TechIconKey;
 }
+
+const PROGRAMMING_SKILLS: readonly TechSkillEntry[] = [
+  { name: 'C', iconKey: 'c' },
+  { name: 'C++', iconKey: 'cpp' },
+  { name: 'Java', iconKey: 'java' },
+  { name: 'Python', iconKey: 'python' },
+  { name: 'JavaScript', iconKey: 'javascript' },
+  { name: 'TypeScript', iconKey: 'typescript' },
+];
+
+const WEB_SKILLS: readonly TechSkillEntry[] = [
+  { name: 'HTML5', iconKey: 'html' },
+  { name: 'CSS3', iconKey: 'css' },
+  { name: 'React.js', iconKey: 'react' },
+  { name: 'Next.js', iconKey: 'nextjs' },
+  { name: 'Tailwind CSS', iconKey: 'tailwind' },
+  { name: 'MySQL', iconKey: 'mysql' },
+  { name: 'Firebase', iconKey: 'firebase' },
+  { name: 'Supabase', iconKey: 'supabase' },
+];
+
+const TOOLS_SKILLS: readonly TechSkillEntry[] = [
+  { name: 'Git', iconKey: 'git' },
+  { name: 'GitHub', iconKey: 'github' },
+  { name: 'VS Code', iconKey: 'vscode' },
+  { name: 'Android Studio', iconKey: 'androidstudio' },
+  { name: 'Vercel', iconKey: 'vercel' },
+  { name: 'Photoshop', iconKey: 'photoshop' },
+  { name: 'Canva', iconKey: 'canva' },
+  { name: 'CapCut', iconKey: 'capcut' },
+  { name: 'OBS Studio', iconKey: 'obs' },
+  { name: 'Microsoft Word', iconKey: 'msword' },
+  { name: 'Microsoft Excel', iconKey: 'msexcel' },
+  { name: 'PowerPoint', iconKey: 'mspowerpoint' },
+];
+
+const MOBILE_SHORT_TAB_LABELS = {
+  en: {
+    programming: 'Programming',
+    web: 'Web Dev',
+    tools: 'Tools',
+    professional: 'Soft Skills',
+  },
+  bn: {
+    programming: 'প্রোগ্রামিং',
+    web: 'ওয়েব',
+    tools: 'টুলস',
+    professional: 'প্রফেশনাল',
+  },
+  hi: {
+    programming: 'प्रोग्रामिंग',
+    web: 'वेब',
+    tools: 'टूल्स',
+    professional: 'प्रोफेशनल',
+  },
+} as const;
+
+const PROFESSIONAL_SKILLS = [
+  {
+    id: 'marketing',
+    label: { en: 'Marketing', bn: 'মার্কেটিং', hi: 'मार्केटिंग' },
+    icon: Megaphone,
+  },
+  {
+    id: 'leadership',
+    label: { en: 'Leadership', bn: 'লিডারশিপ', hi: 'नेतृत्व' },
+    icon: Award,
+  },
+  {
+    id: 'communication',
+    label: { en: 'Communication', bn: 'কমিউনিকেশন', hi: 'संचार' },
+    icon: MessageSquare,
+  },
+  {
+    id: 'team-building',
+    label: { en: 'Team Building', bn: 'টিম বিল্ডিং', hi: 'टीम बिल्डिंग' },
+    icon: Users,
+  },
+] as const;
 
 export function SkillsSection() {
   const { language, t } = useLanguage();
   const tabLabels = EXTRA_LABELS[language].skillTabs;
-  const [activeTab, setActiveTab] = useState<SkillTabId>('web');
+  const mobileTabLabels = MOBILE_SHORT_TAB_LABELS[language];
+  const [activeTab, setActiveTab] = useState<SkillTabId>('programming');
 
-  const tabs: Array<{ id: SkillTabId; label: string }> = [
-    { id: 'web', label: tabLabels.web },
-    { id: 'programming', label: tabLabels.programming },
-    { id: 'tools', label: tabLabels.tools },
-    { id: 'others', label: tabLabels.others },
+  const tabs: Array<{ id: SkillTabId; label: string; mobileLabel: string }> = [
+    {
+      id: 'programming',
+      label: tabLabels.programming,
+      mobileLabel: mobileTabLabels.programming,
+    },
+    { id: 'web', label: tabLabels.web, mobileLabel: mobileTabLabels.web },
+    { id: 'tools', label: tabLabels.tools, mobileLabel: mobileTabLabels.tools },
+    {
+      id: 'professional',
+      label: tabLabels.professional,
+      mobileLabel: mobileTabLabels.professional,
+    },
   ];
 
-  const activeTechSkills =
-    activeTab === 'others'
-      ? []
-      : PORTFOLIO_DATA.technicalSkills.filter((skill) =>
-          SKILL_TAB_GROUPS[activeTab].has(skill.iconKey)
-        );
+  const activeTechSkills: readonly TechSkillEntry[] =
+    activeTab === 'programming'
+      ? PROGRAMMING_SKILLS
+      : activeTab === 'web'
+        ? WEB_SKILLS
+        : activeTab === 'tools'
+          ? TOOLS_SKILLS
+          : [];
 
   return (
     <section
       id="skills"
-      className="pt-2 pb-4 sm:pt-3 sm:pb-5 px-4 sm:px-6 lg:px-8"
+      className="pt-2 pb-3 sm:pt-3 sm:pb-5 px-4 sm:px-6 lg:px-8"
     >
-      <div className="max-w-5xl mx-auto flex flex-col gap-2.5 sm:gap-3">
-        <h2 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl text-[var(--text-main)] text-left leading-tight">
+      <div className="max-w-5xl mx-auto flex flex-col gap-2.5 sm:gap-3.5">
+        <h2 className="font-display font-bold text-[17px] min-[380px]:text-[18px] sm:text-xl lg:text-2xl text-[var(--text-main)] text-left leading-tight">
           {t.skills.titlePrefix}{' '}
           <span className="text-purple-accent">{t.skills.titleAccent}</span>
         </h2>
 
-        {/* Compact inline category tab bar: Web | Programming | Tools | Others */}
+        {/* Single-line SpecularButton Category Tabs: Programming | Web Dev | Tools | Professional */}
         <div
           role="tablist"
           aria-label="Skill categories"
-          className="flex items-center gap-4 sm:gap-6 border-b border-purple-300/18 overflow-x-auto no-scrollbar"
+          className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
-              <button
+              <SpecularButton
                 key={tab.id}
-                type="button"
                 role="tab"
                 aria-selected={isActive}
+                size="sm"
+                radius={10}
+                blur={10}
+                tint={isActive ? '#7C3AED' : '#FFFFFF'}
+                tintOpacity={isActive ? 0.28 : 0.05}
+                textColor={isActive ? '#FFFFFF' : '#CBC7EB'}
+                lineColor={isActive ? '#F3E8FF' : '#C4B5FD'}
+                baseColor={isActive ? '#A855F7' : '#4E4278'}
+                intensity={isActive ? 1.15 : 0.85}
+                idleIntensity={isActive ? 0.85 : 0.32}
+                shineSize={isActive ? 16 : 10}
+                shineFade={isActive ? 42 : 34}
+                thickness={isActive ? 1.35 : 1.05}
+                glow={isActive ? 1.1 : 0.75}
+                autoAnimate={isActive}
+                speed={0.42}
+                followMouse={true}
+                proximity={190}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative pb-2 text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-none focus-visible:text-white ${
-                  isActive
-                    ? 'text-white'
-                    : 'text-[var(--text-muted)] hover:text-white/90'
+                className={`shrink-0 whitespace-nowrap !py-1.5 !px-2.5 min-[390px]:!px-3 sm:!py-2 sm:!px-3.5 !text-[10px] min-[380px]:!text-[10.5px] sm:!text-[12px] ${
+                  isActive ? '!font-semibold' : '!font-medium hover:text-white'
                 }`}
               >
-                {tab.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="activeSkillTabLine"
-                    transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-                    className="absolute inset-x-0 -bottom-px h-[2px] rounded-full bg-gradient-to-r from-[#A855F7] to-[#60A5FA]"
-                  />
-                )}
-              </button>
+                <span className="sm:hidden">{tab.mobileLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
+              </SpecularButton>
             );
           })}
         </div>
 
-        {/* Compact skill items with small crisp icons for the selected category */}
+        {/* Compact 3-column open-air skill rows with subtle static divider strictly after each icon */}
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -3 }}
+            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             role="tabpanel"
-            className="flex flex-wrap gap-2 sm:gap-2.5 pt-0.5"
+            className="grid grid-cols-3 gap-x-3 sm:gap-x-6 lg:gap-x-10 gap-y-2.5 sm:gap-y-3.5 pt-0.5"
           >
-            {activeTab === 'others'
-              ? t.skills.professionalItems.map((skill) => (
-                  <div
-                    key={skill.name}
-                    title={skill.detail}
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] hover:border-purple-400/45 hover:bg-white/[0.06] px-3 py-1.5 sm:px-3.5 sm:py-2 transition-colors"
-                  >
-                    <ProSkillIcon icon={skill.icon} />
-                    <span className="text-xs sm:text-[13px] font-medium text-white whitespace-nowrap">
-                      {skill.name}
-                    </span>
-                  </div>
-                ))
+            {activeTab === 'professional'
+              ? PROFESSIONAL_SKILLS.map((skill) => {
+                  const Icon = skill.icon;
+                  return (
+                    <div
+                      key={skill.id}
+                      className="flex items-start gap-1.5 sm:gap-2 min-w-0"
+                    >
+                      <Icon
+                        className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#C084FC] shrink-0"
+                        aria-hidden="true"
+                      />
+                      <div className="flex-1 min-w-0 pb-1.5 border-b border-purple-300/20">
+                        <span className="block text-[10.5px] min-[380px]:text-[11px] sm:text-[13px] font-medium text-white leading-[1.2] break-words">
+                          {skill.label[language]}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })
               : activeTechSkills.map((skill) => (
                   <div
                     key={skill.name}
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] hover:border-purple-400/45 hover:bg-white/[0.06] px-3 py-1.5 sm:px-3.5 sm:py-2 transition-colors"
+                    className="flex items-start gap-1.5 sm:gap-2 min-w-0"
                   >
                     <TechBrandIcon
                       name={skill.iconKey}
-                      className="w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0"
+                      className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
                     />
-                    <span className="text-xs sm:text-[13px] font-medium text-white whitespace-nowrap">
-                      {skill.name}
-                    </span>
+                    <div className="flex-1 min-w-0 pb-1.5 border-b border-purple-300/20">
+                      <span className="block text-[10px] min-[380px]:text-[10.5px] sm:text-[13px] font-medium text-white leading-[1.2] break-words">
+                        {skill.name}
+                      </span>
+                    </div>
                   </div>
                 ))}
           </motion.div>

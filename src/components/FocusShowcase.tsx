@@ -47,7 +47,7 @@ export function FocusShowcase() {
     <section
       id="what-i-do"
       aria-label="What I Do"
-      className="pt-5 pb-3 sm:pt-8 sm:pb-5 lg:pt-10 lg:pb-6 px-4 sm:px-6 lg:px-8"
+      className="pt-5 pb-1 sm:pt-8 sm:pb-3 lg:pt-10 lg:pb-4 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-[54fr_46fr] sm:grid-cols-12 gap-x-2.5 sm:gap-x-8 lg:gap-x-10 gap-y-2 sm:gap-y-3 items-center">

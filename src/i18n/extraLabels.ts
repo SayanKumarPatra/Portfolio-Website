@@ -59,10 +59,10 @@ interface ExtraLocaleLabels {
     description: string;
   }>;
   skillTabs: {
-    web: string;
     programming: string;
+    web: string;
     tools: string;
-    others: string;
+    professional: string;
   };
 }
 
@@ -144,10 +144,10 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       },
     ],
     skillTabs: {
-      web: 'Web',
       programming: 'Programming',
+      web: 'Web Development',
       tools: 'Tools',
-      others: 'Others',
+      professional: 'Professional Skills',
     },
   },
   bn: {
@@ -227,10 +227,10 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       },
     ],
     skillTabs: {
-      web: 'ওয়েব',
       programming: 'প্রোগ্রামিং',
+      web: 'ওয়েব ডেভেলপমেন্ট',
       tools: 'টুলস',
-      others: 'আদার্স',
+      professional: 'প্রফেশনাল স্কিল',
     },
   },
   hi: {
@@ -310,10 +310,10 @@ export const EXTRA_LABELS: Record<LanguageCode, ExtraLocaleLabels> = {
       },
     ],
     skillTabs: {
-      web: 'वेब',
       programming: 'प्रोग्रामिंग',
+      web: 'वेब डेवलपमेंट',
       tools: 'टूल्स',
-      others: 'अन्य',
+      professional: 'प्रोफेशनल स्किल्स',
     },
   },
 };

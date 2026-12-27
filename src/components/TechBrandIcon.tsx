@@ -8,11 +8,23 @@ export type TechIconKey =
   | 'nodejs'
   | 'python'
   | 'java'
+  | 'c'
+  | 'cpp'
+  | 'mysql'
   | 'firebase'
+  | 'supabase'
   | 'git'
   | 'github'
   | 'vercel'
   | 'vscode'
+  | 'androidstudio'
+  | 'photoshop'
+  | 'canva'
+  | 'capcut'
+  | 'obs'
+  | 'msword'
+  | 'msexcel'
+  | 'mspowerpoint'
   | 'database'
   | 'web'
   | 'vite'
@@ -29,15 +41,27 @@ const TECH_ICON_MAP: Array<[RegExp, TechIconKey]> = [
   [/^(node|nodejs|node\.js)$/i, 'nodejs'],
   [/^python$/i, 'python'],
   [/^java$/i, 'java'],
+  [/^c$/i, 'c'],
+  [/^(c\+\+|cpp)$/i, 'cpp'],
+  [/^mysql$/i, 'mysql'],
   [/^firebase$/i, 'firebase'],
+  [/^supabase$/i, 'supabase'],
   [/^git$/i, 'git'],
   [/^github$/i, 'github'],
   [/^vercel$/i, 'vercel'],
   [/^(vscode|vs code|visual studio code)$/i, 'vscode'],
+  [/^android\s?studio$/i, 'androidstudio'],
+  [/^(adobe\s?)?photoshop$/i, 'photoshop'],
+  [/^canva$/i, 'canva'],
+  [/^capcut$/i, 'capcut'],
+  [/^obs(\s?studio)?$/i, 'obs'],
+  [/^(microsoft|ms)\s?word$/i, 'msword'],
+  [/^(microsoft|ms)\s?excel$/i, 'msexcel'],
+  [/^((microsoft|ms)\s?)?powerpoint$/i, 'mspowerpoint'],
   [/^vite$/i, 'vite'],
   [/^(mongo|mongodb)$/i, 'mongodb'],
   [/^(next|nextjs|next\.js)$/i, 'nextjs'],
-  [/^(sql|mysql|postgres|postgresql|database)$/i, 'database'],
+  [/^(sql|postgres|postgresql|database)$/i, 'database'],
 ];
 
 /**
@@ -206,6 +230,20 @@ export function TechBrandIcon({ name, className = 'w-6 h-6' }: TechBrandIconProp
         </svg>
       );
 
+    case 'supabase':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <path
+            d="M13.86 22.9c-.58.73-1.76.33-1.77-.6l-.15-10.35h9.17c1.66 0 2.59 1.92 1.56 3.22l-8.81 7.73z"
+            fill="#249361"
+          />
+          <path
+            d="M10.14 1.1c.58-.73 1.76-.33 1.77.6l.15 10.35H2.89c-1.66 0-2.59-1.92-1.56-3.22L10.14 1.1z"
+            fill="#3ECF8E"
+          />
+        </svg>
+      );
+
     case 'git':
       return (
         <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
@@ -319,6 +357,183 @@ export function TechBrandIcon({ name, className = 'w-6 h-6' }: TechBrandIconProp
           <circle cx="12" cy="12" r="10.5" fill="#111111" stroke="#FFFFFF" strokeWidth="1.2" />
           <path d="M8.5 16V8l8.8 11.3" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
           <path d="M15.5 8v5.2" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+      );
+
+    case 'c':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <path
+            d="M12 1.2L2.6 6.6v10.8L12 22.8l9.4-5.4V6.6L12 1.2z"
+            fill="#00599C"
+          />
+          <path
+            d="M12 1.2L21.4 6.6v10.8L12 22.8V12l9.4-5.4"
+            fill="#004482"
+            opacity="0.55"
+          />
+          <path
+            d="M12 6.8c2.1 0 3.9 1.2 4.7 3l-2.4 1.3a2.5 2.5 0 1 0 0 1.8l2.4 1.3a5.2 5.2 0 1 1-4.7-7.4z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'cpp':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <path
+            d="M12 1.2L2.6 6.6v10.8L12 22.8l9.4-5.4V6.6L12 1.2z"
+            fill="#00599C"
+          />
+          <path
+            d="M21.4 6.6L12 12l9.4 5.4V6.6z"
+            fill="#659AD2"
+            opacity="0.45"
+          />
+          <path
+            d="M10.8 7.1a5 5 0 1 0 0 9.8 5 5 0 0 0 4.1-2.1l-2.1-1.2a2.6 2.6 0 1 1-2-4.1c1 0 1.8.5 2.2 1.3l2-1.2a5 5 0 0 0-4.2-2.5z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M16.1 10.6h.9v1h1v.9h-1v1h-.9v-1h-1v-.9h1v-1zm3.1 0h.9v1h1v.9h-1v1h-.9v-1h-1v-.9h1v-1z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'mysql':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect width="24" height="24" rx="5" fill="#005C84" />
+          <path
+            d="M5.2 14.8c2.2-5 6.8-8.2 11.4-7.4-1.2.9-2.2 2-2.7 3.3 1.4.3 2.5.9 3.2 1.9-1.1-.1-2.1 0-3 .4-.5 1.8-1.4 3.3-2.9 4.2-.8-.3-1.4-.9-1.9-1.6-1.2.4-2.6.2-4.1-.8z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M6 17.6h12"
+            stroke="#F29111"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+          <circle cx="13.7" cy="9.4" r="0.8" fill="#005C84" />
+        </svg>
+      );
+
+    case 'androidstudio':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <circle cx="12" cy="12" r="10.5" fill="#202124" stroke="#3DDC84" strokeWidth="1.2" />
+          <path
+            d="M12 4.8L7.2 18.6l2-.6 1.2-3.5h3.2l1.2 3.5 2 .6L12 4.8zm-1 7.8L12 9.4l1 3.2h-2z"
+            fill="#3DDC84"
+          />
+          <circle cx="12" cy="6.2" r="1.4" fill="#FFFFFF" />
+        </svg>
+      );
+
+    case 'photoshop':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect x="1" y="1" width="22" height="22" rx="4.5" fill="#001E36" stroke="#31A8FF" strokeWidth="1.5" />
+          <text
+            x="12"
+            y="16.2"
+            textAnchor="middle"
+            fill="#31A8FF"
+            fontSize="11.5"
+            fontWeight="700"
+            fontFamily="Inter, system-ui, sans-serif"
+          >
+            Ps
+          </text>
+        </svg>
+      );
+
+    case 'canva':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <defs>
+            <linearGradient id="canvaGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#00C4CC" />
+              <stop offset="60%" stopColor="#3B82F6" />
+              <stop offset="100%" stopColor="#7D2AE8" />
+            </linearGradient>
+          </defs>
+          <circle cx="12" cy="12" r="10.8" fill="url(#canvaGrad)" />
+          <path
+            d="M15.8 9.2c-.6-.9-1.8-1.4-3-1.3-2.9.2-5 2.7-4.8 5.6.2 2.4 2 4 4.2 3.8 1.6-.1 2.9-.9 3.6-2.1"
+            stroke="#FFFFFF"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            fill="none"
+          />
+        </svg>
+      );
+
+    case 'capcut':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect x="1" y="1" width="22" height="22" rx="5" fill="#111111" stroke="rgba(255,255,255,0.28)" strokeWidth="1.1" />
+          <path
+            d="M5.5 7.4L18.5 14v2.6L5.5 10V7.4z"
+            fill="#FFFFFF"
+          />
+          <path
+            d="M5.5 16.6L18.5 10V7.4L5.5 14v2.6z"
+            fill="#FFFFFF"
+            opacity="0.9"
+          />
+        </svg>
+      );
+
+    case 'obs':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <circle cx="12" cy="12" r="10.5" fill="#1E2024" stroke="rgba(255,255,255,0.35)" strokeWidth="1.1" />
+          <path
+            d="M12 5.2a3.8 3.8 0 0 1 3.6 5.1 3.8 3.8 0 0 0-3.1-1.9 3.7 3.7 0 0 1-1.8 4.4A3.8 3.8 0 0 1 12 5.2zm-5.9 9.4a3.8 3.8 0 0 1 2.6-5.6 3.8 3.8 0 0 0 .3 3.7 3.7 3.7 0 0 1 4.8.6 3.8 3.8 0 0 1-7.7 1.3zm11.8 0a3.8 3.8 0 0 1-6.2 1.3 3.8 3.8 0 0 0 3.2-1.8 3.7 3.7 0 0 1-1.8-4.4 3.8 3.8 0 0 1 4.8 4.9z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'msword':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect x="6" y="2.5" width="16" height="19" rx="2" fill="#2B7CD3" />
+          <path d="M6 12h16v7.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V12z" fill="#185ABD" />
+          <rect x="1.5" y="6" width="12" height="12" rx="2" fill="#103F91" />
+          <path
+            d="M4.3 9l1.2 6h1.2l.8-3.9L8.3 15h1.2l1.2-6H9.4l-.6 3.8L8 9H7l-.8 3.8L5.6 9H4.3z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'msexcel':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect x="6" y="2.5" width="16" height="19" rx="2" fill="#21A366" />
+          <path d="M6 12h16v7.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V12z" fill="#107C41" />
+          <rect x="1.5" y="6" width="12" height="12" rx="2" fill="#0B5A30" />
+          <path
+            d="M4.9 9l2 3-2 3h1.5l1.1-1.9L8.6 15h1.5l-2-3 2-3H8.6l-1.1 1.9L6.4 9H4.9z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case 'mspowerpoint':
+      return (
+        <svg viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+          <rect x="6" y="2.5" width="16" height="19" rx="2" fill="#F37B53" />
+          <path d="M6 12h16v7.5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V12z" fill="#D24726" />
+          <rect x="1.5" y="6" width="12" height="12" rx="2" fill="#A92B15" />
+          <path
+            d="M5.4 9h2.7c1.4 0 2.2.8 2.2 2s-.8 2-2.2 2H6.8v2H5.4V9zm1.4 2.9h1.2c.6 0 .9-.3.9-.9s-.3-.9-.9-.9H6.8v1.8z"
+            fill="#FFFFFF"
+          />
         </svg>
       );
   }
