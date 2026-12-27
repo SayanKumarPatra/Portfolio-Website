@@ -43,8 +43,8 @@ const TOOLS_SKILLS: readonly TechSkillEntry[] = [
   { name: 'Canva', iconKey: 'canva' },
   { name: 'CapCut', iconKey: 'capcut' },
   { name: 'OBS Studio', iconKey: 'obs' },
-  { name: 'Microsoft Word', iconKey: 'msword' },
-  { name: 'Microsoft Excel', iconKey: 'msexcel' },
+  { name: 'Word', iconKey: 'msword' },
+  { name: 'Excel', iconKey: 'msexcel' },
   { name: 'PowerPoint', iconKey: 'mspowerpoint' },
 ];
 
@@ -165,7 +165,7 @@ export function SkillsSection() {
                 followMouse={true}
                 proximity={190}
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 whitespace-nowrap !py-1.5 !px-2.5 min-[390px]:!px-3 sm:!py-2 sm:!px-3.5 !text-[10px] min-[380px]:!text-[10.5px] sm:!text-[12px] ${
+                className={`shrink-0 whitespace-nowrap !py-[7px] !px-2.5 min-[390px]:!px-3.5 sm:!py-2 sm:!px-4 !text-[11px] min-[380px]:!text-[11.5px] sm:!text-[13px] ${
                   isActive ? '!font-semibold' : '!font-medium hover:text-white'
                 }`}
               >
@@ -185,44 +185,61 @@ export function SkillsSection() {
             exit={{ opacity: 0, y: -3 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             role="tabpanel"
-            className="grid grid-cols-3 gap-x-3 sm:gap-x-6 lg:gap-x-10 gap-y-2.5 sm:gap-y-3.5 pt-0.5"
+            className="grid grid-cols-3 gap-x-2 min-[380px]:gap-x-3 sm:gap-x-6 lg:gap-x-10 gap-y-3 sm:gap-y-4 pt-1"
           >
             {activeTab === 'professional'
               ? PROFESSIONAL_SKILLS.map((skill) => {
                   const Icon = skill.icon;
+                  const isCompactSingleLine =
+                    skill.id === 'communication' || skill.id === 'team-building';
                   return (
                     <div
                       key={skill.id}
-                      className="flex items-start gap-1.5 sm:gap-2 min-w-0"
+                      className="flex items-start gap-1.5 sm:gap-2.5 min-w-0"
                     >
                       <Icon
-                        className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#C084FC] shrink-0"
+                        className="w-[18px] h-[18px] sm:w-5 sm:h-5 text-[#C084FC] shrink-0"
                         aria-hidden="true"
                       />
                       <div className="flex-1 min-w-0 pb-1.5 border-b border-purple-300/20">
-                        <span className="block text-[10.5px] min-[380px]:text-[11px] sm:text-[13px] font-medium text-white leading-[1.2] break-words">
+                        <span
+                          className={`block font-medium text-white leading-[1.2] ${
+                            isCompactSingleLine
+                              ? 'whitespace-nowrap tracking-[-0.02em] text-[9.5px] min-[385px]:text-[10.5px] sm:text-[14px]'
+                              : 'text-[11.5px] min-[380px]:text-[12px] sm:text-[14px] break-words'
+                          }`}
+                        >
                           {skill.label[language]}
                         </span>
                       </div>
                     </div>
                   );
                 })
-              : activeTechSkills.map((skill) => (
-                  <div
-                    key={skill.name}
-                    className="flex items-start gap-1.5 sm:gap-2 min-w-0"
-                  >
-                    <TechBrandIcon
-                      name={skill.iconKey}
-                      className="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                    />
-                    <div className="flex-1 min-w-0 pb-1.5 border-b border-purple-300/20">
-                      <span className="block text-[10px] min-[380px]:text-[10.5px] sm:text-[13px] font-medium text-white leading-[1.2] break-words">
-                        {skill.name}
-                      </span>
+              : activeTechSkills.map((skill) => {
+                  const isCompactSingleLine = skill.iconKey === 'androidstudio';
+                  return (
+                    <div
+                      key={skill.name}
+                      className="flex items-start gap-1.5 sm:gap-2.5 min-w-0"
+                    >
+                      <TechBrandIcon
+                        name={skill.iconKey}
+                        className="w-[18px] h-[18px] sm:w-[22px] sm:h-[22px] shrink-0"
+                      />
+                      <div className="flex-1 min-w-0 pb-1.5 border-b border-purple-300/20">
+                        <span
+                          className={`block font-medium text-white leading-[1.2] ${
+                            isCompactSingleLine
+                              ? 'whitespace-nowrap tracking-[-0.02em] text-[9.5px] min-[385px]:text-[10.5px] sm:text-[14px]'
+                              : 'text-[11px] min-[380px]:text-[11.5px] sm:text-[14px] break-words'
+                          }`}
+                        >
+                          {skill.name}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
           </motion.div>
         </AnimatePresence>
       </div>

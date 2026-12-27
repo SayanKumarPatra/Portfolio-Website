@@ -499,20 +499,32 @@ export function Hero({ onNavigate }: HeroProps) {
                   href={resumeUrl}
                   download="SAYAN_KUMAR_PATRA_-_CV.pdf"
                   aria-label={t.about.downloadCv}
-                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                  <span>CV</span>
+                  <span>
+                    {language === 'bn'
+                      ? 'সিভি ডাউনলোড'
+                      : language === 'hi'
+                        ? 'CV डाउनलोड'
+                        : 'CV Download'}
+                  </span>
                 </a>
               ) : (
                 <button
                   type="button"
                   onClick={() => setCvNoticeOpen((prev) => !prev)}
                   aria-label={t.about.downloadCv}
-                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
+                  className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
                 >
                   <Download className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white shrink-0" aria-hidden="true" />
-                  <span>CV</span>
+                  <span>
+                    {language === 'bn'
+                      ? 'সিভি ডাউনলোড'
+                      : language === 'hi'
+                        ? 'CV डाउनलोड'
+                        : 'CV Download'}
+                  </span>
                 </button>
               )}
             </div>

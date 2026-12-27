@@ -261,7 +261,7 @@ export function AboutSection() {
                 {t.about.greeting}
               </h3>
 
-              <p className="text-[10px] min-[380px]:text-[10.5px] sm:text-sm lg:text-[14.5px] text-[var(--text-muted)] leading-[1.38] sm:leading-relaxed">
+              <p className="text-[11.5px] min-[380px]:text-[12px] sm:text-[15px] lg:text-[15.5px] text-[var(--text-muted)] leading-[1.42] sm:leading-relaxed">
                 {t.about.bio}
               </p>
             </div>
