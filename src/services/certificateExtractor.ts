@@ -241,26 +241,49 @@ export function parseCertificateText(
 }
 
 export async function extractRawTextFromPdfFile(file: File): Promise<string> {
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) });
   try {
-    const pdf = await loadingTask.promise;
-    const maxPages = Math.min(pdf.numPages, 2);
-    const chunks: string[] = [];
-    for (let i = 1; i <= maxPages; i++) {
-      const page = await pdf.getPage(i);
-      const content = await page.getTextContent();
-      const text = content.items
-        .map((item) => ('str' in item && typeof item.str === 'string' ? item.str : ''))
-        .join(' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (text) chunks.push(text);
-      page.cleanup();
+    const arrayBuffer = await file.arrayBuffer();
+    const rawBytes = new Uint8Array(arrayBuffer);
+    // Find %PDF- header within first 2048 bytes
+    let offset = -1;
+    const limit = Math.min(rawBytes.length - 5, 2048);
+    for (let i = 0; i <= limit; i++) {
+      if (
+        rawBytes[i] === 0x25 &&
+        rawBytes[i + 1] === 0x50 &&
+        rawBytes[i + 2] === 0x44 &&
+        rawBytes[i + 3] === 0x46 &&
+        rawBytes[i + 4] === 0x2d
+      ) {
+        offset = i;
+        break;
+      }
     }
-    return chunks.join('\n').trim();
-  } finally {
-    await loadingTask.destroy();
+    if (offset < 0) return '';
+
+    const pdfBytes = offset > 0 ? rawBytes.slice(offset) : rawBytes.slice();
+    const loadingTask = pdfjsLib.getDocument({ data: pdfBytes, stopAtErrors: false });
+    try {
+      const pdf = await loadingTask.promise;
+      const maxPages = Math.min(pdf.numPages, 2);
+      const chunks: string[] = [];
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const text = content.items
+          .map((item) => ('str' in item && typeof item.str === 'string' ? item.str : ''))
+          .join(' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (text) chunks.push(text);
+        page.cleanup();
+      }
+      return chunks.join('\n').trim();
+    } finally {
+      await loadingTask.destroy();
+    }
+  } catch {
+    return '';
   }
 }
 

@@ -401,8 +401,10 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
         });
 
         note = converted.originalPdfSkippedReason;
-        originalPdfName = converted.originalPdfName;
-        originalPdfSize = converted.originalPdfSize;
+        if (!converted.recoveredAsImage) {
+          originalPdfName = converted.originalPdfName;
+          originalPdfSize = converted.originalPdfSize;
+        }
 
         // Upload thumbnail + pages + optional original PDF
         const totalUploads =
