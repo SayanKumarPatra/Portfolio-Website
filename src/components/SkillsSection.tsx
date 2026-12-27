@@ -133,11 +133,11 @@ export function SkillsSection() {
           <span className="text-purple-accent">{t.skills.titleAccent}</span>
         </h2>
 
-        {/* Single-line SpecularButton Category Tabs: Programming | Web Dev | Tools | Professional */}
+        {/* Single-line fixed SpecularButton Category Tabs (no scroll/wobble): Programming | Web Dev | Tools | Soft Skills */}
         <div
           role="tablist"
           aria-label="Skill categories"
-          className="flex flex-nowrap items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5"
+          className="flex flex-nowrap items-center justify-start gap-1.5 sm:gap-2 overflow-visible select-none py-0.5"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -165,8 +165,8 @@ export function SkillsSection() {
                 followMouse={true}
                 proximity={190}
                 onClick={() => setActiveTab(tab.id)}
-                className={`shrink-0 whitespace-nowrap !py-[7px] !px-2.5 min-[390px]:!px-3.5 sm:!py-2 sm:!px-4 !text-[11px] min-[380px]:!text-[11.5px] sm:!text-[13px] ${
-                  isActive ? '!font-semibold' : '!font-medium hover:text-white'
+                className={`shrink-0 whitespace-nowrap !transform-none !font-semibold !py-[7px] !px-2.5 min-[390px]:!px-3 sm:!py-2 sm:!px-4 !text-[10.5px] min-[380px]:!text-[11px] min-[390px]:!text-[11.5px] sm:!text-[13px] ${
+                  isActive ? '' : 'hover:text-white'
                 }`}
               >
                 <span className="sm:hidden">{tab.mobileLabel}</span>
