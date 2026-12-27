@@ -1,8 +1,8 @@
 import {
   Download,
-  Folder,
   Play,
   RotateCcw,
+  Send,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -227,12 +227,12 @@ export function Hero({ onNavigate }: HeroProps) {
             {/* Left-aligned Compact Button Pair on one line */}
             <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 pt-1.5 sm:pt-2 max-w-full">
               <a
-                href="#projects"
-                onClick={() => onNavigate('projects')}
+                href="#contact"
+                onClick={() => onNavigate('contact')}
                 className="btn-primary !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
               >
-                <Folder className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
-                <span>{t.hero.viewProjects}</span>
+                <Send className="w-2.5 h-2.5 sm:w-3 sm:h-3 shrink-0" aria-hidden="true" />
+                <span>{t.hero.hireMe}</span>
               </a>
 
               {resumeUrl ? (

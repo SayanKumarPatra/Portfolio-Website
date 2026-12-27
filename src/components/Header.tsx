@@ -1,4 +1,4 @@
-import { Check, Globe, Menu, MoreVertical, Send, X } from 'lucide-react';
+import { Check, Folder, Globe, Menu, MoreVertical, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
@@ -140,18 +140,32 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
           })}
         </nav>
 
-        {/* Right Controls: Let's Connect CTA + Right-Side Three-Dot / Menu Button (Language inside!) */}
+        {/* Right Controls: View Projects CTA + Right-Side Three-Dot / Menu Button (Language inside!) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          {/* Vibrant Let's Connect CTA Pill */}
-          <a
-            href="#contact"
-            onClick={() => handleLinkClick('contact')}
-            className="btn-primary !min-h-[34px] sm:!min-h-[38px] !px-3 sm:!px-4 text-[11px] sm:text-xs gap-1 sm:gap-1.5"
-          >
-            <Send className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden min-[390px]:inline">{t.nav.letsConnect}</span>
-            <span className="min-[390px]:hidden">{t.nav.contact}</span>
-          </a>
+          {/* Vibrant View Projects CTA Pill + Spring Arrow Pointer */}
+          <div className="relative flex items-center">
+            <a
+              href="#projects"
+              onClick={() => handleLinkClick('projects')}
+              className="btn-primary !min-h-[34px] sm:!min-h-[38px] !px-3 sm:!px-4 text-[11px] sm:text-xs gap-1 sm:gap-1.5 whitespace-nowrap"
+            >
+              <Folder className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden min-[390px]:inline">{t.hero.viewProjects}</span>
+              <span className="min-[390px]:hidden">{t.nav.projects}</span>
+            </a>
+
+            <img
+              src="/assets/aistudio/edee3ad2-4358-4711-9d52-ad429f01d02b_ae8dfb9f.png"
+              alt=""
+              aria-hidden="true"
+              width={68}
+              height={123}
+              decoding="async"
+              className={`pointer-events-none select-none absolute top-full left-1/2 -translate-x-1/2 mt-1 w-[19px] sm:w-[26px] md:w-[30px] lg:w-[34px] h-auto object-contain transition-opacity duration-200 ${
+                isScrolled || menuOpen ? 'opacity-0' : 'opacity-100'
+              }`}
+            />
+          </div>
 
           {/* Desktop Three-Dot Menu holding the Language Switcher */}
           <div className="relative hidden lg:block" ref={moreMenuRef}>
