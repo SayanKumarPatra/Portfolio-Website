@@ -2,6 +2,7 @@ import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { AdminPortal } from './components/AdminPortal';
+import { AllCertificatesPage } from './components/AllCertificatesPage';
 import { AllProjectsPage } from './components/AllProjectsPage';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
@@ -45,6 +46,9 @@ function PortfolioShell() {
   const [showAllProjects, setShowAllProjects] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.hash === '#all-projects' : false
   );
+  const [showAllCertificates, setShowAllCertificates] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#all-certificates' : false
+  );
   const [showAdmin, setShowAdmin] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.hash === '#admin' : false
   );
@@ -58,6 +62,7 @@ function PortfolioShell() {
   useEffect(() => {
     const onHashChange = () => {
       setShowAllProjects(window.location.hash === '#all-projects');
+      setShowAllCertificates(window.location.hash === '#all-certificates');
       setShowAdmin(window.location.hash === '#admin');
     };
     window.addEventListener('hashchange', onHashChange);
@@ -67,6 +72,23 @@ function PortfolioShell() {
       window.removeEventListener('popstate', onHashChange);
     };
   }, []);
+
+  const handleOpenAllCertificates = () => {
+    if (window.location.hash !== '#all-certificates') {
+      window.history.pushState(null, '', '#all-certificates');
+    }
+    setShowAllCertificates(true);
+  };
+
+  const handleBackFromAllCertificates = () => {
+    setShowAllCertificates(false);
+    if (window.location.hash === '#all-certificates') {
+      window.history.pushState(null, '', '#certifications');
+    }
+    window.requestAnimationFrame(() => {
+      document.getElementById('certifications')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  };
 
   const handleBackFromAdmin = () => {
     setShowAdmin(false);
@@ -102,7 +124,7 @@ function PortfolioShell() {
   };
 
   useEffect(() => {
-    if (showAllProjects || showAdmin) return;
+    if (showAllProjects || showAllCertificates || showAdmin) return;
     const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -171,12 +193,20 @@ function PortfolioShell() {
       observer.disconnect();
       window.removeEventListener('scroll', updateFromScroll);
     };
-  }, [showAllProjects, showAdmin]);
+  }, [showAllProjects, showAllCertificates, showAdmin]);
 
   if (showAdmin) {
     return (
       <MotionConfig reducedMotion="user">
         <AdminPortal onBack={handleBackFromAdmin} />
+      </MotionConfig>
+    );
+  }
+
+  if (showAllCertificates) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AllCertificatesPage onBack={handleBackFromAllCertificates} />
       </MotionConfig>
     );
   }
@@ -225,7 +255,7 @@ function PortfolioShell() {
           {/* 06. My Experience */}
           <ExperienceSection />
           {/* 07. Certificates */}
-          <CertificationsSection />
+          <CertificationsSection onViewAll={handleOpenAllCertificates} />
           {/* 08. My Story & Mission (grouped: My Story & My Vision) */}
           <div data-section-group="story-and-mission">
             <StorySection />
