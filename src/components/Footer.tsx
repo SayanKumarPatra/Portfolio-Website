@@ -21,7 +21,7 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="border-t border-white/10 pt-3 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-3 px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-white/10 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-3 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto flex flex-col gap-2.5">
         {/* Top compact row: Logo + Social Icons + Back to Top */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">

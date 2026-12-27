@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useRef } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const CARD_SIZES = {
@@ -375,7 +375,11 @@ const loadImage = (cache: Map<string, Promise<HTMLImageElement | null>>, url?: s
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
+    image.onerror = () => {
+      // Allow retrying later on transient slow/offline failures
+      cache.delete(url);
+      resolve(null);
+    };
     image.src = url;
   });
   cache.set(url, promise);
@@ -943,6 +947,10 @@ export function Lanyard({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const settingsRef = useRef<ResolvedSettings | null>(null);
   const applyRef = useRef<(() => void) | null>(null);
+  const recoveryAttemptsRef = useRef(0);
+  const [generation, setGeneration] = useState(0);
+  const [webglReady, setWebglReady] = useState(false);
+  const [contextLost, setContextLost] = useState(false);
 
   settingsRef.current = {
     frontImage,
@@ -975,14 +983,18 @@ export function Lanyard({
     const container = containerRef.current;
     if (!container) return undefined;
 
+    setWebglReady(false);
+    setContextLost(false);
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: 'default',
       });
     } catch {
+      setContextLost(true);
       return undefined;
     }
     renderer.setClearColor(0x000000, 0);
@@ -990,7 +1002,8 @@ export function Lanyard({
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1;
     const canvas = renderer.domElement;
-    canvas.className = 'block w-full h-full';
+    canvas.className = 'relative z-10 block w-full h-full transition-opacity duration-200';
+    canvas.style.opacity = '0';
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
 
@@ -1104,11 +1117,14 @@ export function Lanyard({
     let last = performance.now();
     let time = 0;
     let visible = true;
+    let pageVisible = document.visibilityState !== 'hidden';
+    let isContextLost = false;
     let alive = true;
     let placed = false;
     let hovering = false;
     let press: { x: number; y: number; time: number; point: THREE.Vector3 } | null = null;
     let imageToken = 0;
+    let recoveryTimer: number | null = null;
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
     const getSettings = () => settingsRef.current!;
@@ -1137,9 +1153,30 @@ export function Lanyard({
       const s = getSettings();
       tileRatio = paintStrap(strapCanvas, images.strap, parseColor(s.strapColor, [0.07, 0.07, 0.07]));
       weave.repeat.set(2, 2 * tileRatio);
-      strapTexture.dispose();
       strapTexture.needsUpdate = true;
       start();
+    };
+
+    const reloadMissingImages = () => {
+      const s = getSettings();
+      const missingFront = Boolean(s.frontImage && !images.front);
+      const missingBack = Boolean(s.backImage && !images.back);
+      const missingStrap = Boolean(s.strapImage && !images.strap);
+      if (!missingFront && !missingBack && !missingStrap) return;
+      const token = ++imageToken;
+      void Promise.all([
+        missingFront ? loadImage(imageCache, s.frontImage) : Promise.resolve(images.front),
+        missingBack ? loadImage(imageCache, s.backImage) : Promise.resolve(images.back),
+        missingStrap ? loadImage(imageCache, s.strapImage) : Promise.resolve(images.strap),
+      ]).then(([front, back, strap]) => {
+        if (!alive || token !== imageToken || isContextLost) return;
+        images.front = front;
+        images.back = back;
+        images.strap = strap;
+        paintFaces();
+        repaintStrap();
+        render();
+      });
     };
 
     const frameView = () => {
@@ -1198,7 +1235,7 @@ export function Lanyard({
       if (framingKey !== applied.framingKey) {
         frameView();
         if (!placed) {
-          placeHanging(sim, layout, s.intro && !reducedMotion);
+          placeHanging(sim, layout, s.intro && !reducedMotion && generation === 0);
           placed = true;
         } else if (layoutKey !== applied.layoutKey) {
           placeHanging(sim, layout, false);
@@ -1339,11 +1376,18 @@ export function Lanyard({
       clampGroup.position.copy(hang);
     };
 
+    let signaledReady = false;
     const render = () => {
+      if (!alive || isContextLost || renderer.getContext().isContextLost()) return;
       cardGroup.position.copy(sim.body.position);
       cardGroup.quaternion.copy(sim.body.quaternion);
       updateBand();
       renderer.render(scene, camera);
+      if (!signaledReady && images.front) {
+        signaledReady = true;
+        canvas.style.opacity = '1';
+        setWebglReady(true);
+      }
     };
 
     const physics = (): PhysicsParams => {
@@ -1375,7 +1419,7 @@ export function Lanyard({
 
     const tick = (now: number) => {
       raf = 0;
-      if (!alive) return;
+      if (!alive || isContextLost || !pageVisible) return;
       const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
       time += dt;
@@ -1388,11 +1432,11 @@ export function Lanyard({
       }
       render();
       const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
-      if (visible && !resting) raf = requestAnimationFrame(tick);
+      if (visible && pageVisible && !resting) raf = requestAnimationFrame(tick);
     };
 
     const start = () => {
-      if (raf || !visible || !alive) return;
+      if (raf || !visible || !pageVisible || isContextLost || !alive) return;
       sim.calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1507,55 +1551,167 @@ export function Lanyard({
       render();
     };
 
+    const clearRecoveryTimer = () => {
+      if (recoveryTimer !== null) {
+        window.clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
+    };
+
+    const scheduleRebuild = () => {
+      if (!alive || recoveryAttemptsRef.current >= 2) return;
+      clearRecoveryTimer();
+      recoveryTimer = window.setTimeout(() => {
+        if (!alive || document.visibilityState === 'hidden') return;
+        recoveryAttemptsRef.current += 1;
+        setGeneration((value) => value + 1);
+      }, 1200);
+    };
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      isContextLost = true;
+      canvas.style.opacity = '0';
+      setContextLost(true);
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (document.visibilityState !== 'hidden') scheduleRebuild();
+    };
+
+    const onContextRestored = () => {
+      clearRecoveryTimer();
+      isContextLost = false;
+      recoveryAttemptsRef.current = 0;
+      setGeneration((value) => value + 1);
+    };
+
+    const restoreAfterResume = () => {
+      if (!alive) return;
+      const glLost = renderer.getContext().isContextLost();
+      if (isContextLost || glLost) {
+        isContextLost = true;
+        canvas.style.opacity = '0';
+        setContextLost(true);
+        scheduleRebuild();
+        return;
+      }
+      clearRecoveryTimer();
+      recoveryAttemptsRef.current = 0;
+      // Repaint 2D backing canvases & re-upload GPU textures in case mobile OS evicted them silently
+      paintFaces();
+      repaintStrap();
+      grain.needsUpdate = true;
+      weave.needsUpdate = true;
+      reloadMissingImages();
+      render();
+      start();
+    };
+
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible) start();
+      if (visible && pageVisible && !isContextLost) start();
     });
     intersectionObserver.observe(container);
     const onVisibility = () => {
-      if (!document.hidden) start();
+      pageVisible = document.visibilityState !== 'hidden';
+      if (!pageVisible) {
+        clearRecoveryTimer();
+        cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      restoreAfterResume();
     };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted || document.visibilityState === 'visible') {
+        pageVisible = true;
+        restoreAfterResume();
+      }
+    };
+    const onOnline = () => {
+      if (document.visibilityState === 'visible' && !isContextLost) {
+        reloadMissingImages();
+      }
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
     document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('online', onOnline);
 
     applyRef.current = apply;
     resize();
 
     return () => {
       alive = false;
+      clearRecoveryTimer();
       cancelAnimationFrame(raf);
       applyRef.current = null;
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('online', onOnline);
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
       canvas.removeEventListener('touchstart', onTouchStart);
-      [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach((mesh) =>
-        mesh.geometry?.dispose()
-      );
-      [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach((material) =>
-        material.dispose()
-      );
-      [frontTexture, backTexture, strapTexture, grain, weave].forEach((texture) =>
-        texture.dispose()
-      );
-      environment.dispose();
+      if (!renderer.getContext().isContextLost()) {
+        [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach((mesh) =>
+          mesh.geometry?.dispose()
+        );
+        [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach((material) =>
+          material.dispose()
+        );
+        [frontTexture, backTexture, strapTexture, grain, weave].forEach((texture) =>
+          texture.dispose()
+        );
+        environment.dispose();
+      }
       renderer.dispose();
       if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-  }, []);
+  }, [generation]);
+
+  const showStaticFallback = Boolean(frontImage && (!webglReady || contextLost));
 
   return (
     <div
       ref={containerRef}
       className={`relative w-full h-full overflow-hidden ${className}`.trim()}
       style={style}
-    />
+    >
+      {showStaticFallback && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
+        >
+          {/* Minimal static strap + portrait card matching lanyard framing so zero black box ever appears */}
+          <div
+            className="w-[10%] max-w-[20px] flex-1 max-h-[30%] -mb-2 rounded-b-sm opacity-95"
+            style={{ backgroundColor: strapColor }}
+          />
+          <div
+            className="relative w-[56%] max-w-[180px] aspect-[1.6/2.25] rounded-2xl overflow-hidden border border-white/15 shadow-[0_14px_30px_-8px_rgba(3,2,18,0.85)]"
+            style={{ backgroundColor: cardColor }}
+          >
+            <img
+              src={frontImage}
+              alt=""
+              decoding="async"
+              className={`w-full h-full ${imageFit === 'contain' ? 'object-contain' : 'object-cover'}`}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

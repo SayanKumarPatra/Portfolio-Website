@@ -4,7 +4,6 @@ import { AboutSection } from './components/AboutSection';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
-import ClickSpark from './components/ClickSpark';
 import { ContactSection } from './components/ContactSection';
 import { CurrentlyLearningSection } from './components/CurrentlyLearningSection';
 import { ExperienceSection } from './components/ExperienceSection';
@@ -13,7 +12,6 @@ import { Footer } from './components/Footer';
 import { GitHubActivitySection } from './components/GitHubActivitySection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { MobileBottomNav } from './components/MobileBottomNav';
 import { ProjectsSection } from './components/ProjectsSection';
 import { SkillsSection } from './components/SkillsSection';
 import { StorySection } from './components/StorySection';
@@ -123,18 +121,7 @@ function PortfolioShell() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <ClickSpark
-        sparkColor={['#c084fc', '#818cf8', '#00e1ee', '#ffffff']}
-        shape="line"
-        sparkCount={8}
-        sparkSize={7}
-        sparkWidth={1.5}
-        sparkRadius={16}
-        duration={360}
-        randomness={0.15}
-        glow={0.2}
-      >
-        <div className="portfolio-canvas min-h-screen flex flex-col overflow-x-clip">
+      <div className="portfolio-canvas min-h-screen flex flex-col overflow-x-clip">
         {/* 1. Header and menu */}
         <Header activeSection={activeSection} onNavigate={handleNavigate} />
 
@@ -170,14 +157,12 @@ function PortfolioShell() {
 
         {/* 17. Footer */}
         <Footer onNavigate={handleNavigate} />
-        <MobileBottomNav activeSection={activeSection} onNavigate={handleNavigate} />
 
         <CaseStudyModal
           project={selectedProject}
           onClose={() => setSelectedProject(null)}
         />
-        </div>
-      </ClickSpark>
+      </div>
     </MotionConfig>
   );
 }

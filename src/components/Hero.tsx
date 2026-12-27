@@ -23,13 +23,35 @@ export function Hero({ onNavigate }: HeroProps) {
   const intro = EXTRA_LABELS[language].heroIntro;
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userMutedRef = useRef<boolean | null>(null);
+  const wasPlayingBeforeHideRef = useRef(false);
+  const pendingResumeTimeRef = useRef<number | null>(null);
+  const retryCountRef = useRef(0);
+  const resumeTimerRef = useRef<number | null>(null);
 
   const [isMuted, setIsMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [needsManualPlay, setNeedsManualPlay] = useState(false);
   const [videoError, setVideoError] = useState(false);
+  const [posterError, setPosterError] = useState(false);
+  const [isSurfaceReady, setIsSurfaceReady] = useState(false);
+  const [showPosterAfterBackgroundEnd, setShowPosterAfterBackgroundEnd] = useState(false);
   const [cvNoticeOpen, setCvNoticeOpen] = useState(false);
+
+  const hasEndedRef = useRef(false);
+  hasEndedRef.current = hasEnded;
+  const isMutedRef = useRef(false);
+  isMutedRef.current = isMuted;
+  const videoErrorRef = useRef(false);
+  videoErrorRef.current = videoError;
+  const isSurfaceReadyRef = useRef(false);
+  isSurfaceReadyRef.current = isSurfaceReady;
+
+  const markSurfaceReady = () => {
+    setIsSurfaceReady(true);
+    setShowPosterAfterBackgroundEnd(false);
+  };
 
   // Autoplay once on every page visit / refresh (try with audio first, fallback to muted autoplay so video always starts cleanly)
   useEffect(() => {
@@ -41,13 +63,15 @@ export function Hero({ onNavigate }: HeroProps) {
     const startPlayback = async () => {
       video.currentTime = 0;
       setHasEnded(false);
+      setShowPosterAfterBackgroundEnd(false);
 
       // Attempt unmuted playback first
-      video.muted = false;
+      const preferredMute = userMutedRef.current;
+      video.muted = preferredMute ?? false;
       try {
         await video.play();
         if (!cancelled) {
-          setIsMuted(false);
+          setIsMuted(video.muted);
           setIsPlaying(true);
           setNeedsManualPlay(false);
         }
@@ -56,7 +80,7 @@ export function Hero({ onNavigate }: HeroProps) {
         // Browser blocked unmuted autoplay before user gesture; fall back to muted autoplay
       }
 
-      if (cancelled) return;
+      if (cancelled || preferredMute === true) return;
       video.muted = true;
       setIsMuted(true);
 
@@ -81,11 +105,150 @@ export function Hero({ onNavigate }: HeroProps) {
     };
   }, [videoError]);
 
+  // Recover video decoder surface cleanly after app switches, lock/unlock, tab switches, or bfcache restore
+  useEffect(() => {
+    const clearResumeTimer = () => {
+      if (resumeTimerRef.current !== null) {
+        window.clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = null;
+      }
+    };
+
+    const resumeVideoSurface = () => {
+      const video = videoRef.current;
+      if (!video) return;
+
+      // Retry transient background error once connectivity / tab returns (capped, no reload loop)
+      if (videoErrorRef.current) {
+        if (retryCountRef.current < 2) {
+          retryCountRef.current += 1;
+          setVideoError(false);
+          setIsSurfaceReady(false);
+        }
+        return;
+      }
+
+      // If video had already finished, show crisp poster image instead of an evicted black decoder frame
+      if (hasEndedRef.current) {
+        setShowPosterAfterBackgroundEnd(true);
+        setIsSurfaceReady(false);
+        return;
+      }
+
+      const savedTime = Number.isFinite(video.currentTime) ? video.currentTime : 0;
+      const shouldResumePlay = wasPlayingBeforeHideRef.current;
+      const preferredMute = userMutedRef.current ?? isMutedRef.current;
+
+      // Temporarily show poster while verifying / repainting the hardware video frame
+      setIsSurfaceReady(false);
+      video.muted = preferredMute;
+
+      const finishResume = async () => {
+        if (pendingResumeTimeRef.current !== null) {
+          const target = pendingResumeTimeRef.current;
+          pendingResumeTimeRef.current = null;
+          if (target > 0 && Number.isFinite(video.duration) && target < video.duration) {
+            try {
+              video.currentTime = target;
+            } catch {
+              // Ignore seek errors while metadata stabilizes
+            }
+          }
+        }
+        if (shouldResumePlay && !hasEndedRef.current) {
+          try {
+            await video.play();
+            setIsPlaying(true);
+            setNeedsManualPlay(false);
+          } catch {
+            // Preserve user mute preference; only prompt manual play if blocked
+            setIsPlaying(false);
+            setNeedsManualPlay(true);
+          }
+        }
+        if (video.readyState >= 2) {
+          setIsSurfaceReady(true);
+          setShowPosterAfterBackgroundEnd(false);
+        }
+      };
+
+      if (video.readyState < 2) {
+        if (retryCountRef.current < 2) {
+          retryCountRef.current += 1;
+          pendingResumeTimeRef.current = savedTime;
+          try {
+            video.load();
+          } catch {
+            // Ignore reload errors
+          }
+          clearResumeTimer();
+          resumeTimerRef.current = window.setTimeout(() => {
+            void finishResume();
+          }, 250);
+        }
+        return;
+      }
+
+      // Force hardware decoder surface repaint on Android Chrome / iOS Safari without full reload
+      try {
+        if (savedTime > 0 && !video.seeking) {
+          video.currentTime = savedTime;
+        }
+      } catch {
+        // Ignore seek errors
+      }
+      clearResumeTimer();
+      resumeTimerRef.current = window.setTimeout(() => {
+        void finishResume();
+      }, 60);
+    };
+
+    const onVisibilityChange = () => {
+      const video = videoRef.current;
+      if (document.visibilityState === 'hidden') {
+        clearResumeTimer();
+        if (video && !video.paused && !video.ended) {
+          wasPlayingBeforeHideRef.current = true;
+          video.pause();
+        } else {
+          wasPlayingBeforeHideRef.current = false;
+        }
+        return;
+      }
+      resumeVideoSurface();
+    };
+
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted || document.visibilityState === 'visible') {
+        resumeVideoSurface();
+      }
+    };
+
+    const onOnline = () => {
+      if (document.visibilityState === 'visible' && (videoErrorRef.current || !isSurfaceReadyRef.current)) {
+        retryCountRef.current = 0;
+        resumeVideoSurface();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pageshow', onPageShow);
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      clearResumeTimer();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pageshow', onPageShow);
+      window.removeEventListener('online', onOnline);
+    };
+  }, []);
+
   const handleToggleSound = async () => {
     const video = videoRef.current;
     if (!video) return;
 
     const nextMuted = !isMuted;
+    userMutedRef.current = nextMuted;
     video.muted = nextMuted;
     setIsMuted(nextMuted);
 
@@ -94,6 +257,7 @@ export function Hero({ onNavigate }: HeroProps) {
         await video.play();
         setIsPlaying(true);
         setNeedsManualPlay(false);
+        markSurfaceReady();
       } catch {
         // Ignore playback rejection
       }
@@ -104,19 +268,37 @@ export function Hero({ onNavigate }: HeroProps) {
     const video = videoRef.current;
     if (!video) return;
 
-    video.currentTime = 0;
-    video.muted = false;
-    setIsMuted(false);
+    retryCountRef.current = 0;
+    const preferredMute = userMutedRef.current ?? false;
+    video.muted = preferredMute;
+    setIsMuted(preferredMute);
     setHasEnded(false);
+    setShowPosterAfterBackgroundEnd(false);
     setNeedsManualPlay(false);
+
+    if (video.readyState < 2) {
+      try {
+        video.load();
+      } catch {
+        // Ignore reload errors
+      }
+    }
+    try {
+      video.currentTime = 0;
+    } catch {
+      // Ignore seek errors
+    }
 
     try {
       await video.play();
       setIsPlaying(true);
+      markSurfaceReady();
     } catch {
-      video.muted = true;
-      setIsMuted(true);
-      await video.play().catch(() => {});
+      if (userMutedRef.current === null) {
+        video.muted = true;
+        setIsMuted(true);
+        await video.play().catch(() => {});
+      }
     }
   };
 
@@ -124,14 +306,29 @@ export function Hero({ onNavigate }: HeroProps) {
     const video = videoRef.current;
     if (!video) return;
 
-    video.currentTime = 0;
-    video.muted = false;
-    setIsMuted(false);
+    retryCountRef.current = 0;
+    const preferredMute = userMutedRef.current ?? false;
+    video.muted = preferredMute;
+    setIsMuted(preferredMute);
     setHasEnded(false);
+    setShowPosterAfterBackgroundEnd(false);
+    if (video.readyState < 2) {
+      try {
+        video.load();
+      } catch {
+        // Ignore reload errors
+      }
+    }
+    try {
+      video.currentTime = 0;
+    } catch {
+      // Ignore seek errors
+    }
     try {
       await video.play();
       setIsPlaying(true);
       setNeedsManualPlay(false);
+      markSurfaceReady();
     } catch {
       setNeedsManualPlay(true);
     }
@@ -238,7 +435,7 @@ export function Hero({ onNavigate }: HeroProps) {
               {resumeUrl ? (
                 <a
                   href={resumeUrl}
-                  download
+                  download="SAYAN_KUMAR_PATRA_-_CV.pdf"
                   aria-label={t.about.downloadCv}
                   className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2.5 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
                 >
@@ -274,6 +471,21 @@ export function Hero({ onNavigate }: HeroProps) {
                 className="hero-video-aura pointer-events-none absolute -inset-4 sm:-inset-8 md:-inset-10 rounded-full blur-2xl"
               />
 
+              {/* Always-available Poster Fallback Layer underneath video so slow loading or background eviction never shows a black box */}
+              {!posterError && (
+                <img
+                  src={PORTFOLIO_DATA.owner.introVideoPosterUrl}
+                  alt={t.common.ownerFullName}
+                  onError={() => setPosterError(true)}
+                  decoding="async"
+                  className={`hero-video-mask pointer-events-none select-none absolute inset-0 z-[5] w-full h-full object-cover object-[50%_18%] brightness-[0.99] contrast-[1.03] transition-opacity duration-200 ${
+                    videoError || !isSurfaceReady || showPosterAfterBackgroundEnd
+                      ? 'opacity-100'
+                      : 'opacity-0'
+                  }`}
+                />
+              )}
+
               {!videoError ? (
                 <>
                   <video
@@ -285,15 +497,54 @@ export function Hero({ onNavigate }: HeroProps) {
                     preload="auto"
                     autoPlay
                     muted={isMuted}
+                    onLoadedData={() => {
+                      if (pendingResumeTimeRef.current !== null && videoRef.current) {
+                        const target = pendingResumeTimeRef.current;
+                        pendingResumeTimeRef.current = null;
+                        if (target > 0 && Number.isFinite(videoRef.current.duration) && target < videoRef.current.duration) {
+                          try {
+                            videoRef.current.currentTime = target;
+                          } catch {
+                            // Ignore seek error
+                          }
+                        }
+                      }
+                      retryCountRef.current = 0;
+                      markSurfaceReady();
+                    }}
+                    onCanPlay={() => {
+                      if (!showPosterAfterBackgroundEnd) markSurfaceReady();
+                    }}
+                    onSeeked={() => {
+                      if (!showPosterAfterBackgroundEnd) markSurfaceReady();
+                    }}
+                    onPlaying={() => {
+                      retryCountRef.current = 0;
+                      setIsPlaying(true);
+                      markSurfaceReady();
+                    }}
                     onPlay={() => setIsPlaying(true)}
                     onPause={() => setIsPlaying(false)}
                     onEnded={() => {
                       setIsPlaying(false);
                       setHasEnded(true);
+                      wasPlayingBeforeHideRef.current = false;
                     }}
-                    onError={() => setVideoError(true)}
+                    onStalled={() => {
+                      if (videoRef.current && videoRef.current.readyState < 2) {
+                        setIsSurfaceReady(false);
+                      }
+                    }}
+                    onError={() => {
+                      setIsSurfaceReady(false);
+                      setVideoError(true);
+                    }}
                     onClick={handleVideoSurfaceClick}
-                    className="hero-video-mask relative z-10 w-full h-full object-cover object-[50%_18%] select-none cursor-pointer brightness-[0.99] contrast-[1.03]"
+                    className={`hero-video-mask relative z-10 w-full h-full object-cover object-[50%_18%] select-none cursor-pointer brightness-[0.99] contrast-[1.03] transition-opacity duration-200 ${
+                      isSurfaceReady && !showPosterAfterBackgroundEnd
+                        ? 'opacity-100'
+                        : 'opacity-0'
+                    }`}
                   />
 
                   {/* Fallback manual Play trigger only if browser strictly blocks muted autoplay */}
@@ -309,7 +560,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     </button>
                   )}
                 </>
-              ) : (
+              ) : posterError ? (
                 <div className="relative z-10 w-full max-w-[320px] aspect-square rounded-full glass-card flex flex-col items-center justify-center gap-2">
                   <span className="font-display text-3xl md:text-5xl font-bold text-[var(--accent-text)]">
                     SKP
@@ -318,7 +569,7 @@ export function Hero({ onNavigate }: HeroProps) {
                     {t.common.ownerFullName}
                   </span>
                 </div>
-              )}
+              ) : null}
               {/* Icon-only Video Controls positioned neatly near the shirt/chest area */}
               {!videoError && (
                 <div className="pointer-events-none absolute z-20 inset-x-0 bottom-[18%] sm:bottom-[20%] md:bottom-[21%] flex items-center justify-center">

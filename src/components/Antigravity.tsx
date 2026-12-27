@@ -475,6 +475,7 @@ export function Antigravity({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wakeRef = useRef<(() => void) | null>(null);
+  const recoveryAttemptsRef = useRef(0);
   const [generation, setGeneration] = useState(0);
   const palette = color
     ? [color]
@@ -530,7 +531,7 @@ export function Antigravity({
       antialias: false,
       depth: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: 'default',
     });
     const parallel = gl
       ? (gl.getExtension('KHR_parallel_shader_compile') as {
@@ -842,13 +843,35 @@ export function Antigravity({
     window.addEventListener('pointercancel', onLeave, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
 
+    let recoveryTimer: number | null = null;
+    const clearRecoveryTimer = () => {
+      if (recoveryTimer !== null) {
+        window.clearTimeout(recoveryTimer);
+        recoveryTimer = null;
+      }
+    };
+    const scheduleRebuild = () => {
+      if (recoveryAttemptsRef.current >= 2) return;
+      clearRecoveryTimer();
+      recoveryTimer = window.setTimeout(() => {
+        if (document.visibilityState === 'hidden') return;
+        recoveryAttemptsRef.current += 1;
+        setGeneration((value) => value + 1);
+      }, 1200);
+    };
+
     const onLost = (event: Event) => {
       event.preventDefault();
       lost = true;
       cancelAnimationFrame(raf);
       raf = 0;
+      if (document.visibilityState !== 'hidden') scheduleRebuild();
     };
-    const onRestored = () => setGeneration((value) => value + 1);
+    const onRestored = () => {
+      clearRecoveryTimer();
+      recoveryAttemptsRef.current = 0;
+      setGeneration((value) => value + 1);
+    };
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
 
@@ -861,15 +884,35 @@ export function Antigravity({
     });
     intersection.observe(container);
 
-    const onVisibility = () => {
+    const resumeOnVisible = () => {
       pageVisible = document.visibilityState !== 'hidden';
+      if (!pageVisible) {
+        clearRecoveryTimer();
+        cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      if (lost || gl.isContextLost()) {
+        lost = true;
+        scheduleRebuild();
+        return;
+      }
+      clearRecoveryTimer();
+      recoveryAttemptsRef.current = 0;
       wake();
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted || document.visibilityState === 'visible') {
+        resumeOnVisible();
+      }
+    };
+    document.addEventListener('visibilitychange', resumeOnVisible);
+    window.addEventListener('pageshow', onPageShow);
 
     resize();
 
     return () => {
+      clearRecoveryTimer();
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       motion.removeEventListener('change', onMotionChange);
@@ -880,7 +923,8 @@ export function Antigravity({
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onLeave);
       document.documentElement.removeEventListener('pointerleave', onLeave);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', resumeOnVisible);
+      window.removeEventListener('pageshow', onPageShow);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       if (!gl.isContextLost()) {

@@ -164,7 +164,7 @@ export const PORTFOLIO_DATA = {
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
     introVideoUrl: '/assets/hero-intro.mp4',
     introVideoPosterUrl: '/assets/hero-intro-poster.webp',
-    resumeUrl: '', // Set to '/cv/resume.pdf' once CV PDF is added to /public/cv/
+    resumeUrl: '/assets/aistudio/SAYAN_KUMAR_PATRA_-_CV_118eecd7.pdf',
   },
 
   aboutFacts: [
