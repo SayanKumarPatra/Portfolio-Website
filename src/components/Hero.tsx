@@ -30,6 +30,7 @@ export function Hero({ onNavigate }: HeroProps) {
   const resumeTimerRef = useRef<number | null>(null);
 
   const [isMuted, setIsMuted] = useState(false);
+  const [isAutoMuted, setIsAutoMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasEnded, setHasEnded] = useState(false);
   const [needsManualPlay, setNeedsManualPlay] = useState(false);
@@ -43,6 +44,8 @@ export function Hero({ onNavigate }: HeroProps) {
   hasEndedRef.current = hasEnded;
   const isMutedRef = useRef(false);
   isMutedRef.current = isMuted;
+  const autoMutedRef = useRef(false);
+  autoMutedRef.current = isAutoMuted;
   const videoErrorRef = useRef(false);
   videoErrorRef.current = videoError;
   const isSurfaceReadyRef = useRef(false);
@@ -62,6 +65,7 @@ export function Hero({ onNavigate }: HeroProps) {
 
     const startPlayback = async () => {
       video.currentTime = 0;
+      video.volume = 1;
       setHasEnded(false);
       setShowPosterAfterBackgroundEnd(false);
 
@@ -72,6 +76,7 @@ export function Hero({ onNavigate }: HeroProps) {
         await video.play();
         if (!cancelled) {
           setIsMuted(video.muted);
+          setIsAutoMuted(false);
           setIsPlaying(true);
           setNeedsManualPlay(false);
         }
@@ -83,6 +88,7 @@ export function Hero({ onNavigate }: HeroProps) {
       if (cancelled || preferredMute === true) return;
       video.muted = true;
       setIsMuted(true);
+      setIsAutoMuted(true);
 
       try {
         await video.play();
@@ -104,6 +110,54 @@ export function Hero({ onNavigate }: HeroProps) {
       cancelled = true;
     };
   }, [videoError]);
+
+  // Automatically unlock and turn ON audio on the visitor's very first interaction anywhere on the page
+  useEffect(() => {
+    if (!isAutoMuted || hasEnded || videoError) return;
+
+    const unlockAudio = (event: Event) => {
+      // Skip if the user tapped the dedicated sound button itself (its own handler takes over)
+      if (event.target instanceof Element && event.target.closest('[data-sound-toggle]')) {
+        return;
+      }
+      if (userMutedRef.current === true) return;
+
+      const video = videoRef.current;
+      if (!video || hasEndedRef.current) return;
+
+      video.volume = 1;
+      video.muted = false;
+      setIsMuted(false);
+      setIsAutoMuted(false);
+      autoMutedRef.current = false;
+
+      void video
+        .play()
+        .then(() => {
+          setIsPlaying(true);
+          setNeedsManualPlay(false);
+          markSurfaceReady();
+        })
+        .catch(() => {
+          // If browser still blocks unmuted playback on this gesture, keep video playing muted
+          video.muted = true;
+          setIsMuted(true);
+          setIsAutoMuted(true);
+          autoMutedRef.current = true;
+          void video.play().catch(() => {});
+        });
+    };
+
+    document.addEventListener('click', unlockAudio, { capture: true, passive: true });
+    document.addEventListener('touchend', unlockAudio, { capture: true, passive: true });
+    document.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+
+    return () => {
+      document.removeEventListener('click', unlockAudio, { capture: true });
+      document.removeEventListener('touchend', unlockAudio, { capture: true });
+      document.removeEventListener('keydown', unlockAudio, { capture: true });
+    };
+  }, [isAutoMuted, hasEnded, videoError]);
 
   // Recover video decoder surface cleanly after app switches, lock/unlock, tab switches, or bfcache restore
   useEffect(() => {
@@ -247,8 +301,11 @@ export function Hero({ onNavigate }: HeroProps) {
     const video = videoRef.current;
     if (!video) return;
 
-    const nextMuted = !isMuted;
+    const nextMuted = !video.muted;
     userMutedRef.current = nextMuted;
+    autoMutedRef.current = false;
+    setIsAutoMuted(false);
+    video.volume = 1;
     video.muted = nextMuted;
     setIsMuted(nextMuted);
 
@@ -270,8 +327,10 @@ export function Hero({ onNavigate }: HeroProps) {
 
     retryCountRef.current = 0;
     const preferredMute = userMutedRef.current ?? false;
+    video.volume = 1;
     video.muted = preferredMute;
     setIsMuted(preferredMute);
+    setIsAutoMuted(false);
     setHasEnded(false);
     setShowPosterAfterBackgroundEnd(false);
     setNeedsManualPlay(false);
@@ -297,6 +356,7 @@ export function Hero({ onNavigate }: HeroProps) {
       if (userMutedRef.current === null) {
         video.muted = true;
         setIsMuted(true);
+        setIsAutoMuted(true);
         await video.play().catch(() => {});
       }
     }
@@ -308,8 +368,10 @@ export function Hero({ onNavigate }: HeroProps) {
 
     retryCountRef.current = 0;
     const preferredMute = userMutedRef.current ?? false;
+    video.volume = 1;
     video.muted = preferredMute;
     setIsMuted(preferredMute);
+    setIsAutoMuted(false);
     setHasEnded(false);
     setShowPosterAfterBackgroundEnd(false);
     if (video.readyState < 2) {
@@ -576,14 +638,21 @@ export function Hero({ onNavigate }: HeroProps) {
                   {!hasEnded && isPlaying && (
                     <button
                       type="button"
+                      data-sound-toggle="true"
                       onClick={handleToggleSound}
                       aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
                       title={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                      className="pointer-events-auto w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                      className={`pointer-events-auto inline-flex items-center justify-center rounded-full backdrop-blur-md border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
+                        isAutoMuted && isMuted
+                          ? 'gap-1 h-6 sm:h-[26px] px-2 sm:px-2.5 bg-[#7C3AED]/90 border-purple-200/70 text-white shadow-[0_0_16px_rgba(124,58,237,0.7)] animate-pulse'
+                          : 'w-6 h-6 sm:w-[26px] sm:h-[26px] bg-[var(--surface-elevated-bg)]/85 border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-white'
+                      }`}
                     >
                       {isMuted ? (
                         <VolumeX
-                          className="w-3 h-3 text-[var(--accent-text)] shrink-0"
+                          className={`w-3 h-3 shrink-0 ${
+                            isAutoMuted ? 'text-white' : 'text-[var(--accent-text)]'
+                          }`}
                           aria-hidden="true"
                         />
                       ) : (
@@ -591,6 +660,15 @@ export function Hero({ onNavigate }: HeroProps) {
                           className="w-3 h-3 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
+                      )}
+                      {isAutoMuted && isMuted && (
+                        <span className="text-[9.5px] sm:text-[10.5px] font-semibold leading-none whitespace-nowrap">
+                          {language === 'bn'
+                            ? 'সাউন্ড অন'
+                            : language === 'hi'
+                              ? 'साउंड ऑन'
+                              : 'Sound On'}
+                        </span>
                       )}
                     </button>
                   )}
