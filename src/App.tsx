@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { AllProjectsPage } from './components/AllProjectsPage';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
@@ -39,8 +40,42 @@ const TRACKED_SECTION_IDS = [
 function PortfolioShell() {
   const [activeSection, setActiveSection] = useState<string>('home');
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
+  const [showAllProjects, setShowAllProjects] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#all-projects' : false
+  );
   const { repos, loading } = useGitHubRepos();
   const manualLockUntilRef = useRef<number>(0);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setShowAllProjects(window.location.hash === '#all-projects');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onHashChange);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('popstate', onHashChange);
+    };
+  }, []);
+
+  const handleOpenAllProjects = () => {
+    setSelectedProject(null);
+    if (window.location.hash !== '#all-projects') {
+      window.history.pushState(null, '', '#all-projects');
+    }
+    setShowAllProjects(true);
+  };
+
+  const handleBackFromAllProjects = () => {
+    setSelectedProject(null);
+    setShowAllProjects(false);
+    if (window.location.hash === '#all-projects') {
+      window.history.pushState(null, '', '#projects');
+    }
+    window.requestAnimationFrame(() => {
+      document.getElementById('projects')?.scrollIntoView({ behavior: 'auto', block: 'start' });
+    });
+  };
 
   const handleNavigate = (sectionId: string) => {
     setActiveSection(sectionId);
@@ -49,6 +84,7 @@ function PortfolioShell() {
   };
 
   useEffect(() => {
+    if (showAllProjects) return;
     const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -117,7 +153,24 @@ function PortfolioShell() {
       observer.disconnect();
       window.removeEventListener('scroll', updateFromScroll);
     };
-  }, []);
+  }, [showAllProjects]);
+
+  if (showAllProjects) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AllProjectsPage
+          repos={repos}
+          loadingRepos={loading}
+          onSelectProject={setSelectedProject}
+          onBack={handleBackFromAllProjects}
+        />
+        <CaseStudyModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+      </MotionConfig>
+    );
+  }
 
   return (
     <MotionConfig reducedMotion="user">
@@ -137,7 +190,10 @@ function PortfolioShell() {
             <CurrentlyLearningSection />
           </div>
           {/* 04. Featured Projects */}
-          <ProjectsSection repos={repos} onSelectProject={setSelectedProject} />
+          <ProjectsSection
+            repos={repos}
+            onViewAll={handleOpenAllProjects}
+          />
           {/* 05. GitHub Activity */}
           <GitHubActivitySection repos={repos} loadingRepos={loading} />
           {/* 06. My Experience */}
