@@ -66,7 +66,16 @@ export interface FeaturedProject {
   screenshots?: string[];
   liveUrl?: string;
   githubUrl: string;
-  previewType: 'bca' | 'giftkart' | 'portfolio' | 'github';
+  previewType:
+    | 'bca'
+    | 'giftkart'
+    | 'mobileboi'
+    | 'mycampus'
+    | 'sana'
+    | 'billkart'
+    | 'shobdokotha'
+    | 'portfolio'
+    | 'github';
   highlights?: string[];
 }
 
@@ -441,27 +450,19 @@ export const PORTFOLIO_DATA = {
     'gift-karts': 'https://giftkarts.vercel.app/',
     'mobileboi-new': 'https://mobileboi.web.app/',
     'mobile-boi': 'https://mobileboi.web.app/',
+    mobileboi: 'https://mobileboi.web.app/',
+    'sana-ai': 'https://sanaai1.vercel.app/',
+    sanaai: 'https://sanaai1.vercel.app/',
+    sanaai1: 'https://sanaai1.vercel.app/',
+    billkart: 'https://billkarts.vercel.app/',
+    'bill-kart': 'https://billkarts.vercel.app/',
+    billkarts: 'https://billkarts.vercel.app/',
+    shobdokotha: 'https://shobdokotha.vercel.app/',
+    'shobdo-kotha': 'https://shobdokotha.vercel.app/',
     'portfolio-website': 'https://sayankumarpatra.web.app',
   } as Record<string, string>,
 
   featuredProjects: [
-    {
-      id: 'bca-study-point',
-      name: 'BCA Study Point',
-      repoMatchKey: 'bca',
-      category: 'Educational Platform',
-      description:
-        'A digital study platform built for BCA students to browse structured learning resources and academic materials cleanly across devices.',
-      technologies: ['React', 'Firebase', 'Vercel'],
-      liveUrl: 'https://bcastudypoint.vercel.app/',
-      githubUrl: 'https://github.com/SayanKumarPatra',
-      previewType: 'bca',
-      highlights: [
-        'Organized semester-wise study access',
-        'Mobile-friendly reading & navigation',
-        'Hosted cloud delivery for fast loading',
-      ],
-    },
     {
       id: 'giftkart',
       name: 'GiftKart',
@@ -477,6 +478,82 @@ export const PORTFOLIO_DATA = {
         'Responsive storefront layout',
         'Clean product presentation & navigation',
         'Component-driven frontend architecture',
+      ],
+    },
+    {
+      id: 'mobileboi',
+      name: 'MobileBoi',
+      repoMatchKey: 'mobileboi',
+      category: 'Web Application',
+      description:
+        'A modern web application designed for clean mobile-first browsing and fast everyday access across devices.',
+      technologies: ['React', 'Tailwind CSS', 'Firebase'],
+      liveUrl: 'https://mobileboi.web.app/',
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'mobileboi',
+    },
+    {
+      id: 'mycampus',
+      name: 'MyCampus',
+      repoMatchKey: 'campus',
+      category: 'Educational Platform',
+      description:
+        'A campus-focused web platform built to organize student information and academic resources cleanly in one place.',
+      technologies: ['React', 'TypeScript', 'Tailwind CSS'],
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'mycampus',
+    },
+    {
+      id: 'sana-ai',
+      name: 'Sana AI',
+      repoMatchKey: 'sana',
+      category: 'Web Application',
+      description:
+        'An interactive AI web application crafted with a clean interface for smooth, responsive everyday use.',
+      technologies: ['React', 'TypeScript', 'Vercel'],
+      liveUrl: 'https://sanaai1.vercel.app/',
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'sana',
+    },
+    {
+      id: 'billkart',
+      name: 'BillKart',
+      repoMatchKey: 'billkart',
+      category: 'Web Application',
+      description:
+        'A practical billing and management web application deployed for quick, reliable access across mobile and desktop.',
+      technologies: ['React', 'Tailwind CSS', 'Vercel'],
+      liveUrl: 'https://billkarts.vercel.app/',
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'billkart',
+    },
+    {
+      id: 'shobdokotha',
+      name: 'Shobdokotha',
+      repoMatchKey: 'shobdokotha',
+      category: 'Web Application',
+      description:
+        'A clean Bengali word and reading web platform designed for effortless browsing on phones and desktops.',
+      technologies: ['React', 'Tailwind CSS', 'Vercel'],
+      liveUrl: 'https://shobdokotha.vercel.app/',
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'shobdokotha',
+    },
+    {
+      id: 'bca-study-point',
+      name: 'BCA Study Point',
+      repoMatchKey: 'bca',
+      category: 'Educational Platform',
+      description:
+        'A digital study platform built for BCA students to browse structured learning resources and academic materials cleanly across devices.',
+      technologies: ['React', 'Firebase', 'Vercel'],
+      liveUrl: 'https://bcastudypoint.vercel.app/',
+      githubUrl: 'https://github.com/SayanKumarPatra',
+      previewType: 'bca',
+      highlights: [
+        'Organized semester-wise study access',
+        'Mobile-friendly reading & navigation',
+        'Hosted cloud delivery for fast loading',
       ],
     },
     {

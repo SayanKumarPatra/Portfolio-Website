@@ -18,7 +18,7 @@ interface ProjectsSectionProps {
   onViewAll: () => void;
 }
 
-const MAX_CAROUSEL_ITEMS = 6;
+const MAX_CAROUSEL_ITEMS = 7;
 
 export function isRealHttpUrl(url?: string): url is string {
   return Boolean(url && /^https?:\/\//i.test(url.trim()));
@@ -41,10 +41,12 @@ export function buildCombinedProjects(
 ): FeaturedProject[] {
   const matchedRepoIds = new Set<number>();
 
+  const normalizeMatch = (value: string) => value.toLowerCase().replace(/[\s\-_]+/g, '');
+
   const enrichedFeatured = PORTFOLIO_DATA.featuredProjects.map((project, orderIndex) => {
     const localized = t.projects.featured[project.id];
     const match = project.repoMatchKey
-      ? repos.find((r) => r.name.toLowerCase().includes(project.repoMatchKey!))
+      ? repos.find((r) => normalizeMatch(r.name).includes(normalizeMatch(project.repoMatchKey!)))
       : undefined;
 
     if (match) {
@@ -52,6 +54,10 @@ export function buildCombinedProjects(
     }
 
     const parsedTime = match?.updated_at ? Date.parse(match.updated_at) : 0;
+    const technologies =
+      match?.language && !project.technologies.some((tech) => tech.toLowerCase() === match.language!.toLowerCase())
+        ? [match.language, ...project.technologies]
+        : project.technologies;
 
     return {
       orderIndex,
@@ -60,6 +66,7 @@ export function buildCombinedProjects(
         ...project,
         name: localized?.name ?? project.name,
         description: localized?.description ?? (match?.description || project.description),
+        technologies,
         highlights: localized?.highlights ?? project.highlights,
         githubUrl: match ? match.html_url : project.githubUrl,
         liveUrl: resolveProjectLiveUrl({
@@ -112,26 +119,35 @@ function getProjectInitials(name: string): string {
 function getMonogramTone(previewType: FeaturedProject['previewType']): string {
   if (previewType === 'bca') return 'bg-sky-500/15 text-sky-200 border-sky-400/30';
   if (previewType === 'giftkart') return 'bg-pink-500/15 text-pink-200 border-pink-400/30';
+  if (previewType === 'mobileboi') return 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30';
+  if (previewType === 'mycampus') return 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30';
+  if (previewType === 'sana') return 'bg-violet-500/18 text-violet-100 border-violet-400/35';
+  if (previewType === 'billkart') return 'bg-amber-500/15 text-amber-200 border-amber-400/30';
+  if (previewType === 'shobdokotha') return 'bg-rose-500/15 text-rose-200 border-rose-400/30';
   if (previewType === 'portfolio') return 'bg-purple-500/18 text-purple-100 border-purple-400/35';
   return 'bg-indigo-500/15 text-indigo-200 border-indigo-400/30';
 }
 
 function getCoverGradient(previewType: FeaturedProject['previewType']): string {
-  if (previewType === 'bca') {
-    return 'from-[#0B1E3D] via-[#13295A] to-[#1A1344]';
-  }
-  if (previewType === 'giftkart') {
-    return 'from-[#2A1038] via-[#40184D] to-[#19113B]';
-  }
-  if (previewType === 'portfolio') {
-    return 'from-[#1F124C] via-[#2C1666] to-[#100C2E]';
-  }
+  if (previewType === 'bca') return 'from-[#0B1E3D] via-[#13295A] to-[#1A1344]';
+  if (previewType === 'giftkart') return 'from-[#2A1038] via-[#40184D] to-[#19113B]';
+  if (previewType === 'mobileboi') return 'from-[#092538] via-[#103852] to-[#14143B]';
+  if (previewType === 'mycampus') return 'from-[#0B2A26] via-[#123D37] to-[#141538]';
+  if (previewType === 'sana') return 'from-[#22104B] via-[#35176A] to-[#110C30]';
+  if (previewType === 'billkart') return 'from-[#2F1F0D] via-[#3D2712] to-[#191133]';
+  if (previewType === 'shobdokotha') return 'from-[#331026] via-[#471631] to-[#170F33]';
+  if (previewType === 'portfolio') return 'from-[#1F124C] via-[#2C1666] to-[#100C2E]';
   return 'from-[#121636] via-[#1B1D4A] to-[#0D0A28]';
 }
 
 function getCoverGlow(previewType: FeaturedProject['previewType']): string {
   if (previewType === 'bca') return 'bg-sky-400/25';
   if (previewType === 'giftkart') return 'bg-fuchsia-400/25';
+  if (previewType === 'mobileboi') return 'bg-cyan-400/25';
+  if (previewType === 'mycampus') return 'bg-emerald-400/22';
+  if (previewType === 'sana') return 'bg-violet-400/30';
+  if (previewType === 'billkart') return 'bg-amber-400/22';
+  if (previewType === 'shobdokotha') return 'bg-rose-400/25';
   if (previewType === 'portfolio') return 'bg-purple-400/30';
   return 'bg-indigo-400/22';
 }
