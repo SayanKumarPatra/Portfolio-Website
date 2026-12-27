@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
+import Antigravity from './Antigravity';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -154,17 +155,37 @@ export function Hero({ onNavigate }: HeroProps) {
       id="home"
       className="hero-backdrop relative overflow-hidden pt-[52px] pb-0 sm:pt-[58px] sm:pb-0.5 lg:pt-[60px] lg:pb-0.5 transition-colors duration-200"
     >
+      {/* Antigravity Particle Field — strictly clipped to Hero (above About), underneath all text & video */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <Antigravity
+          colors={['#ffda00', '#00e1ee', '#ffffff']}
+          colorMode="flow"
+          count={5000}
+          magnetRadius={18}
+          ringRadius={16}
+          particleSize={1}
+          autoAnimate={true}
+          clickRipple={true}
+          opacity={0.58}
+        />
+        {/* Soft dark scrim strictly behind foreground content to keep text crisp */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07061B]/65 via-[#07061B]/25 to-transparent" />
+      </div>
+
       {/* Subtle Ambient Accent Glows */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 right-0 w-72 h-72 sm:w-[460px] sm:h-[460px] rounded-full bg-[#7C3AED]/14 dark:bg-[#6E28FA]/36 blur-[110px]"
+        className="pointer-events-none absolute z-[1] -top-12 right-0 w-72 h-72 sm:w-[460px] sm:h-[460px] rounded-full bg-[#7C3AED]/14 dark:bg-[#6E28FA]/36 blur-[110px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#9E3EFF]/20 blur-[88px]"
+        className="pointer-events-none absolute z-[1] bottom-0 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#9E3EFF]/20 blur-[88px]"
       />
 
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative grid grid-cols-12 items-start gap-x-2 gap-y-1 md:gap-x-6 lg:gap-x-8">
           {/* Left Content Column — Compact requested hierarchy */}
           <motion.div
@@ -333,7 +354,7 @@ export function Hero({ onNavigate }: HeroProps) {
       {/* Subtle Bottom Wave Accent */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-4 sm:h-5 overflow-hidden"
+        className="pointer-events-none absolute z-10 inset-x-0 bottom-0 h-4 sm:h-5 overflow-hidden"
       >
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full">
           <defs>
