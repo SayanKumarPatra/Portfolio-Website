@@ -642,17 +642,11 @@ export function Hero({ onNavigate }: HeroProps) {
                       onClick={handleToggleSound}
                       aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
                       title={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                      className={`pointer-events-auto inline-flex items-center justify-center rounded-full backdrop-blur-md border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] ${
-                        isAutoMuted && isMuted
-                          ? 'gap-1 h-6 sm:h-[26px] px-2 sm:px-2.5 bg-[#7C3AED]/90 border-purple-200/70 text-white shadow-[0_0_16px_rgba(124,58,237,0.7)] animate-pulse'
-                          : 'w-6 h-6 sm:w-[26px] sm:h-[26px] bg-[var(--surface-elevated-bg)]/85 border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-white'
-                      }`}
+                      className="pointer-events-auto w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
                     >
                       {isMuted ? (
                         <VolumeX
-                          className={`w-3 h-3 shrink-0 ${
-                            isAutoMuted ? 'text-white' : 'text-[var(--accent-text)]'
-                          }`}
+                          className="w-3 h-3 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
                       ) : (
@@ -660,15 +654,6 @@ export function Hero({ onNavigate }: HeroProps) {
                           className="w-3 h-3 text-[var(--accent-text)] shrink-0"
                           aria-hidden="true"
                         />
-                      )}
-                      {isAutoMuted && isMuted && (
-                        <span className="text-[9.5px] sm:text-[10.5px] font-semibold leading-none whitespace-nowrap">
-                          {language === 'bn'
-                            ? 'সাউন্ড অন'
-                            : language === 'hi'
-                              ? 'साउंड ऑन'
-                              : 'Sound On'}
-                        </span>
                       )}
                     </button>
                   )}
