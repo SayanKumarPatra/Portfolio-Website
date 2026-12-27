@@ -147,11 +147,10 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             <a
               href="#projects"
               onClick={() => handleLinkClick('projects')}
-              className="btn-primary !min-h-[34px] sm:!min-h-[38px] !px-3 sm:!px-4 text-[11px] sm:text-xs gap-1 sm:gap-1.5 whitespace-nowrap"
+              className="btn-primary !min-h-[30px] sm:!min-h-[38px] !py-1 sm:!py-[0.55rem] !px-2.5 sm:!px-4 !text-[10.5px] sm:!text-xs !gap-1 sm:!gap-1.5 whitespace-nowrap"
             >
-              <Folder className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
-              <span className="hidden min-[390px]:inline">{t.hero.viewProjects}</span>
-              <span className="min-[390px]:hidden">{t.nav.projects}</span>
+              <Folder className="w-[11px] h-[11px] sm:w-3.5 sm:h-3.5 shrink-0" aria-hidden="true" />
+              <span>{t.hero.viewProjects}</span>
             </a>
 
             <img
@@ -161,7 +160,7 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
               width={68}
               height={123}
               decoding="async"
-              className={`pointer-events-none select-none absolute top-full left-1/2 -translate-x-1/2 mt-1 w-[19px] sm:w-[26px] md:w-[30px] lg:w-[34px] h-auto object-contain transition-opacity duration-200 ${
+              className={`pointer-events-none select-none absolute top-full right-2 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-1 w-[22px] sm:w-[26px] md:w-[30px] lg:w-[34px] h-auto object-contain transition-opacity duration-200 ${
                 isScrolled || menuOpen ? 'opacity-0' : 'opacity-100'
               }`}
             />
@@ -222,21 +221,23 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
             </AnimatePresence>
           </div>
 
-          {/* Mobile & Tablet Menu Button (< 1024px) — opens drawer with Navigation + Language Switcher */}
-          <button
-            type="button"
-            aria-label={menuOpen ? t.common.closeMenu : t.common.openMenu}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-slide-menu"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className="lg:hidden btn-icon !w-9 !h-9 !rounded-full"
-          >
-            {menuOpen ? (
-              <X className="w-4 h-4" aria-hidden="true" />
-            ) : (
-              <Menu className="w-4 h-4" aria-hidden="true" />
-            )}
-          </button>
+          {/* Tablet Menu Button (640px - 1023px) — wrapper enforces visibility because unlayered .btn-icon overrides utility hidden */}
+          <div className="hidden sm:flex lg:hidden items-center shrink-0">
+            <button
+              type="button"
+              aria-label={menuOpen ? t.common.closeMenu : t.common.openMenu}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-slide-menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="btn-icon !w-9 !h-9 !rounded-full"
+            >
+              {menuOpen ? (
+                <X className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Menu className="w-4 h-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
