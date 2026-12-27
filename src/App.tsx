@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
+import { AdminPortal } from './components/AdminPortal';
 import { AllProjectsPage } from './components/AllProjectsPage';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
 import { CaseStudyModal } from './components/CaseStudyModal';
@@ -20,6 +21,7 @@ import { VisionSection } from './components/VisionSection';
 import type { FeaturedProject } from './config/portfolio';
 import { LanguageProvider } from './context/LanguageContext';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
+import { initFirebaseAnalytics } from './lib/firebase';
 
 const TRACKED_SECTION_IDS = [
   'home',
@@ -43,12 +45,20 @@ function PortfolioShell() {
   const [showAllProjects, setShowAllProjects] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.location.hash === '#all-projects' : false
   );
+  const [showAdmin, setShowAdmin] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.location.hash === '#admin' : false
+  );
   const { repos, loading } = useGitHubRepos();
   const manualLockUntilRef = useRef<number>(0);
 
   useEffect(() => {
+    void initFirebaseAnalytics();
+  }, []);
+
+  useEffect(() => {
     const onHashChange = () => {
       setShowAllProjects(window.location.hash === '#all-projects');
+      setShowAdmin(window.location.hash === '#admin');
     };
     window.addEventListener('hashchange', onHashChange);
     window.addEventListener('popstate', onHashChange);
@@ -57,6 +67,14 @@ function PortfolioShell() {
       window.removeEventListener('popstate', onHashChange);
     };
   }, []);
+
+  const handleBackFromAdmin = () => {
+    setShowAdmin(false);
+    if (window.location.hash === '#admin') {
+      window.history.pushState(null, '', '#home');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
 
   const handleOpenAllProjects = () => {
     setSelectedProject(null);
@@ -84,7 +102,7 @@ function PortfolioShell() {
   };
 
   useEffect(() => {
-    if (showAllProjects) return;
+    if (showAllProjects || showAdmin) return;
     const sections = TRACKED_SECTION_IDS.map((id) => document.getElementById(id)).filter(
       (el): el is HTMLElement => el !== null
     );
@@ -153,7 +171,15 @@ function PortfolioShell() {
       observer.disconnect();
       window.removeEventListener('scroll', updateFromScroll);
     };
-  }, [showAllProjects]);
+  }, [showAllProjects, showAdmin]);
+
+  if (showAdmin) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <AdminPortal onBack={handleBackFromAdmin} />
+      </MotionConfig>
+    );
+  }
 
   if (showAllProjects) {
     return (

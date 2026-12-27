@@ -1,8 +1,9 @@
-import { Award, ChevronRight, FileText, Image as ImageIcon, X } from 'lucide-react';
+import { Award, ChevronRight, ExternalLink, FileText, Image as ImageIcon, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
+import { usePortfolioCertificates } from '../hooks/usePortfolioCertificates';
 import { LeftSectionHeading } from './SketchAccents';
 
 interface SelectedCertificate {
@@ -10,12 +11,15 @@ interface SelectedCertificate {
   title: string;
   issuer: string;
   details: string;
+  issueDate?: string;
+  credentialUrl?: string;
   imageUrl?: string;
 }
 
 export function CertificationsSection() {
   const { t } = useLanguage();
   const prefersReducedMotion = useReducedMotion();
+  const { liveCertificates } = usePortfolioCertificates();
   const [selectedCert, setSelectedCert] = useState<SelectedCertificate | null>(null);
 
   useEffect(() => {
@@ -27,7 +31,55 @@ export function CertificationsSection() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedCert]);
 
-  const visibleCerts = t.certifications.items.filter((cert) => !cert.isPlaceholder);
+  const visibleCerts = useMemo(() => {
+    const staticCerts = t.certifications.items
+      .filter((cert) => !cert.isPlaceholder)
+      .map((cert) => {
+        const rawCert = PORTFOLIO_DATA.certifications.find((c) => c.id === cert.id);
+        return {
+          id: cert.id,
+          title: cert.title,
+          issuer: cert.issuer,
+          summary: cert.summary,
+          details: cert.details,
+          issueDate: undefined as string | undefined,
+          credentialUrl: undefined as string | undefined,
+          imageUrl: rawCert?.imageUrl,
+        };
+      });
+
+    if (liveCertificates.length === 0) return staticCerts;
+
+    const liveById = new Map(liveCertificates.map((c) => [c.id, c]));
+    const mergedStatic = staticCerts.map((item) => {
+      const override = liveById.get(item.id);
+      if (!override) return item;
+      liveById.delete(item.id);
+      return {
+        ...item,
+        title: override.title || item.title,
+        issuer: override.issuer || item.issuer,
+        summary: override.summary || item.summary,
+        details: override.details || item.details,
+        issueDate: override.issueDate,
+        credentialUrl: override.credentialUrl,
+        imageUrl: override.imageUrl || item.imageUrl,
+      };
+    });
+
+    const extraLive = Array.from(liveById.values()).map((c) => ({
+      id: c.id,
+      title: c.title,
+      issuer: c.issuer,
+      summary: c.summary,
+      details: c.details,
+      issueDate: c.issueDate,
+      credentialUrl: c.credentialUrl,
+      imageUrl: c.imageUrl,
+    }));
+
+    return [...extraLive, ...mergedStatic];
+  }, [t.certifications.items, liveCertificates]);
 
   return (
     <section id="certifications" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
@@ -39,42 +91,42 @@ export function CertificationsSection() {
 
         {/* Compact borderless hairline list */}
         <ul className="flex flex-col border-t border-white/10">
-          {visibleCerts.map((cert, index) => {
-            const rawCert = PORTFOLIO_DATA.certifications.find((c) => c.id === cert.id);
-            return (
-              <motion.li
-                key={cert.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 'some' }}
-                transition={{
-                  duration: prefersReducedMotion ? 0 : 0.28,
-                  delay: prefersReducedMotion ? 0 : index * 0.04,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className="border-b border-white/10"
+          {visibleCerts.map((cert, index) => (
+            <motion.li
+              key={cert.id}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{
+                duration: prefersReducedMotion ? 0 : 0.28,
+                delay: prefersReducedMotion ? 0 : index * 0.04,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="border-b border-white/10"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  setSelectedCert({
+                    id: cert.id,
+                    title: cert.title,
+                    issuer: cert.issuer,
+                    details: cert.details,
+                    issueDate: cert.issueDate,
+                    credentialUrl: cert.credentialUrl,
+                    imageUrl: cert.imageUrl,
+                  })
+                }
+                className="group w-full min-h-[44px] text-left py-2.5 sm:py-3 px-1 flex items-start justify-between gap-3 hover:bg-white/[0.03] active:opacity-75 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
               >
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedCert({
-                      id: cert.id,
-                      title: cert.title,
-                      issuer: cert.issuer,
-                      details: cert.details,
-                      imageUrl: rawCert?.imageUrl,
-                    })
-                  }
-                  className="group w-full min-h-[44px] text-left py-2.5 sm:py-3 px-1 flex items-start justify-between gap-3 hover:bg-white/[0.03] active:opacity-75 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70"
-                >
-                  <div className="flex items-start gap-2.5 min-w-0">
-                    <div className="pt-0.5 shrink-0 text-amber-300">
-                      {rawCert?.imageUrl ? (
-                        <FileText className="w-4 h-4" aria-hidden="true" />
-                      ) : (
-                        <Award className="w-4 h-4" aria-hidden="true" />
-                      )}
-                    </div>
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="pt-0.5 shrink-0 text-amber-300">
+                    {cert.imageUrl ? (
+                      <FileText className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Award className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </div>
 
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <h3 className="font-display font-semibold text-sm sm:text-[15px] text-[var(--text-main)] leading-snug">
@@ -87,14 +139,13 @@ export function CertificationsSection() {
                     </div>
                   </div>
 
-                  <ChevronRight
-                    className="w-4 h-4 text-white/40 group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                </button>
-              </motion.li>
-            );
-          })}
+                <ChevronRight
+                  className="w-4 h-4 text-white/40 group-hover:text-[#C084FC] group-hover:translate-x-0.5 transition-all shrink-0 mt-1"
+                  aria-hidden="true"
+                />
+              </button>
+            </motion.li>
+          ))}
         </ul>
       </div>
 
@@ -125,6 +176,7 @@ export function CertificationsSection() {
                 <div className="min-w-0">
                   <p className="text-xs font-medium text-[#C084FC]">
                     {selectedCert.issuer}
+                    {selectedCert.issueDate ? ` · ${selectedCert.issueDate}` : ''}
                   </p>
                   <h3
                     id="cert-modal-title"
@@ -165,6 +217,18 @@ export function CertificationsSection() {
               <p className="text-xs sm:text-[13px] text-[var(--text-muted)] leading-relaxed">
                 {selectedCert.details}
               </p>
+
+              {selectedCert.credentialUrl && (
+                <a
+                  href={selectedCert.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-[#C084FC] hover:text-white transition-colors"
+                >
+                  <span>View Credential</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              )}
             </motion.div>
           </motion.div>
         )}
