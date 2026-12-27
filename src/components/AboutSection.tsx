@@ -1,4 +1,4 @@
-import { GraduationCap, MapPin, Sparkles, Target } from 'lucide-react';
+import { GraduationCap, MapPin, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
@@ -91,8 +91,7 @@ function FactIcon({ keyName }: { keyName: FactItem['key'] }) {
   if (keyName === 'from') return <MapPin className={cls} aria-hidden="true" />;
   if (keyName === 'education' || keyName === 'college')
     return <GraduationCap className={cls} aria-hidden="true" />;
-  if (keyName === 'interest') return <Sparkles className={cls} aria-hidden="true" />;
-  return <Target className={cls} aria-hidden="true" />;
+  return <Sparkles className={cls} aria-hidden="true" />;
 }
 
 function FactCell({
@@ -127,14 +126,12 @@ function AboutFactsGrid({
   educationFact,
   collegeFact,
   interestFact,
-  goalFact,
   className = '',
 }: {
   fromFact?: FactItem;
   educationFact?: FactItem;
   collegeFact?: FactItem;
   interestFact?: FactItem;
-  goalFact?: FactItem;
   className?: string;
 }) {
   return (
@@ -151,7 +148,7 @@ function AboutFactsGrid({
         />
       </div>
 
-      {/* Balanced 2-column grid with thin center vertical divider */}
+      {/* Balanced 2x2 grid with thin center vertical divider */}
       <div className="relative grid grid-cols-2">
         <span
           aria-hidden="true"
@@ -171,19 +168,10 @@ function AboutFactsGrid({
         <FactCell
           fact={collegeFact}
           overrideValue={COLLEGE_SHORT_NAME}
-          className="pr-2.5 sm:pr-5 py-2"
+          className="pr-2.5 sm:pr-5 pt-2 pb-1"
         />
-        <FactCell fact={interestFact} className="pl-2.5 sm:pl-5 py-2" />
+        <FactCell fact={interestFact} className="pl-2.5 sm:pl-5 pt-2 pb-1" />
       </div>
-
-      {/* Horizontal hairline above full-width Goal row */}
-      <div
-        aria-hidden="true"
-        className="h-px w-full bg-gradient-to-r from-purple-400/8 via-purple-300/32 to-purple-400/8"
-      />
-
-      {/* Full-width Goal row */}
-      <FactCell fact={goalFact} className="pt-1.5 pb-0.5" />
     </dl>
   );
 }
@@ -217,13 +205,12 @@ export function AboutSection() {
     educationFact: factsByKey.get('education'),
     collegeFact: factsByKey.get('college'),
     interestFact: factsByKey.get('interest'),
-    goalFact: factsByKey.get('goal'),
   };
 
   return (
     <section
       id="about"
-      className="relative z-10 -mt-1.5 sm:-mt-3 lg:-mt-4 pt-0 pb-1.5 sm:pb-2 px-4 sm:px-6 lg:px-8"
+      className="relative z-10 -mt-1.5 sm:-mt-3 lg:-mt-4 pt-0 pb-2 sm:pb-3 px-4 sm:px-6 lg:px-8"
     >
       <div className="max-w-5xl mx-auto flex flex-col gap-0.5 sm:gap-1">
         {/* Clean left-aligned About Me heading without decorative underline */}
@@ -240,9 +227,9 @@ export function AboutSection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-5 flex justify-center items-start -ml-2 -mt-2 sm:ml-0 sm:-mt-3"
+            className="col-span-5 flex justify-center items-start -ml-2 -mt-2 -mb-9 min-[380px]:-mb-10 sm:ml-0 sm:-mt-3 sm:mb-0"
           >
-            <div className="relative w-full h-[245px] min-[380px]:h-[270px] sm:h-[360px] lg:h-[420px]">
+            <div className="relative w-full h-[245px] min-[380px]:h-[270px] sm:h-[330px] lg:h-[375px]">
               <Lanyard
                 frontImage={CARD_FRONT_PHOTO_URL}
                 backImage={backCardUrl}
@@ -274,7 +261,7 @@ export function AboutSection() {
                 {t.about.greeting}
               </h3>
 
-              <p className="text-[10.5px] min-[380px]:text-[11px] sm:text-sm lg:text-[14.5px] text-[var(--text-muted)] leading-[1.42] sm:leading-relaxed">
+              <p className="text-[10px] min-[380px]:text-[10.5px] sm:text-sm lg:text-[14.5px] text-[var(--text-muted)] leading-[1.38] sm:leading-relaxed">
                 {t.about.bio}
               </p>
             </div>
@@ -285,7 +272,7 @@ export function AboutSection() {
         </div>
 
         {/* Mobile facts cleanly underneath the side-by-side lanyard/bio row */}
-        <AboutFactsGrid {...factsProps} className="sm:hidden -mt-1.5" />
+        <AboutFactsGrid {...factsProps} className="relative z-10 sm:hidden mt-0.5" />
       </div>
     </section>
   );

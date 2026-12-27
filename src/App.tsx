@@ -23,8 +23,8 @@ import { useGitHubRepos } from './hooks/useGitHubRepos';
 const TRACKED_SECTION_IDS = [
   'home',
   'about',
-  'skills',
   'what-i-do',
+  'skills',
   'learning',
   'projects',
   'github',
@@ -130,10 +130,10 @@ function PortfolioShell() {
           <Hero onNavigate={handleNavigate} />
           {/* 02. About Me */}
           <AboutSection />
-          {/* 03. Technical Skills (grouped: My Skills, Categories, Tools, What I Do, Learning) */}
+          {/* 03. Technical Skills (grouped: What I Do, My Skills, Learning) */}
           <div data-section-group="technical-skills">
-            <SkillsSection />
             <FocusShowcase />
+            <SkillsSection />
             <CurrentlyLearningSection />
           </div>
           {/* 04. Featured Projects */}

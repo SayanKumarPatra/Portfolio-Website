@@ -90,7 +90,7 @@ export interface PortfolioCopy {
     subtitle: string;
     greeting: string;
     bio: string;
-    facts: Array<{ key: 'from' | 'education' | 'college' | 'interest' | 'goal'; label: string; value: string }>;
+    facts: Array<{ key: 'from' | 'education' | 'college' | 'interest'; label: string; value: string }>;
     downloadCv: string;
     readStory: string;
     getInTouch: string;
@@ -398,9 +398,9 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       titleAccent: 'Me',
       subtitle: 'Know More About Me',
       greeting: "I'm Sayan Kumar Patra",
-      bio: 'A BCA student, web developer, and lifelong learner from Purba Medinipur, West Bengal. I love technology, creative problem solving, and building useful digital products while continuously learning from every stage of my personal and academic journey.',
+      bio: 'A BCA student, web developer, and lifelong learner from Purba Medinipur, West Bengal. I love technology, creative problem solving, and building useful digital products while continuously learning from every stage of my personal and academic journey. Alongside coding, I enjoy graphic design, video editing, and crafting clean, modern interfaces that make ideas easy to experience.',
       facts: [
-        { key: 'from', label: 'From', value: 'Kanchichak, Purba Medinipur' },
+        { key: 'from', label: 'From', value: 'Purba Medinipur' },
         { key: 'education', label: 'Education', value: 'BCA (3rd Semester)' },
         {
           key: 'college',
@@ -408,7 +408,6 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
           value: 'Eastern Institute for Integrated Learning in Management',
         },
         { key: 'interest', label: 'Interest', value: 'Web, Tech & Education' },
-        { key: 'goal', label: 'Goal', value: 'Build something impactful' },
       ],
       downloadCv: 'Download CV',
       readStory: 'Read My Story',
@@ -998,9 +997,9 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       titleAccent: 'পরিচিতি',
       subtitle: 'আমার সম্পর্কে আরও জানুন',
       greeting: 'আমি সায়ন কুমার পাত্র',
-      bio: 'পশ্চিমবঙ্গের পূর্ব মেদিনীপুর থেকে একজন বিসিএ শিক্ষার্থী, ওয়েব ডেভেলপার এবং আজীবন শিক্ষার্থী। আমি প্রযুক্তি, সৃজনশীল সমস্যা সমাধান এবং মানুষের কাজে লাগে এমন ডিজিটাল প্রোডাক্ট তৈরি করতে ভালোবাসি। আমার ব্যক্তিগত ও শিক্ষাজীবনের প্রতিটি ধাপ থেকে আমি প্রতিনিয়ত নতুন কিছু শিখে এগিয়ে চলছি।',
+      bio: 'পশ্চিমবঙ্গের পূর্ব মেদিনীপুর থেকে একজন বিসিএ শিক্ষার্থী, ওয়েব ডেভেলপার এবং আজীবন শিক্ষার্থী। আমি প্রযুক্তি, সৃজনশীল সমস্যা সমাধান এবং মানুষের কাজে লাগে এমন ডিজিটাল প্রোডাক্ট তৈরি করতে ভালোবাসি। আমার ব্যক্তিগত ও শিক্ষাজীবনের প্রতিটি ধাপ থেকে আমি প্রতিনিয়ত নতুন কিছু শিখে এগিয়ে চলছি। কোডিংয়ের পাশাপাশি আমি গ্রাফিক ডিজাইন, ভিডিও এডিটিং এবং আধুনিক ও সহজবোধ্য ইউজার ইন্টারফেস তৈরি করতে পছন্দ করি।',
       facts: [
-        { key: 'from', label: 'নিবাস', value: 'কাঞ্চিচক, পূর্ব মেদিনীপুর' },
+        { key: 'from', label: 'নিবাস', value: 'পূর্ব মেদিনীপুর' },
         { key: 'education', label: 'শিক্ষাগত যোগ্যতা', value: 'বিসিএ (৩য় সেমিস্টার)' },
         {
           key: 'college',
@@ -1008,7 +1007,6 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
           value: 'ইস্টার্ন ইনস্টিটিউট ফর ইন্টিগ্রেটেড লার্নিং ইন ম্যানেজমেন্ট',
         },
         { key: 'interest', label: 'আগ্রহের ক্ষেত্র', value: 'ওয়েব ডেভেলপমেন্ট, প্রযুক্তি ও শিক্ষা' },
-        { key: 'goal', label: 'লক্ষ্য', value: 'অর্থবহ ও কার্যকর ডিজিটাল সমাধান তৈরি করা' },
       ],
       downloadCv: 'জীবনবৃত্তান্ত ডাউনলোড',
       readStory: 'আমার গল্প পড়ুন',
@@ -1598,9 +1596,9 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
       titleAccent: 'बारे में',
       subtitle: 'मेरे बारे में अधिक जानें',
       greeting: 'मैं सायन कुमार पात्र हूँ',
-      bio: 'पश्चिम बंगाल के पूर्व मेदिनीपुर से एक बीसीए छात्र, वेब डेवलपर और आजीवन शिक्षार्थी। मुझे तकनीक, रचनात्मक समस्या समाधान और उपयोगी डिजिटल उत्पाद बनाना पसंद है। मैं अपने व्यक्तिगत और शैक्षणिक सफर के हर पड़ाव से लगातार सीखते हुए आगे बढ़ रहा हूँ।',
+      bio: 'पश्चिम बंगाल के पूर्व मेदिनीपुर से एक बीसीए छात्र, वेब डेवलपर और आजीवन शिक्षार्थी। मुझे तकनीक, रचनात्मक समस्या समाधान और उपयोगी डिजिटल उत्पाद बनाना पसंद है। मैं अपने व्यक्तिगत और शैक्षणिक सफर के हर पड़ाव से लगातार सीखते हुए आगे बढ़ रहा हूँ। कोडिंग के साथ-साथ मुझे ग्राफिक डिज़ाइन, वीडियो एडिटिंग और आधुनिक व सरल यूज़र इंटरफ़ेस बनाना भी पसंद है।',
       facts: [
-        { key: 'from', label: 'निवास स्थान', value: 'कांचीचक, पूर्व मेदिनीपुर' },
+        { key: 'from', label: 'निवास स्थान', value: 'पूर्व मेदिनीपुर' },
         { key: 'education', label: 'शिक्षा', value: 'बीसीए (तीसरा सेमेस्टर)' },
         {
           key: 'college',
@@ -1608,7 +1606,6 @@ export const TRANSLATIONS: Record<LanguageCode, PortfolioCopy> = {
           value: 'ईस्टर्न इंस्टीट्यूट फॉर इंटीग्रेटेड लर्निंग इन मैनेजमेंट',
         },
         { key: 'interest', label: 'रुचि', value: 'वेब डेवलपमेंट, तकनीक और शिक्षा' },
-        { key: 'goal', label: 'लक्ष्य', value: 'प्रभावशाली एवं उपयोगी डिजिटल उत्पाद बनाना' },
       ],
       downloadCv: 'बायोडाटा डाउनलोड करें',
       readStory: 'मेरी कहानी पढ़ें',

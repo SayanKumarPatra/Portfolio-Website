@@ -168,11 +168,10 @@ export const PORTFOLIO_DATA = {
   },
 
   aboutFacts: [
-    { label: 'From', value: 'Kanchichak, Purba Medinipur' },
+    { label: 'From', value: 'Purba Medinipur' },
     { label: 'Education', value: 'BCA (3rd Semester)' },
     { label: 'College', value: 'Eastern Institute for Integrated Learning in Management' },
     { label: 'Interest', value: 'Web, Tech & Education' },
-    { label: 'Goal', value: 'Build something impactful' },
   ],
 
   socials: [
