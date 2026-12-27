@@ -12,6 +12,7 @@ import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
 import Antigravity from './Antigravity';
+import ShinyText from './ShinyText';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -198,8 +199,23 @@ export function Hero({ onNavigate }: HeroProps) {
               <p className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-white leading-tight">
                 {intro.greeting}
               </p>
-              <h1 className="font-display font-extrabold text-[19px] leading-[1.12] min-[360px]:text-[21px] min-[400px]:text-[23px] sm:text-[31px] md:text-[38px] lg:text-[46px] tracking-tight text-purple-accent whitespace-nowrap">
-                {intro.fullName}
+              <h1 className="relative inline-block font-display font-extrabold text-[19px] leading-[1.12] min-[360px]:text-[21px] min-[400px]:text-[23px] sm:text-[31px] md:text-[38px] lg:text-[46px] tracking-tight whitespace-nowrap">
+                <span className="block text-purple-accent">{intro.fullName}</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none select-none absolute inset-0 block"
+                >
+                  <ShinyText
+                    text={intro.fullName}
+                    color="rgba(255, 255, 255, 0)"
+                    shineColor="rgba(255, 255, 255, 0.92)"
+                    speed={2}
+                    shineWidth={40}
+                    softness={0.8}
+                    trigger="loop"
+                    className="block"
+                  />
+                </span>
               </h1>
             </div>
 

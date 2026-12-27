@@ -52,7 +52,7 @@ function createBackCardDataUrl(logoImg?: HTMLImageElement | null): string {
     ctx.drawImage(logoImg, (width - drawW) / 2, 430, drawW, drawH);
   } else {
     ctx.fillStyle = '#D8B4FE';
-    ctx.font = 'bold 120px sans-serif';
+    ctx.font = 'bold 120px "Inter", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('SKP', width / 2, 520);
   }
@@ -68,15 +68,15 @@ function createBackCardDataUrl(logoImg?: HTMLImageElement | null): string {
   // Verified owner identity text
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 58px sans-serif';
+  ctx.font = '700 58px "Inter", sans-serif';
   ctx.fillText(PORTFOLIO_DATA.owner.fullName.toUpperCase(), width / 2, 790);
 
   ctx.fillStyle = '#C084FC';
-  ctx.font = '600 36px sans-serif';
+  ctx.font = '600 36px "Inter", sans-serif';
   ctx.fillText(PORTFOLIO_DATA.owner.badgeText, width / 2, 862);
 
   ctx.fillStyle = 'rgba(203, 199, 235, 0.85)';
-  ctx.font = '500 30px sans-serif';
+  ctx.font = '500 30px "Inter", sans-serif';
   ctx.fillText(PORTFOLIO_DATA.owner.locationShort, width / 2, 960);
 
   ctx.fillStyle = 'rgba(203, 199, 235, 0.65)';
