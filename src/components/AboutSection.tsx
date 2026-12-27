@@ -1,13 +1,90 @@
 import { GraduationCap, MapPin, Sparkles, Target } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import type { PortfolioCopy } from '../i18n/translations';
+import Lanyard from './Lanyard';
 
-const ABOUT_PHOTO_URL = '/assets/aistudio/FB_IMG_1768338151018_25c5989d.jpg';
+const CARD_FRONT_PHOTO_URL = '/assets/aistudio/20260415_204103_31b52251.jpg';
 const COLLEGE_SHORT_NAME = 'EIILM KOLKATA';
 
 type FactItem = PortfolioCopy['about']['facts'][number];
+
+function createBackCardDataUrl(logoImg?: HTMLImageElement | null): string {
+  const width = 1024;
+  const height = 1440;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+
+  // Deep royal-purple gradient background matching the site theme
+  const bg = ctx.createLinearGradient(0, 0, width, height);
+  bg.addColorStop(0, '#1B1148');
+  bg.addColorStop(0.5, '#110A2E');
+  bg.addColorStop(1, '#09061B');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  // Soft ambient purple glow at top center
+  const glow = ctx.createRadialGradient(width * 0.5, height * 0.34, 40, width * 0.5, height * 0.34, 520);
+  glow.addColorStop(0, 'rgba(147, 51, 234, 0.34)');
+  glow.addColorStop(0.55, 'rgba(79, 70, 229, 0.14)');
+  glow.addColorStop(1, 'rgba(9, 6, 27, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, height);
+
+  // Subtle decorative border inside card
+  ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(48, 48, width - 96, height - 96, 48);
+  ctx.stroke();
+
+  // Official brand logo centered near top-middle
+  if (logoImg && logoImg.naturalWidth > 0) {
+    const maxW = 620;
+    const scale = Math.min(maxW / logoImg.naturalWidth, 160 / logoImg.naturalHeight);
+    const drawW = logoImg.naturalWidth * scale;
+    const drawH = logoImg.naturalHeight * scale;
+    ctx.drawImage(logoImg, (width - drawW) / 2, 430, drawW, drawH);
+  } else {
+    ctx.fillStyle = '#D8B4FE';
+    ctx.font = 'bold 120px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('SKP', width / 2, 520);
+  }
+
+  // Divider hairline
+  const lineGrad = ctx.createLinearGradient(180, 0, width - 180, 0);
+  lineGrad.addColorStop(0, 'rgba(168, 85, 247, 0)');
+  lineGrad.addColorStop(0.5, 'rgba(216, 180, 254, 0.78)');
+  lineGrad.addColorStop(1, 'rgba(96, 165, 250, 0)');
+  ctx.fillStyle = lineGrad;
+  ctx.fillRect(180, 670, width - 360, 4);
+
+  // Verified owner identity text
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 58px sans-serif';
+  ctx.fillText(PORTFOLIO_DATA.owner.fullName.toUpperCase(), width / 2, 790);
+
+  ctx.fillStyle = '#C084FC';
+  ctx.font = '600 36px sans-serif';
+  ctx.fillText(PORTFOLIO_DATA.owner.badgeText, width / 2, 862);
+
+  ctx.fillStyle = 'rgba(203, 199, 235, 0.85)';
+  ctx.font = '500 30px sans-serif';
+  ctx.fillText(PORTFOLIO_DATA.owner.locationShort, width / 2, 960);
+
+  ctx.fillStyle = 'rgba(203, 199, 235, 0.65)';
+  ctx.font = '500 28px monospace';
+  ctx.fillText('sayankumarpatra.web.app', width / 2, 1265);
+
+  return canvas.toDataURL('image/png');
+}
 
 function FactIcon({ keyName }: { keyName: FactItem['key'] }) {
   const cls = 'w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#C084FC] shrink-0';
@@ -113,48 +190,24 @@ function AboutFactsGrid({
 
 export function AboutSection() {
   const { t } = useLanguage();
-  const [isColorActive, setIsColorActive] = useState(false);
-  const revertTimerRef = useRef<number | null>(null);
+  const [backCardUrl, setBackCardUrl] = useState<string | undefined>(undefined);
 
-  const clearRevertTimer = () => {
-    if (revertTimerRef.current !== null) {
-      window.clearTimeout(revertTimerRef.current);
-      revertTimerRef.current = null;
-    }
-  };
+  useEffect(() => {
+    let active = true;
+    // Generate immediate fallback back card, then refresh with the crisp logo once loaded
+    setBackCardUrl(createBackCardDataUrl(null));
 
-  useEffect(() => clearRevertTimer, []);
+    const logo = new Image();
+    logo.crossOrigin = 'anonymous';
+    logo.onload = () => {
+      if (active) setBackCardUrl(createBackCardDataUrl(logo));
+    };
+    logo.src = PORTFOLIO_DATA.owner.logoUrl;
 
-  const handlePointerEnter = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse') {
-      clearRevertTimer();
-      setIsColorActive(true);
-    }
-  };
-
-  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse') {
-      clearRevertTimer();
-      setIsColorActive(false);
-    }
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') {
-      clearRevertTimer();
-      setIsColorActive(true);
-    }
-  };
-
-  const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') {
-      clearRevertTimer();
-      revertTimerRef.current = window.setTimeout(() => {
-        setIsColorActive(false);
-        revertTimerRef.current = null;
-      }, 1600);
-    }
-  };
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const factsByKey = new Map<FactItem['key'], FactItem>(
     t.about.facts.map((fact) => [fact.key, fact])
@@ -179,46 +232,37 @@ export function AboutSection() {
           <span className="text-purple-accent">{t.about.titleAccent}</span>
         </h2>
 
-        {/* Strict side-by-side grid on BOTH mobile and desktop: photo left, bio text strictly right (no wrap underneath) */}
+        {/* Strict side-by-side grid on BOTH mobile and desktop: interactive 3D Lanyard left, bio text strictly right */}
         <div className="grid grid-cols-12 gap-2.5 sm:gap-6 lg:gap-8 items-start">
-          {/* Blended Portrait — No glow, no frame, edges dissolve into site background; B&W by default, color on hover/touch */}
+          {/* Interactive 3D Hanging Lanyard ID Card — drag, swing, stretch, and tap/click to flip */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="col-span-5 flex justify-center items-start -ml-2 -mt-1 sm:ml-0 sm:-mt-2"
+            className="col-span-5 flex justify-center items-start -ml-2 -mt-2 sm:ml-0 sm:-mt-3"
           >
-            <div
-              role="img"
-              tabIndex={0}
-              aria-label={t.common.ownerFullName}
-              onPointerEnter={handlePointerEnter}
-              onPointerLeave={handlePointerLeave}
-              onPointerDown={handlePointerDown}
-              onPointerUp={handlePointerUpOrCancel}
-              onPointerCancel={handlePointerUpOrCancel}
-              onFocus={() => {
-                clearRevertTimer();
-                setIsColorActive(true);
-              }}
-              onBlur={() => {
-                clearRevertTimer();
-                setIsColorActive(false);
-              }}
-              className="group relative w-full max-w-[165px] sm:max-w-[310px] select-none cursor-pointer focus-visible:outline-none"
-            >
-              <img
-                src={ABOUT_PHOTO_URL}
-                alt={t.common.ownerFullName}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className={`about-photo-blend w-full aspect-[4/5] object-cover object-[50%_20%] block transition-[filter,transform] duration-500 ease-out ${
-                  isColorActive
-                    ? 'grayscale-0 contrast-[1.03] brightness-[0.98]'
-                    : 'grayscale contrast-[1.08] brightness-[0.92] group-hover:grayscale-0 group-hover:contrast-[1.03] group-hover:brightness-[0.98]'
-                }`}
+            <div className="relative w-full h-[245px] min-[380px]:h-[270px] sm:h-[360px] lg:h-[420px]">
+              <Lanyard
+                frontImage={CARD_FRONT_PHOTO_URL}
+                backImage={backCardUrl}
+                imageFit="cover"
+                cardColor="#140D32"
+                orientation="portrait"
+                finish="glossy"
+                cornerRadius={0.28}
+                size={0.56}
+                anchor="center"
+                strapLength={0.42}
+                strapColor="#1C1042"
+                strapWidth={0.68}
+                metal="silver"
+                gravity={1}
+                damping={0.5}
+                elasticity={0.5}
+                breeze={0.45}
+                interactive={true}
+                intro={true}
               />
             </div>
           </motion.div>
@@ -235,12 +279,12 @@ export function AboutSection() {
               </p>
             </div>
 
-            {/* Desktop & Tablet facts directly beneath bio (balanced with portrait height) */}
+            {/* Desktop & Tablet facts directly beneath bio (balanced with lanyard height) */}
             <AboutFactsGrid {...factsProps} className="hidden sm:block pt-1" />
           </div>
         </div>
 
-        {/* Mobile facts cleanly underneath the side-by-side photo/bio row */}
+        {/* Mobile facts cleanly underneath the side-by-side lanyard/bio row */}
         <AboutFactsGrid {...factsProps} className="sm:hidden -mt-1.5" />
       </div>
     </section>

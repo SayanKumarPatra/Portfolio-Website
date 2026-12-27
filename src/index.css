@@ -303,6 +303,26 @@ html[data-lang="hi"] h4 {
   mask-composite: intersect, intersect;
 }
 
+/* Hero background wrapper: dissolves smoothly to exact 0 alpha at the bottom so Hero melts seamlessly into the continuous page canvas */
+.hero-bottom-feather {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 46%,
+    rgba(0, 0, 0, 0.62) 68%,
+    rgba(0, 0, 0, 0.2) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 1) 46%,
+    rgba(0, 0, 0, 0.62) 68%,
+    rgba(0, 0, 0, 0.2) 86%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
 /* What I Do active glowing tile */
 .focus-tile-active {
   background: linear-gradient(145deg, #9333EA 0%, #6D28D9 52%, #4F46E5 100%);

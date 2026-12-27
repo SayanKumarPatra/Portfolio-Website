@@ -153,37 +153,36 @@ export function Hero({ onNavigate }: HeroProps) {
   return (
     <section
       id="home"
-      className="hero-backdrop relative overflow-hidden pt-[52px] pb-0 sm:pt-[58px] sm:pb-0.5 lg:pt-[60px] lg:pb-0.5 transition-colors duration-200"
+      className="relative overflow-x-clip pt-[52px] pb-0 sm:pt-[58px] sm:pb-0.5 lg:pt-[60px] lg:pb-0.5 transition-colors duration-200"
     >
-      {/* Antigravity Particle Field — strictly clipped to Hero (above About), underneath all text & video */}
+      {/* Unified Hero Background Layer — feathered to 0% alpha at the bottom so zero divider line appears above About Me */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        className="hero-bottom-feather pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        <Antigravity
-          colors={['#ffda00', '#00e1ee', '#ffffff']}
-          colorMode="flow"
-          count={5000}
-          magnetRadius={18}
-          ringRadius={16}
-          particleSize={1}
-          autoAnimate={true}
-          clickRipple={true}
-          opacity={0.58}
-        />
-        {/* Soft dark scrim strictly behind foreground content to keep text crisp */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07061B]/65 via-[#07061B]/25 to-transparent" />
-      </div>
+        <div className="hero-backdrop absolute inset-0" />
 
-      {/* Subtle Ambient Accent Glows */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute z-[1] -top-12 right-0 w-72 h-72 sm:w-[460px] sm:h-[460px] rounded-full bg-[#7C3AED]/14 dark:bg-[#6E28FA]/36 blur-[110px]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute z-[1] bottom-0 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#9E3EFF]/20 blur-[88px]"
-      />
+        {/* Antigravity Particle Field — strictly clipped to Hero (above About), underneath all text & video */}
+        <div className="absolute inset-0 overflow-hidden">
+          <Antigravity
+            colors={['#ffda00', '#00e1ee', '#ffffff']}
+            colorMode="flow"
+            count={5000}
+            magnetRadius={18}
+            ringRadius={16}
+            particleSize={1}
+            autoAnimate={true}
+            clickRipple={true}
+            opacity={0.58}
+          />
+          {/* Soft dark scrim strictly behind foreground content to keep text crisp */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07061B]/65 via-[#07061B]/25 to-transparent" />
+        </div>
+
+        {/* Subtle Ambient Accent Glows */}
+        <div className="absolute -top-12 right-0 w-72 h-72 sm:w-[460px] sm:h-[460px] rounded-full bg-[#7C3AED]/14 dark:bg-[#6E28FA]/36 blur-[110px]" />
+        <div className="absolute bottom-6 left-1/4 w-64 h-40 rounded-full bg-[#9333EA]/10 dark:bg-[#9E3EFF]/20 blur-[88px]" />
+      </div>
 
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative grid grid-cols-12 items-start gap-x-2 gap-y-1 md:gap-x-6 lg:gap-x-8">
@@ -304,71 +303,50 @@ export function Hero({ onNavigate }: HeroProps) {
                   </span>
                 </div>
               )}
+              {/* Icon-only Video Controls positioned neatly near the shirt/chest area */}
+              {!videoError && (
+                <div className="pointer-events-none absolute z-20 inset-x-0 bottom-[18%] sm:bottom-[20%] md:bottom-[21%] flex items-center justify-center">
+                  {!hasEnded && isPlaying && (
+                    <button
+                      type="button"
+                      onClick={handleToggleSound}
+                      aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
+                      title={isMuted ? t.hero.soundOff : t.hero.soundOn}
+                      className="pointer-events-auto w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    >
+                      {isMuted ? (
+                        <VolumeX
+                          className="w-3 h-3 text-[var(--accent-text)] shrink-0"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <Volume2
+                          className="w-3 h-3 text-[var(--accent-text)] shrink-0"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  )}
+
+                  {hasEnded && (
+                    <button
+                      type="button"
+                      onClick={handleReplay}
+                      aria-label={t.hero.replayVideo}
+                      title={t.hero.replayVideo}
+                      className="pointer-events-auto w-6 h-6 sm:w-[26px] sm:h-[26px] rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
+                    >
+                      <RotateCcw
+                        className="w-3 h-3 text-[var(--accent-text)] shrink-0"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
-
-            {/* Icon-only Video Controls: Sound toggle while playing, Replay after ending */}
-            {!videoError && (
-              <div className="relative z-20 -mt-7 sm:-mt-8 md:-mt-8 flex items-center justify-center w-[172px] min-[360px]:w-[192px] min-[400px]:w-[214px] sm:w-[270px] -mr-4 sm:-mr-6 md:mr-0 md:w-full md:max-w-[410px] lg:max-w-[465px]">
-                {!hasEnded && isPlaying && (
-                  <button
-                    type="button"
-                    onClick={handleToggleSound}
-                    aria-label={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                    title={isMuted ? t.hero.soundOff : t.hero.soundOn}
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
-                  >
-                    {isMuted ? (
-                      <VolumeX
-                        className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <Volume2
-                        className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                )}
-
-                {hasEnded && (
-                  <button
-                    type="button"
-                    onClick={handleReplay}
-                    aria-label={t.hero.replayVideo}
-                    title={t.hero.replayVideo}
-                    className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[var(--surface-elevated-bg)]/85 backdrop-blur-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] inline-flex items-center justify-center text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)]"
-                  >
-                    <RotateCcw
-                      className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0"
-                      aria-hidden="true"
-                    />
-                  </button>
-                )}
-              </div>
-            )}
           </div>
         </div>
-      </div>
-
-      {/* Subtle Bottom Wave Accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute z-10 inset-x-0 bottom-0 h-4 sm:h-5 overflow-hidden"
-      >
-        <svg viewBox="0 0 1440 120" preserveAspectRatio="none" className="w-full h-full">
-          <defs>
-            <linearGradient id="heroWaveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#7C3AED" stopOpacity="0.04" />
-              <stop offset="55%" stopColor="#9333EA" stopOpacity="0.16" />
-              <stop offset="100%" stopColor="#7C3AED" stopOpacity="0.28" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0,90 C360,115 920,25 1440,55 L1440,120 L0,120 Z"
-            fill="url(#heroWaveGrad)"
-          />
-        </svg>
       </div>
     </section>
   );
