@@ -1784,16 +1784,20 @@ html[data-lang="hi"] h4 {
 
   .folder-photo {
     position: absolute;
-    inset: calc(5px * var(--folder-scale));
+    inset: calc(2px * var(--folder-scale));
+    display: flex;
+    align-items: center;
+    justify-content: center;
     overflow: hidden;
-    border-radius: calc(3px * var(--folder-scale));
+    border-radius: calc(4px * var(--folder-scale));
+    background: transparent;
   }
 
   .folder-photo img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     pointer-events: none;
     -webkit-user-drag: none;
   }

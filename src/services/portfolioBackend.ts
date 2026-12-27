@@ -791,6 +791,65 @@ export async function importLegacyCertificates(
   return { importedFolders, importedCerts };
 }
 
+export async function syncPresetCertificateFolders(
+  presets: readonly {
+    id: string;
+    name: string;
+    slug: string;
+    tabLabel: string;
+    featured: boolean;
+    published: boolean;
+    order: number;
+  }[],
+  existingFolders: CertificateFolderRecord[]
+): Promise<{ createdCount: number; updatedCount: number }> {
+  let createdCount = 0;
+  let updatedCount = 0;
+  const folderCache = [...existingFolders];
+
+  for (const preset of presets) {
+    const existing = folderCache.find(
+      (f) =>
+        f.id === preset.id ||
+        f.slug.toLowerCase() === preset.slug.toLowerCase() ||
+        f.name.trim().toLowerCase() === preset.name.trim().toLowerCase()
+    );
+    if (!existing) {
+      const { folder, created } = await createOrGetCertificateFolder(
+        {
+          name: preset.name,
+          tabLabel: preset.tabLabel,
+          subtitle: preset.name,
+          featured: preset.featured,
+          published: preset.published,
+          order: preset.order,
+        },
+        folderCache,
+        preset.id
+      );
+      if (created) {
+        createdCount += 1;
+        folderCache.push(folder);
+      }
+      continue;
+    }
+
+    if (
+      preset.featured &&
+      (existing.featured !== true || existing.order !== preset.order || existing.published === false)
+    ) {
+      await updateCertificateFolder(existing.id, {
+        featured: true,
+        published: true,
+        order: preset.order,
+      });
+      updatedCount += 1;
+    }
+  }
+
+  return { createdCount, updatedCount };
+}
+
 /* -------------------------------------------------------------------------- */
 /* Other Portfolio Collections (Artworks, Competitions, Updates)              */
 /* -------------------------------------------------------------------------- */

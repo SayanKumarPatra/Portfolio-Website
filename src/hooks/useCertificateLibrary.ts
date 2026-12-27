@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import {
+  HOMEPAGE_TOP_FOLDER_ORDER,
+  PRESET_CERTIFICATE_FOLDERS,
+} from '../config/certificateOrganizations';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import type { PortfolioCopy } from '../i18n/translations';
 import {
@@ -301,6 +305,51 @@ export function useCertificateLibrary(
       }
     }
 
+    // 4. Ensure all 23 requested organization folders exist on public views
+    //    (skipping any folder that already exists in RTDB, including unpublished ones).
+    if (!includeUnpublished) {
+      const existingRawSlugs = new Set(rawFolders.map((f) => f.slug.toLowerCase()));
+      const existingRawNames = new Set(rawFolders.map((f) => f.name.trim().toLowerCase()));
+      const existingRawIds = new Set(rawFolders.map((f) => f.id));
+
+      for (const preset of PRESET_CERTIFICATE_FOLDERS) {
+        if (
+          existingRawIds.has(preset.id) ||
+          existingRawSlugs.has(preset.slug.toLowerCase()) ||
+          existingRawNames.has(preset.name.trim().toLowerCase()) ||
+          folderMap.has(preset.id)
+        ) {
+          continue;
+        }
+        folderMap.set(preset.id, {
+          id: preset.id,
+          name: preset.name,
+          slug: preset.slug,
+          tabLabel: preset.tabLabel,
+          subtitle: preset.name,
+          featured: preset.featured,
+          published: preset.published,
+          order: preset.order,
+          createdAt: 0,
+          publishedCount: 0,
+          totalCount: 0,
+          certificates: [],
+        });
+      }
+    }
+
+    const getTopPriority = (f: DynamicCertificateFolder): number => {
+      if (!f.featured || !f.published) return 999;
+      if (HOMEPAGE_TOP_FOLDER_ORDER[f.id] !== undefined) {
+        return HOMEPAGE_TOP_FOLDER_ORDER[f.id];
+      }
+      const slugKey = f.slug.toLowerCase();
+      if (HOMEPAGE_TOP_FOLDER_ORDER[slugKey] !== undefined) {
+        return HOMEPAGE_TOP_FOLDER_ORDER[slugKey];
+      }
+      return 100;
+    };
+
     const sortedFolders = Array.from(folderMap.values())
       .map((folder) => ({
         ...folder,
@@ -310,13 +359,14 @@ export function useCertificateLibrary(
       }))
       .sort(
         (a, b) =>
+          getTopPriority(a) - getTopPriority(b) ||
           a.order - b.order ||
           Number(b.featured) - Number(a.featured) ||
-          a.createdAt - b.createdAt
+          a.name.localeCompare(b.name)
       );
 
-    // Homepage featured folders: prefer explicitly featured folders (max 3);
-    // if none are flagged featured yet, show first up to 3 published folders.
+    // Homepage featured folders: prefer explicitly featured folders (max 3),
+    // ordered with TCS iON (1st), IBM (2nd), Google (3rd).
     const explicitlyFeatured = sortedFolders.filter((f) => f.featured && f.published);
     const featuredFolders = (explicitlyFeatured.length > 0 ? explicitlyFeatured : sortedFolders).slice(
       0,

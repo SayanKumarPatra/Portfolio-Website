@@ -499,10 +499,12 @@ export function CertificateFolderPage({
   const { language, t } = useLanguage();
   const copy = COPY[language];
   const { folders, loading } = useCertificateLibrary(t);
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 640 : true
+  const [containerWidth, setContainerWidth] = useState(() =>
+    typeof window !== 'undefined' ? Math.max(280, window.innerWidth - 32) : 640
   );
+  const folderStageRef = useRef<HTMLDivElement | null>(null);
   const [thumbMap, setThumbMap] = useState<Record<string, string>>({});
+  const [ratioMap, setRatioMap] = useState<Record<string, number>>({});
   const [selectedCertId, setSelectedCertId] = useState<string | null>(initialCertId ?? null);
   const [lightboxCertId, setLightboxCertId] = useState<string | null>(initialCertId ?? null);
 
@@ -517,18 +519,32 @@ export function CertificateFolderPage({
     }
   }, [initialCertId]);
 
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
   const folder = useMemo(
     () => folders.find((f) => f.id === folderId) ?? null,
     [folders, folderId]
   );
+  const hasCertificates = Boolean(folder && folder.certificates.length > 0);
+
+  useEffect(() => {
+    const node = folderStageRef.current;
+    const updateWidth = () => {
+      const measured = node?.getBoundingClientRect().width;
+      const fallback = Math.max(280, window.innerWidth - 32);
+      setContainerWidth(measured && measured > 0 ? measured : fallback);
+    };
+    updateWidth();
+    if (typeof ResizeObserver !== 'undefined' && node) {
+      const ro = new ResizeObserver(updateWidth);
+      ro.observe(node);
+      window.addEventListener('resize', updateWidth);
+      return () => {
+        ro.disconnect();
+        window.removeEventListener('resize', updateWidth);
+      };
+    }
+    window.addEventListener('resize', updateWidth);
+    return () => window.removeEventListener('resize', updateWidth);
+  }, [folderId, hasCertificates]);
 
   // Lazy-load thumbnails for the interactive React Bits Folder
   useEffect(() => {
@@ -563,19 +579,82 @@ export function CertificateFolderPage({
     return folder.certificates[0];
   }, [folder, selectedCertId]);
 
+  // Probe natural aspect ratios for certificates without stored page dimensions
+  useEffect(() => {
+    if (!folder) return;
+    let active = true;
+    for (const cert of folder.certificates) {
+      const firstPage = cert.pages?.[0];
+      if (firstPage && firstPage.width > 0 && firstPage.height > 0) continue;
+      if (ratioMap[cert.id]) continue;
+      const src = thumbMap[cert.id] || cert.imageUrl;
+      if (!src) continue;
+      const img = new Image();
+      img.onload = () => {
+        if (!active || img.naturalWidth <= 0 || img.naturalHeight <= 0) return;
+        const r = img.naturalWidth / img.naturalHeight;
+        setRatioMap((prev) => (prev[cert.id] ? prev : { ...prev, [cert.id]: r }));
+      };
+      img.src = src;
+    }
+    return () => {
+      active = false;
+    };
+  }, [folder, thumbMap, ratioMap]);
+
+  const certRatios = useMemo(() => {
+    const map: Record<string, number> = {};
+    if (!folder) return map;
+    for (const cert of folder.certificates) {
+      const firstPage = cert.pages?.[0];
+      if (firstPage && firstPage.width > 0 && firstPage.height > 0) {
+        map[cert.id] = firstPage.width / firstPage.height;
+      } else if (ratioMap[cert.id]) {
+        map[cert.id] = ratioMap[cert.id];
+      }
+    }
+    return map;
+  }, [folder, ratioMap]);
+
+  const folderOrientation: 'landscape' | 'portrait' = useMemo(() => {
+    if (!folder) return 'portrait';
+    let landscapeCount = 0;
+    let portraitCount = 0;
+    for (const cert of folder.certificates) {
+      const r = certRatios[cert.id];
+      if (!r) continue;
+      if (r > 1.05) landscapeCount += 1;
+      else if (r < 0.95) portraitCount += 1;
+    }
+    if (landscapeCount !== portraitCount) {
+      return landscapeCount > portraitCount ? 'landscape' : 'portrait';
+    }
+    const firstRatio = folder.certificates[0] ? certRatios[folder.certificates[0].id] : undefined;
+    return firstRatio && firstRatio > 1.05 ? 'landscape' : 'portrait';
+  }, [folder, certRatios]);
+
+  const responsiveFolderSize = useMemo(() => {
+    const baseOpenWidth = folderOrientation === 'landscape' ? 248 * 2 : 186 * 2;
+    const maxAllowed = containerWidth / (baseOpenWidth + 16);
+    const desktopCap = folderOrientation === 'landscape' ? 1.15 : 1.08;
+    return clamp(Number(Math.min(desktopCap, maxAllowed).toFixed(3)), 0.56, desktopCap);
+  }, [folderOrientation, containerWidth]);
+
   const folderItems: FolderItem[] = useMemo(() => {
     if (!folder) return [];
     return folder.certificates.map((cert) => {
       const resolvedSrc = thumbMap[cert.id] || cert.imageUrl;
+      const aspectRatio = certRatios[cert.id];
       if (resolvedSrc) {
-        return { image: resolvedSrc, title: cert.title, alt: cert.title };
+        return { image: resolvedSrc, title: cert.title, alt: cert.title, aspectRatio };
       }
       return {
         title: cert.title,
         description: cert.issueDate || cert.issuer,
+        aspectRatio,
       };
     });
-  }, [folder, thumbMap]);
+  }, [folder, thumbMap, certRatios]);
 
   const handleOpenImageLightbox = useCallback((cert: DynamicCertificateItem) => {
     setSelectedCertId(cert.id);
@@ -669,18 +748,22 @@ export function CertificateFolderPage({
         ) : (
           <>
             {/* Interactive React Bits Glass Folder — tapping an image opens Lightbox in-place */}
-            <div className="w-full py-5 sm:py-8 flex flex-col items-center justify-center gap-2.5 overflow-visible">
+            <div
+              ref={folderStageRef}
+              className="w-full py-4 sm:py-7 flex flex-col items-center justify-center gap-2.5 overflow-visible"
+            >
               <Folder
                 mode="book"
                 variant="glass"
                 layout="row"
+                orientation={folderOrientation}
                 color="#7c3aed"
                 tabPosition="left"
-                size={isMobile ? 0.78 : 1.05}
-                frost={0.45}
-                tilt={0.75}
-                speed={1.45}
-                bounce={0.65}
+                size={responsiveFolderSize}
+                frost={0.18}
+                tilt={0.16}
+                speed={1.35}
+                bounce={0.42}
                 theme="dark"
                 label={folder.tabLabel}
                 items={folderItems}

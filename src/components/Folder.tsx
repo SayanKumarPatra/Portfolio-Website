@@ -19,6 +19,7 @@ export interface FolderItemObject {
   description?: string;
   image?: string;
   alt?: string;
+  aspectRatio?: number;
   content?: ReactNode;
 }
 
@@ -33,6 +34,7 @@ export interface FolderProps {
   paperColor?: string;
   tabPosition?: 'left' | 'center' | 'right';
   layout?: 'spread' | 'stack' | 'row';
+  orientation?: 'portrait' | 'landscape';
   size?: number;
   openOn?: 'click' | 'hover';
   open?: boolean;
@@ -199,6 +201,7 @@ interface FolderSettings {
   depth: number;
   view: { x: number; y: number; width: number; height: number };
   g: FolderGeometry;
+  itemSizes: Array<{ width: number; height: number }>;
 }
 
 const TAU = Math.PI * 2;
@@ -210,16 +213,16 @@ const DEFAULT_ITEMS: FolderItem[] = [
   { title: 'Moodboard' },
 ];
 
-const PILE_TURN = [0.5, -1.1, 1.5, -0.7, 1.2, -1.6];
+const PILE_TURN = [0, 0, 0, 0, 0, 0];
 const BOOK_REST = [
-  { x: 0.14, y: -0.004, r: 1.4 },
-  { x: 0.115, y: 0.008, r: -1.1 },
-  { x: 0.09, y: 0, r: 0.6 },
+  { x: 0.1, y: 0, r: 0 },
+  { x: 0.075, y: 0, r: 0 },
+  { x: 0.05, y: 0, r: 0 },
 ];
 const BOOK_PEEK = [
-  { x: 0.27, y: -0.016, r: 4.5 },
-  { x: 0.2, y: 0.014, r: 1.2 },
-  { x: 0.14, y: 0, r: -1.2 },
+  { x: 0.18, y: 0, r: 0 },
+  { x: 0.13, y: 0, r: 0 },
+  { x: 0.08, y: 0, r: 0 },
 ];
 const FLAP_REST = [
   { x: 0.16, rise: 0, r: 3 },
@@ -315,10 +318,11 @@ const measureFolder = (
   scale: number,
   labelWidth: number,
   hasLabel: boolean,
-  tabPosition: 'left' | 'center' | 'right'
+  tabPosition: 'left' | 'center' | 'right',
+  isLandscape = false
 ): FolderGeometry => {
-  const w = (book ? 180 : 224) * scale;
-  const h = (book ? 232 : 176) * scale;
+  const w = (book ? (isLandscape ? 248 : 186) : 224) * scale;
+  const h = (book ? (isLandscape ? 184 : 242) : 176) * scale;
   const tabH = 20 * scale;
   const r = 12 * scale;
   const shoulder = tabH * 0.75;
@@ -336,7 +340,12 @@ const measureFolder = (
       : tabPosition === 'center'
         ? (w - tabW) / 2
         : w - corners[1] - 5 * scale - shoulder - tabW;
-  const docW = book ? w * 0.8 : w * 0.54;
+  const docW = book ? w * (isLandscape ? 0.86 : 0.82) : w * 0.54;
+  const docH = book
+    ? isLandscape
+      ? Math.min(h * 0.86, docW / 1.38)
+      : Math.min(h * 0.88, docW * 1.34)
+    : docW * 1.22;
   return {
     book,
     scale,
@@ -351,8 +360,23 @@ const measureFolder = (
     frontTop,
     frontH: tabH + h - frontTop,
     docW,
-    docH: docW * (book ? 1.28 : 1.22),
+    docH,
   };
+};
+
+const fitItemSize = (
+  aspectRatio: number | undefined,
+  g: FolderGeometry
+): { width: number; height: number } => {
+  if (!aspectRatio || !Number.isFinite(aspectRatio) || aspectRatio <= 0) {
+    return { width: g.docW, height: g.docH };
+  }
+  const safeRatio = clamp(aspectRatio, 0.45, 2.5);
+  const boxRatio = g.docW / g.docH;
+  if (safeRatio >= boxRatio) {
+    return { width: g.docW, height: g.docW / safeRatio };
+  }
+  return { width: g.docH * safeRatio, height: g.docH };
 };
 
 const backPath = (g: FolderGeometry) => {
@@ -886,20 +910,12 @@ const rasterize = (node: HTMLElement, dpr: number, skipImages: boolean) => {
     if (element instanceof HTMLImageElement) {
       if (!element.complete || !element.naturalWidth) pending.push(element);
       else if (!skipImages) {
-        const ratio = Math.max(w / element.naturalWidth, h / element.naturalHeight);
-        const sw = w / ratio;
-        const sh = h / ratio;
-        ctx.drawImage(
-          element,
-          (element.naturalWidth - sw) / 2,
-          (element.naturalHeight - sh) / 2,
-          sw,
-          sh,
-          x,
-          y,
-          w,
-          h
-        );
+        const ratio = Math.min(w / element.naturalWidth, h / element.naturalHeight);
+        const dw = element.naturalWidth * ratio;
+        const dh = element.naturalHeight * ratio;
+        const dx = x + (w - dw) / 2;
+        const dy = y + (h - dh) / 2;
+        ctx.drawImage(element, dx, dy, dw, dh);
       }
     } else {
       drawText(ctx, element, x, y, w, style);
@@ -946,20 +962,30 @@ function DocumentCard({ title, description }: { title?: string; description?: st
   );
 }
 
-const renderItem = (item: FolderItem): ReactNode => {
+const renderItem = (
+  item: FolderItem,
+  onImageRatio?: (src: string, ratio: number) => void
+): ReactNode => {
   if (isValidElement(item)) return item;
   if (typeof item === 'string' || typeof item === 'number') {
     return <DocumentCard title={String(item)} />;
   }
   if (item && typeof item === 'object') {
     if (item.image) {
+      const src = item.image;
       return (
         <div className="folder-photo">
           <img
-            src={item.image}
+            src={src}
             alt={item.alt ?? item.title ?? ''}
             draggable={false}
             referrerPolicy="no-referrer"
+            onLoad={(e) => {
+              const img = e.currentTarget;
+              if (onImageRatio && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                onImageRatio(src, img.naturalWidth / img.naturalHeight);
+              }
+            }}
           />
         </div>
       );
@@ -975,15 +1001,41 @@ const placeBook = (
   count: number,
   phase: string,
   layout: 'spread' | 'stack' | 'row',
-  g: FolderGeometry
+  g: FolderGeometry,
+  itemSizes?: Array<{ width: number; height: number }>
 ) => {
   const pileX = g.w / 2;
   const pileY = g.frontTop + g.frontH / 2;
+  const mySize = itemSizes?.[rank] ?? { width: g.docW, height: g.docH };
   if (phase === 'open') {
     if (layout === 'row') {
-      const gap = 10 * g.scale;
-      const fit = Math.min(0.8, (g.w * 1.86 - gap * (count - 1)) / (count * g.docW));
-      const step = g.docW * fit + gap;
+      const gap = 8 * g.scale;
+      const totalWidth =
+        itemSizes && itemSizes.length === count
+          ? itemSizes.reduce((sum, sz) => sum + sz.width, 0)
+          : count * g.docW;
+      const fit = Math.min(
+        0.9,
+        (g.w * 1.9 - gap * Math.max(0, count - 1)) / Math.max(1, totalWidth)
+      );
+      if (itemSizes && itemSizes.length === count) {
+        const renderedWidths = itemSizes.map((sz) => sz.width * fit);
+        const stripWidth =
+          renderedWidths.reduce((sum, rw) => sum + rw, 0) + gap * Math.max(0, count - 1);
+        let cursor = g.w / 2 - stripWidth / 2;
+        for (let i = 0; i < rank; i++) {
+          cursor += renderedWidths[i] + gap;
+        }
+        return {
+          x: cursor + renderedWidths[rank] / 2,
+          y: pileY,
+          z: 0,
+          r: 0,
+          ry: 0,
+          s: fit,
+        };
+      }
+      const step = mySize.width * fit + gap;
       return {
         x: g.w / 2 + (rank - (count - 1) / 2) * step,
         y: pileY,
@@ -994,32 +1046,39 @@ const placeBook = (
       };
     }
     if (layout === 'stack') {
-      const fit = 0.74;
-      const strip = Math.min(26 * g.scale, (g.h * 0.36) / Math.max(1, count - 1));
+      const fit = 0.78;
+      const strip = Math.min(24 * g.scale, (g.h * 0.34) / Math.max(1, count - 1));
       const top = g.frontTop + 14 * g.scale + (count - 1) * strip;
-      return { x: g.w, y: top + (g.docH * fit) / 2 - rank * strip, z: 0, r: 0, ry: 0, s: fit };
+      return {
+        x: g.w,
+        y: top + (mySize.height * fit) / 2 - rank * strip,
+        z: 0,
+        r: 0,
+        ry: 0,
+        s: fit,
+      };
     }
-    const fit = count > 4 ? 0.58 : count > 3 ? 0.64 : 0.72;
+    const fit = count > 4 ? 0.58 : count > 3 ? 0.64 : 0.74;
     const span = count === 2 ? g.w : Math.min(g.w * 1.3, g.w * 0.6 * (count - 1));
     const x = count > 1 ? span / 2 - (rank * span) / (count - 1) : g.w * 0.5;
     return {
       x: g.w / 2 + x,
-      y: pileY + (SPREAD_DROP[rank] ?? 0) * g.h,
+      y: pileY + (SPREAD_DROP[rank] ?? 0) * g.h * 0.35,
       z: 0,
-      r: SPREAD_TURN[rank] ?? 0,
+      r: 0,
       ry: 0,
       s: fit,
     };
   }
   const offsets = phase === 'rest' ? BOOK_REST : BOOK_PEEK;
-  const offset = offsets[rank] ?? { x: 0.06, y: 0, r: PILE_TURN[rank] ?? 0 };
+  const offset = offsets[rank] ?? { x: 0.04, y: 0, r: 0 };
   return {
     x: pileX + offset.x * g.w,
-    y: pileY + offset.y * g.h + rank * 0.8 * g.scale,
+    y: pileY + offset.y * g.h,
     z: 0,
-    r: offset.r,
+    r: 0,
     ry: 0,
-    s: 1,
+    s: 0.94,
   };
 };
 
@@ -1079,6 +1138,7 @@ export function Folder({
   paperColor = '#ffffff',
   tabPosition = 'right',
   layout = 'spread',
+  orientation,
   size = 1,
   openOn = 'click',
   open,
@@ -1115,10 +1175,20 @@ export function Folder({
   const [labelWidth, setLabelWidth] = useState(0);
   const [outside, setOutside] = useState<number[]>([]);
   const [gpu, setGpu] = useState(false);
+  const [naturalRatios, setNaturalRatios] = useState<Record<string, number>>({});
   const isControlled = open !== undefined;
   const isOpen = isControlled ? Boolean(open) : internalOpen;
   const book = mode === 'book';
   const glass = variant === 'glass';
+
+  const handleImageRatio = useCallback((src: string, ratio: number) => {
+    if (!Number.isFinite(ratio) || ratio <= 0) return;
+    setNaturalRatios((prev) => {
+      const existing = prev[src];
+      if (existing && Math.abs(existing - ratio) < 0.01) return prev;
+      return { ...prev, [src]: ratio };
+    });
+  }, []);
 
   const entries = useMemo<FolderItem[]>(() => {
     const custom = Children.toArray(children).filter(isValidElement);
@@ -1127,8 +1197,41 @@ export function Folder({
   }, [children, items]);
   const count = entries.length;
 
+  const itemRatios = useMemo(() => {
+    return entries.map((entry) => {
+      if (entry && typeof entry === 'object' && !isValidElement(entry)) {
+        if (typeof entry.aspectRatio === 'number' && entry.aspectRatio > 0) {
+          return entry.aspectRatio;
+        }
+        if (entry.image && naturalRatios[entry.image]) {
+          return naturalRatios[entry.image];
+        }
+      }
+      return undefined;
+    });
+  }, [entries, naturalRatios]);
+
+  const isLandscape = useMemo(() => {
+    if (orientation === 'landscape') return true;
+    if (orientation === 'portrait') return false;
+    let landscapeCount = 0;
+    let portraitCount = 0;
+    for (const r of itemRatios) {
+      if (!r) continue;
+      if (r > 1.05) landscapeCount += 1;
+      else if (r < 0.95) portraitCount += 1;
+    }
+    if (landscapeCount !== portraitCount) return landscapeCount > portraitCount;
+    return Boolean(itemRatios[0] && itemRatios[0] > 1.05);
+  }, [orientation, itemRatios]);
+
   const scale = Math.max(0.3, Number(size) || 1);
-  const g = measureFolder(book, scale, labelWidth, Boolean(label), tabPosition);
+  const g = measureFolder(book, scale, labelWidth, Boolean(label), tabPosition, isLandscape);
+  const itemSizes = useMemo(
+    () => itemRatios.map((ratio) => fitItemSize(ratio, g)),
+    [itemRatios, g.docW, g.docH]
+  );
+  const itemSizesKey = itemSizes.map((sz) => `${sz.width.toFixed(1)}x${sz.height.toFixed(1)}`).join(',');
   const total = g.tabH + g.h;
   const view = book
     ? { x: -0.75 * g.w, y: -0.25 * total, width: 2.5 * g.w, height: 1.5 * total }
@@ -1190,10 +1293,11 @@ export function Folder({
     insideTop,
     insideBottom,
     insideTone: [mixRgb(rgb, [0, 0, 0], 0.08).map((v) => v / 255), backTone.map((v) => v / 255)],
-    content: `${mode}|${scale}|${paperColor}|${color}|${g.tabX}|${g.tabW}`,
+    content: `${mode}|${isLandscape ? 'L' : 'P'}|${scale}|${paperColor}|${color}|${g.tabX}|${g.tabW}|${itemSizesKey}`,
     depth: Math.round(Math.max(g.w, g.h) * 5),
     view,
     g,
+    itemSizes,
   };
 
   useEffect(() => {
@@ -1388,7 +1492,14 @@ export function Folder({
     };
 
     const place = (rank: number, inside: number, phase: string, s: FolderSettings) => {
-      if (s.g.book) return placeBook(rank, inside, phase, s.layout, s.g);
+      if (s.g.book) {
+        const insideSizes = state.items
+          .map((it, idx) => ({ it, idx }))
+          .filter(({ it }) => it.place === 'inside')
+          .sort((a, b) => a.it.rank - b.it.rank)
+          .map(({ idx }) => s.itemSizes[idx] ?? { width: s.g.docW, height: s.g.docH });
+        return placeBook(rank, inside, phase, s.layout, s.g, insideSizes);
+      }
       const pointer = state.hovered ? ((state.pointerX + 1) / 2) * s.g.w : null;
       return placeFlap(rank, inside, phase, s.layout, s.g, pointer);
     };
@@ -1520,6 +1631,7 @@ export function Folder({
       }> = [];
       state.items.forEach((item, index) => {
         const node = itemRefs.current[index];
+        const sz = s.itemSizes[index] ?? { width: docW, height: docH };
         const z = 3 * sc + item.z.value + item.hover.value * 26 * sc;
         const matrix = chain(
           desk,
@@ -1527,7 +1639,7 @@ export function Folder({
           turnY(item.ry.value),
           turnZ(item.r.value),
           stretch(item.s.value, item.s.value),
-          move(-docW / 2, -docH / 2)
+          move(-sz.width / 2, -sz.height / 2)
         );
         let layer = 10 + s.count - item.rank;
         if (item.layer === 'inside' && state.phase === 'open' && state.hoveredItem === index) layer = 30;
@@ -1542,6 +1654,8 @@ export function Folder({
           inside: item.layer === 'inside',
         });
         if (!node) return;
+        node.style.width = `${sz.width}px`;
+        node.style.height = `${sz.height}px`;
         node.style.transform = toCss(matrix);
         node.style.zIndex = String(layer);
         node.style.setProperty('--folder-lift', clamp(item.hover.value, 0, 2.4).toFixed(3));
@@ -1559,15 +1673,16 @@ export function Folder({
         matrices
           .filter((entry) => entry.inside)
           .sort((a, b) => a.layer - b.layer)
-          .forEach((entry) =>
+          .forEach((entry) => {
+            const sz = s.itemSizes[entry.index] ?? { width: docW, height: docH };
             layers.push({
               key: `item-${entry.index}`,
               matrix: entry.matrix,
-              width: docW,
-              height: docH,
+              width: sz.width,
+              height: sz.height,
               alpha: entry.alpha,
-            })
-          );
+            });
+          });
       }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.render({
@@ -1588,14 +1703,14 @@ export function Folder({
           insideBottom: s.insideTone[1],
           tabRatio: tabH / (tabH + h),
           gutter: [12 * sc, isBook ? 0.12 * unfold : 0],
-          bevel: 12 * sc,
-          strength: 14 * sc,
-          split: 0.26,
-          lens: 0.02,
-          frost: s.frost * 6 * sc,
-          tint: [s.tint[0] / 255, s.tint[1] / 255, s.tint[2] / 255, s.light ? 0.1 : 0.14],
-          haze: 0.04 + s.frost * 0.1,
-          dim: dim * 0.8,
+          bevel: 10 * sc,
+          strength: 8 * sc,
+          split: 0.12,
+          lens: 0.008,
+          frost: s.frost * 5 * sc,
+          tint: [s.tint[0] / 255, s.tint[1] / 255, s.tint[2] / 255, s.light ? 0.08 : 0.12],
+          haze: 0.02 + s.frost * 0.08,
+          dim: dim * 0.7,
           glint,
           shine: s.light ? 0.72 : 0.85,
           light: flipped ? [0.55, -0.83] : [-0.55, -0.83],
@@ -1651,7 +1766,7 @@ export function Folder({
         slot: { x: number; y: number; z: number; r: number; ry: number; s: number }
       ) =>
         geometry.book
-          ? { ...slot, r: slot.r + (item.rank % 2 ? 7 : -6), s: slot.s * 1.12 }
+          ? { ...slot, r: 0, s: slot.s * 1.04 }
           : {
               ...slot,
               y: slot.y - (geometry.h * 0.8 + geometry.docH * 0.5),
@@ -2257,6 +2372,7 @@ export function Folder({
 
         {entries.map((item, index) => {
           const interactive = isOpen || outside.includes(index);
+          const sz = itemSizes[index] ?? { width: g.docW, height: g.docH };
           return (
             <div
               key={isValidElement(item) && item.key != null ? item.key : index}
@@ -2265,12 +2381,13 @@ export function Folder({
               }}
               className="folder-layer folder-item"
               data-folder-item={index}
+              style={{ width: `${sz.width}px`, height: `${sz.height}px` }}
               role={interactive ? 'button' : undefined}
               tabIndex={interactive ? 0 : -1}
               onClick={(event) => onItemActivate(event, index)}
               onKeyDown={(event) => onItemKeyDown(event, interactive, index)}
             >
-              {renderItem(item)}
+              {renderItem(item, handleImageRatio)}
             </div>
           );
         })}

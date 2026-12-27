@@ -1,0 +1,232 @@
+export interface PresetCertificateFolder {
+  id: string;
+  name: string;
+  slug: string;
+  tabLabel: string;
+  featured: boolean;
+  published: boolean;
+  order: number;
+}
+
+/**
+ * Curated organization folders for the portfolio.
+ * Homepage displays the top 3 featured organizations first: TCS iON, IBM, Google.
+ */
+export const PRESET_CERTIFICATE_FOLDERS: readonly PresetCertificateFolder[] = [
+  // Featured Homepage Top 3 (1st, 2nd, 3rd)
+  {
+    id: 'tcs-ion',
+    name: 'TCS iON',
+    slug: 'tcs-ion',
+    tabLabel: 'TCS iON',
+    featured: true,
+    published: true,
+    order: 0,
+  },
+  {
+    id: 'ibm',
+    name: 'IBM',
+    slug: 'ibm',
+    tabLabel: 'IBM',
+    featured: true,
+    published: true,
+    order: 1,
+  },
+  {
+    id: 'google',
+    name: 'Google',
+    slug: 'google',
+    tabLabel: 'Google',
+    featured: true,
+    published: true,
+    order: 2,
+  },
+
+  // Additional Organization Folders
+  {
+    id: '10-minutes',
+    name: '10 Minutes',
+    slug: '10-minutes',
+    tabLabel: '10 Minutes',
+    featured: false,
+    published: true,
+    order: 10,
+  },
+  {
+    id: 'adobe',
+    name: 'Adobe',
+    slug: 'adobe',
+    tabLabel: 'Adobe',
+    featured: false,
+    published: true,
+    order: 11,
+  },
+  {
+    id: 'amazon',
+    name: 'Amazon',
+    slug: 'amazon',
+    tabLabel: 'Amazon',
+    featured: false,
+    published: true,
+    order: 12,
+  },
+  {
+    id: 'canva',
+    name: 'Canva',
+    slug: 'canva',
+    tabLabel: 'Canva',
+    featured: false,
+    published: true,
+    order: 13,
+  },
+  {
+    id: 'cisco-networking',
+    name: 'Cisco Networking',
+    slug: 'cisco-networking',
+    tabLabel: 'Cisco',
+    featured: false,
+    published: true,
+    order: 14,
+  },
+  {
+    id: 'databricks',
+    name: 'Databricks',
+    slug: 'databricks',
+    tabLabel: 'Databricks',
+    featured: false,
+    published: true,
+    order: 15,
+  },
+  {
+    id: 'deloitte',
+    name: 'Deloitte',
+    slug: 'deloitte',
+    tabLabel: 'Deloitte',
+    featured: false,
+    published: true,
+    order: 16,
+  },
+  {
+    id: 'diksha',
+    name: 'DIKSHA',
+    slug: 'diksha',
+    tabLabel: 'DIKSHA',
+    featured: false,
+    published: true,
+    order: 17,
+  },
+  {
+    id: 'ey-technology',
+    name: 'EY Technology',
+    slug: 'ey-technology',
+    tabLabel: 'EY Tech',
+    featured: false,
+    published: true,
+    order: 18,
+  },
+  {
+    id: 'hubspot-academy',
+    name: 'HubSpot Academy',
+    slug: 'hubspot-academy',
+    tabLabel: 'HubSpot',
+    featured: false,
+    published: true,
+    order: 19,
+  },
+  {
+    id: 'infosys',
+    name: 'Infosys',
+    slug: 'infosys',
+    tabLabel: 'Infosys',
+    featured: false,
+    published: true,
+    order: 20,
+  },
+  {
+    id: 'meta',
+    name: 'Meta',
+    slug: 'meta',
+    tabLabel: 'Meta',
+    featured: false,
+    published: true,
+    order: 21,
+  },
+  {
+    id: 'microsoft',
+    name: 'Microsoft',
+    slug: 'microsoft',
+    tabLabel: 'Microsoft',
+    featured: false,
+    published: true,
+    order: 22,
+  },
+  {
+    id: 'sap',
+    name: 'SAP',
+    slug: 'sap',
+    tabLabel: 'SAP',
+    featured: false,
+    published: true,
+    order: 23,
+  },
+  {
+    id: 'scaler',
+    name: 'Scaler',
+    slug: 'scaler',
+    tabLabel: 'Scaler',
+    featured: false,
+    published: true,
+    order: 24,
+  },
+  {
+    id: 'simplilearn',
+    name: 'Simplilearn',
+    slug: 'simplilearn',
+    tabLabel: 'Simplilearn',
+    featured: false,
+    published: true,
+    order: 25,
+  },
+  {
+    id: 'skill-india',
+    name: 'Skill India',
+    slug: 'skill-india',
+    tabLabel: 'Skill India',
+    featured: false,
+    published: true,
+    order: 26,
+  },
+  {
+    id: 'udemy',
+    name: 'Udemy',
+    slug: 'udemy',
+    tabLabel: 'Udemy',
+    featured: false,
+    published: true,
+    order: 27,
+  },
+  {
+    id: 'uniathena',
+    name: 'UniAthena',
+    slug: 'uniathena',
+    tabLabel: 'UniAthena',
+    featured: false,
+    published: true,
+    order: 28,
+  },
+  {
+    id: 'wscube-tech',
+    name: 'WsCube Tech',
+    slug: 'wscube-tech',
+    tabLabel: 'WsCube',
+    featured: false,
+    published: true,
+    order: 29,
+  },
+] as const;
+
+export const HOMEPAGE_TOP_FOLDER_ORDER: Record<string, number> = {
+  'tcs-ion': 0,
+  ibm: 1,
+  google: 2,
+};

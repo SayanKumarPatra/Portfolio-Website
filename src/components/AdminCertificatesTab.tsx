@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { PRESET_CERTIFICATE_FOLDERS } from '../config/certificateOrganizations';
 import { useCertificateLibrary } from '../hooks/useCertificateLibrary';
 import {
   extractCertificateInfoFromImage,
@@ -39,6 +40,7 @@ import {
   getFirebaseFriendlyError,
   importLegacyCertificates,
   saveChunkedAsset,
+  syncPresetCertificateFolders,
   updateCertificate,
   updateCertificateFolder,
   type CertificateFolderRecord,
@@ -116,7 +118,7 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
   const [confirmDeleteFolderId, setConfirmDeleteFolderId] = useState<string | null>(null);
 
   // Upload certificate form state
-  const [selectedFolderValue, setSelectedFolderValue] = useState<string>(CREATE_NEW_FOLDER_VALUE);
+  const [selectedFolderValue, setSelectedFolderValue] = useState<string>('');
   const [uploadNewOrgName, setUploadNewOrgName] = useState('');
   const [certTitle, setCertTitle] = useState('');
   const [certRecipientName, setCertRecipientName] = useState('');
@@ -149,6 +151,7 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
   const [savingCertEdit, setSavingCertEdit] = useState(false);
   const [confirmDeleteCertId, setConfirmDeleteCertId] = useState<string | null>(null);
   const [importingLegacy, setImportingLegacy] = useState(false);
+  const [syncingPresets, setSyncingPresets] = useState(false);
 
   const folderCounts = useMemo(() => {
     const map = new Map<string, { published: number; total: number }>();
@@ -178,14 +181,54 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
 
   const effectiveFolderValue =
     selectedFolderValue !== CREATE_NEW_FOLDER_VALUE &&
-    rawFolders.some((f) => f.id === selectedFolderValue)
+    (rawFolders.some((f) => f.id === selectedFolderValue) ||
+      PRESET_CERTIFICATE_FOLDERS.some((p) => p.id === selectedFolderValue))
       ? selectedFolderValue
       : rawFolders.length > 0 && selectedFolderValue === ''
         ? rawFolders[0].id
-        : CREATE_NEW_FOLDER_VALUE;
+        : PRESET_CERTIFICATE_FOLDERS[0]?.id ?? CREATE_NEW_FOLDER_VALUE;
 
   const updateQueueItem = (key: string, patch: Partial<UploadQueueItem>) => {
     setQueue((prev) => prev.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+  };
+
+  const missingPresetFolders = useMemo(() => {
+    return PRESET_CERTIFICATE_FOLDERS.filter(
+      (preset) =>
+        !rawFolders.some(
+          (f) =>
+            f.id === preset.id ||
+            f.slug.toLowerCase() === preset.slug.toLowerCase() ||
+            f.name.trim().toLowerCase() === preset.name.trim().toLowerCase()
+        )
+    );
+  }, [rawFolders]);
+
+  const uploadFolderOptions = useMemo(() => {
+    const merged: Array<{ id: string; name: string }> = rawFolders.map((f) => ({
+      id: f.id,
+      name: f.name,
+    }));
+    for (const preset of missingPresetFolders) {
+      merged.push({ id: preset.id, name: preset.name });
+    }
+    return merged;
+  }, [rawFolders, missingPresetFolders]);
+
+  const handleSyncPresetFolders = async () => {
+    setSyncingPresets(true);
+    onFeedback(null);
+    try {
+      const result = await syncPresetCertificateFolders(PRESET_CERTIFICATE_FOLDERS, rawFolders);
+      onFeedback({
+        kind: 'ok',
+        text: `Synced ${result.createdCount} new folder(s) and updated ${result.updatedCount} featured folder(s). Top 3 set to TCS iON, IBM, Google.`,
+      });
+    } catch (err) {
+      onFeedback({ kind: 'error', text: getFirebaseFriendlyError(err) });
+    } finally {
+      setSyncingPresets(false);
+    }
   };
 
   /* ---- Legacy Import ---- */
@@ -343,6 +386,30 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
       let targetFolder: CertificateFolderRecord | null = null;
       if (item.folderId && item.folderId !== CREATE_NEW_FOLDER_VALUE) {
         targetFolder = rawFolders.find((f) => f.id === item.folderId) ?? null;
+        if (!targetFolder) {
+          const preset = PRESET_CERTIFICATE_FOLDERS.find((p) => p.id === item.folderId);
+          if (preset) {
+            updateQueueItem(key, {
+              status: 'converting',
+              stageLabel: `Preparing ${preset.name} folder…`,
+              percent: 3,
+              error: undefined,
+            });
+            const created = await createOrGetCertificateFolder(
+              {
+                name: preset.name,
+                tabLabel: preset.tabLabel,
+                subtitle: preset.name,
+                featured: preset.featured,
+                published: preset.published,
+                order: preset.order,
+              },
+              rawFolders,
+              preset.id
+            );
+            targetFolder = created.folder;
+          }
+        }
       }
       if (!targetFolder) {
         const orgName = item.newOrgName.trim();
@@ -794,6 +861,30 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
 
   return (
     <div className="flex flex-col gap-6">
+      {/* One-click Preset Organization Folder Sync Banner */}
+      {!loading && missingPresetFolders.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 px-3 rounded-lg bg-amber-500/10 border border-amber-400/30">
+          <div className="text-xs text-amber-100 leading-relaxed">
+            <strong>{missingPresetFolders.length}</strong> of your 23 organization folders are not
+            saved in Realtime Database yet (top 3 featured: TCS iON, IBM, Google). You can still
+            upload directly to any of them, or save all folders now to manage logos & visibility.
+          </div>
+          <button
+            type="button"
+            disabled={syncingPresets}
+            onClick={handleSyncPresetFolders}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-xs font-semibold text-black cursor-pointer shrink-0"
+          >
+            {syncingPresets ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <FolderPlus className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            <span>{syncingPresets ? 'Saving…' : `Save ${missingPresetFolders.length} folders`}</span>
+          </button>
+        </div>
+      )}
+
       {/* Optional Legacy Import Banner */}
       {!loading && pendingLegacySeeds.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 py-2.5 px-3 rounded-lg bg-[#A855F7]/10 border border-[#A855F7]/30">
@@ -1063,7 +1154,7 @@ export function AdminCertificatesTab({ onFeedback }: AdminCertificatesTabProps) 
               onChange={(e) => setSelectedFolderValue(e.target.value)}
               className="rounded-lg bg-[#140d26] border border-white/15 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-[#A855F7]"
             >
-              {rawFolders.map((f) => (
+              {uploadFolderOptions.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.name}
                 </option>
