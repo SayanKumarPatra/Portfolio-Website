@@ -320,13 +320,32 @@ const ProfileCard = ({
 
     engineRef.current = { aim, release, write };
 
+    let introObserver: IntersectionObserver | null = null;
     if (settingsRef.current.intro && !reduced) {
-      x.p = 0.62;
-      y.p = -0.55;
-      light.p = 1;
-      slowUntil = performance.now() + 1400;
-      write();
-      wake();
+      const playIntro = () => {
+        x.p = 0.62;
+        y.p = -0.55;
+        light.p = 1;
+        slowUntil = performance.now() + 1400;
+        write();
+        wake();
+      };
+      if (typeof IntersectionObserver !== 'undefined') {
+        write();
+        introObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              playIntro();
+              introObserver?.disconnect();
+              introObserver = null;
+            }
+          },
+          { threshold: 0.1 }
+        );
+        introObserver.observe(root);
+      } else {
+        playIntro();
+      }
     } else {
       write();
     }
@@ -334,6 +353,7 @@ const ProfileCard = ({
     return () => {
       cancelAnimationFrame(raf);
       observer.disconnect();
+      introObserver?.disconnect();
       root.removeEventListener('pointerenter', onEnter);
       root.removeEventListener('pointermove', onMove);
       root.removeEventListener('pointerleave', onLeave);

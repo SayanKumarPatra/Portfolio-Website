@@ -1,8 +1,11 @@
 import {
   BookOpen,
   Briefcase,
+  Calendar,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   GraduationCap,
   Home,
   RefreshCw,
@@ -17,7 +20,7 @@ import {
   useReducedMotion,
   type PanInfo,
 } from 'motion/react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PORTFOLIO_DATA, type StoryChapter } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { LeftSectionHeading } from './SketchAccents';
@@ -43,37 +46,29 @@ const UI_COPY = {
   },
 } as const;
 
-const TRACK_HEIGHT = 186;
-const WAVE_CENTER_Y = 93;
-const WAVE_AMPLITUDE = 18;
-const PAD_LEFT = 92; // generous room for realistic knot + frayed purple tassel
-const PAD_RIGHT = 78; // generous room for trailing continuation dots
-const MIN_STEP_X = 114;
-const ROPE_HALF_WIDTH = 5.5; // ~11px realistic visual rope thickness
+const ICON_BADGE_STYLES = [
+  'bg-gradient-to-br from-[#7c3aed]/90 to-[#4c1d95]/95 border-[#a855f7]/70 shadow-[0_0_16px_-4px_rgba(168,85,247,0.58)]',
+  'bg-gradient-to-br from-[#2563eb]/90 to-[#1e3a8a]/95 border-[#60a5fa]/70 shadow-[0_0_16px_-4px_rgba(96,165,250,0.52)]',
+  'bg-gradient-to-br from-[#c026d3]/90 to-[#701a75]/95 border-[#e879f9]/70 shadow-[0_0_16px_-4px_rgba(217,70,239,0.52)]',
+] as const;
 
-interface CurvePoint {
-  x: number;
-  y: number;
-  nx: number;
-  ny: number;
-  tx: number;
-  ty: number;
-  s: number;
-}
-
-interface RopeStrandSegment {
-  key: string;
-  d: string;
-  stroke: string;
-  width: number;
-  z: number;
-  opacity: number;
-  fiberD?: string;
-  fiberStroke?: string;
-}
+const CONNECTOR_GRADIENTS = [
+  {
+    left: 'from-[#a855f7]/70 to-[#c084fc]/90',
+    right: 'from-[#c084fc]/90 to-[#60a5fa]/65',
+  },
+  {
+    left: 'from-[#60a5fa]/70 to-[#a855f7]/90',
+    right: 'from-[#a855f7]/90 to-[#e879f9]/65',
+  },
+  {
+    left: 'from-[#e879f9]/70 to-[#c084fc]/90',
+    right: 'from-[#c084fc]/90 to-[#a855f7]/65',
+  },
+] as const;
 
 function ChapterIcon({ icon, className }: { icon: StoryChapter['icon']; className?: string }) {
-  const cls = className ?? 'w-4 h-4 text-[#C084FC] shrink-0';
+  const cls = className ?? 'w-5 h-5 text-white shrink-0';
   switch (icon) {
     case 'home':
       return <Home className={cls} aria-hidden="true" />;
@@ -95,309 +90,11 @@ function ChapterIcon({ icon, className }: { icon: StoryChapter['icon']; classNam
 function getShortChapterLabel(phase: string, index: number, fallbackPrefix: string): string {
   const match = phase.match(/(\d+|[\u09E6-\u09EF]+|[\u0966-\u096F]+)/);
   if (match) {
-    return `${fallbackPrefix} ${match[1]}`;
+    const rawNum = match[1];
+    const padded = /^[0-9]$/.test(rawNum) ? `0${rawNum}` : rawNum;
+    return `${fallbackPrefix} ${padded}`;
   }
   return `${fallbackPrefix} ${String(index + 1).padStart(2, '0')}`;
-}
-
-function cubicBezierPoint(
-  p0: { x: number; y: number },
-  p1: { x: number; y: number },
-  p2: { x: number; y: number },
-  p3: { x: number; y: number },
-  t: number
-): { x: number; y: number } {
-  const u = 1 - t;
-  const tt = t * t;
-  const uu = u * u;
-  const uuu = uu * u;
-  const ttt = tt * t;
-  return {
-    x: uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x,
-    y: uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y,
-  };
-}
-
-function buildRopeCurveData(
-  nodes: Array<{ x: number; y: number }>,
-  knotX: number
-): {
-  basePath: string;
-  strandSegments: RopeStrandSegment[];
-  trailingDots: Array<{ x: number; y: number; r: number; opacity: number }>;
-  knotPoint: CurvePoint;
-} {
-  if (nodes.length === 0) {
-    return {
-      basePath: '',
-      strandSegments: [],
-      trailingDots: [],
-      knotPoint: { x: knotX, y: WAVE_CENTER_Y, nx: 0, ny: -1, tx: 1, ty: 0, s: 0 },
-    };
-  }
-
-  // Build smooth cubic Bezier segments from knot -> node 0 -> node 1 -> ... -> last node
-  const first = nodes[0];
-  const rawSamples: Array<{ x: number; y: number }> = [];
-
-  // Gentle organic entry curve from knot into Chapter 1 node
-  const leadStart = { x: knotX, y: first.y + 10 };
-  const leadC1 = { x: knotX + (first.x - knotX) * 0.42, y: first.y + 11 };
-  const leadC2 = { x: knotX + (first.x - knotX) * 0.65, y: first.y };
-  let basePath = `M ${leadStart.x.toFixed(1)} ${leadStart.y.toFixed(1)} C ${leadC1.x.toFixed(1)} ${leadC1.y.toFixed(1)}, ${leadC2.x.toFixed(1)} ${leadC2.y.toFixed(1)}, ${first.x.toFixed(1)} ${first.y.toFixed(1)}`;
-
-  const leadSteps = 12;
-  for (let i = 0; i <= leadSteps; i++) {
-    rawSamples.push(cubicBezierPoint(leadStart, leadC1, leadC2, first, i / leadSteps));
-  }
-
-  // Wave curves between every pair of consecutive chapter nodes
-  for (let i = 0; i < nodes.length - 1; i++) {
-    const p0 = nodes[i];
-    const p3 = nodes[i + 1];
-    const midX = (p0.x + p3.x) / 2;
-    const p1 = { x: midX, y: p0.y };
-    const p2 = { x: midX, y: p3.y };
-    basePath += ` C ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`;
-
-    const segSteps = 28;
-    for (let s = 1; s <= segSteps; s++) {
-      rawSamples.push(cubicBezierPoint(p0, p1, p2, p3, s / segSteps));
-    }
-  }
-
-  // Compute cumulative arc length, tangent, and unit normal at every sample
-  const points: CurvePoint[] = [];
-  let totalLen = 0;
-  for (let i = 0; i < rawSamples.length; i++) {
-    const prev = rawSamples[Math.max(0, i - 1)];
-    const next = rawSamples[Math.min(rawSamples.length - 1, i + 1)];
-    const dx = next.x - prev.x;
-    const dy = next.y - prev.y;
-    const mag = Math.hypot(dx, dy) || 1;
-    const tx = dx / mag;
-    const ty = dy / mag;
-    const nx = -ty;
-    const ny = tx;
-
-    if (i > 0) {
-      totalLen += Math.hypot(rawSamples[i].x - rawSamples[i - 1].x, rawSamples[i].y - rawSamples[i - 1].y);
-    }
-
-    points.push({
-      x: rawSamples[i].x,
-      y: rawSamples[i].y,
-      nx,
-      ny,
-      tx,
-      ty,
-      s: totalLen,
-    });
-  }
-
-  // Generate 3 intertwined helical twisted rope plies along exact arc length
-  const strandSegments: RopeStrandSegment[] = [];
-  const sampleStepPx = 4.2;
-  const twistFreq = 0.24; // tight authentic diagonal twist spacing
-  const numStrands = 3;
-
-  // Resample evenly by arc length for silky uniform braid spacing
-  const uniformPts: CurvePoint[] = [];
-  let targetS = 0;
-  let ptr = 0;
-  while (targetS <= totalLen) {
-    while (ptr < points.length - 2 && points[ptr + 1].s < targetS) {
-      ptr++;
-    }
-    const a = points[ptr];
-    const b = points[ptr + 1] ?? a;
-    const span = b.s - a.s || 1;
-    const ratio = Math.max(0, Math.min(1, (targetS - a.s) / span));
-    uniformPts.push({
-      x: a.x + (b.x - a.x) * ratio,
-      y: a.y + (b.y - a.y) * ratio,
-      nx: a.nx + (b.nx - a.nx) * ratio,
-      ny: a.ny + (b.ny - a.ny) * ratio,
-      tx: a.tx + (b.tx - a.tx) * ratio,
-      ty: a.ty + (b.ty - a.ty) * ratio,
-      s: targetS,
-    });
-    targetS += sampleStepPx;
-  }
-
-  for (let i = 0; i < uniformPts.length - 1; i++) {
-    const pA = uniformPts[i];
-    const pB = uniformPts[i + 1];
-
-    for (let strand = 0; strand < numStrands; strand++) {
-      const phase = (strand * Math.PI * 2) / numStrands;
-      const angleA = pA.s * twistFreq + phase;
-      const angleB = pB.s * twistFreq + phase;
-      const midAngle = (angleA + angleB) / 2;
-
-      const offsetA = Math.sin(angleA) * (ROPE_HALF_WIDTH * 0.62);
-      const offsetB = Math.sin(angleB) * (ROPE_HALF_WIDTH * 0.62);
-      const z = Math.cos(midAngle); // -1 (back) to +1 (front)
-
-      // Slight lighting modulation based on vertical normal (top-lit studio look)
-      const lightBias = z * 0.72 + (-pA.ny) * 0.28;
-      let stroke = '#3B0764';
-      let fiberStroke = 'rgba(255,255,255,0.08)';
-      let width = 3.2;
-
-      if (lightBias > 0.52) {
-        stroke = '#C084FC';
-        fiberStroke = 'rgba(250,245,255,0.45)';
-        width = 4.1;
-      } else if (lightBias > 0.22) {
-        stroke = '#9333EA';
-        fiberStroke = 'rgba(233,213,255,0.28)';
-        width = 3.9;
-      } else if (lightBias > -0.1) {
-        stroke = '#7E22CE';
-        fiberStroke = 'rgba(216,180,254,0.16)';
-        width = 3.6;
-      } else if (lightBias > -0.42) {
-        stroke = '#581C87';
-        fiberStroke = 'rgba(192,132,252,0.09)';
-        width = 3.4;
-      }
-
-      const x1 = pA.x + pA.nx * offsetA;
-      const y1 = pA.y + pA.ny * offsetA;
-      const x2 = pB.x + pB.nx * offsetB;
-      const y2 = pB.y + pB.ny * offsetB;
-
-      // Micro-fiber ridge running slightly above center of front-facing plies
-      const ridgeOffset = -0.9;
-      const fx1 = x1 + pA.nx * ridgeOffset;
-      const fy1 = y1 + pA.ny * ridgeOffset;
-      const fx2 = x2 + pB.nx * ridgeOffset;
-      const fy2 = y2 + pB.ny * ridgeOffset;
-
-      strandSegments.push({
-        key: `${strand}-${i}`,
-        d: `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-        stroke,
-        width,
-        z,
-        opacity: z > -0.35 ? 1 : 0.88,
-        fiberD:
-          z > 0.05
-            ? `M ${fx1.toFixed(1)} ${fy1.toFixed(1)} L ${fx2.toFixed(1)} ${fy2.toFixed(1)}`
-            : undefined,
-        fiberStroke,
-      });
-    }
-  }
-
-  // Depth-sort back plies behind front plies so the 3D twist genuinely interlocks
-  strandSegments.sort((a, b) => a.z - b.z);
-
-  // Subtle trailing dots curving beyond the last chapter node
-  const last = nodes[nodes.length - 1];
-  const trailingDots = [
-    { x: last.x + 18, y: last.y + 4, r: 2.3, opacity: 0.78 },
-    { x: last.x + 31, y: last.y + 11, r: 1.9, opacity: 0.54 },
-    { x: last.x + 42, y: last.y + 20, r: 1.5, opacity: 0.34 },
-    { x: last.x + 51, y: last.y + 30, r: 1.15, opacity: 0.18 },
-  ];
-
-  return {
-    basePath,
-    strandSegments,
-    trailingDots,
-    knotPoint: points[0],
-  };
-}
-
-/**
- * Hand-crafted left rope knot and frayed purple tassel threads anchoring the beginning of the journey.
- */
-function RopeKnotAndTassel({ x, y }: { x: number; y: number }) {
-  const tasselThreads = useMemo(
-    () => [
-      { dx: -34, dy: -16, cy: -10, color: '#6B21A8', w: 1.6 },
-      { dx: -40, dy: -11, cy: -8, color: '#A855F7', w: 1.4 },
-      { dx: -44, dy: -6, cy: -4, color: '#7E22CE', w: 1.7 },
-      { dx: -38, dy: -3, cy: -2, color: '#C084FC', w: 1.2 },
-      { dx: -47, dy: 2, cy: 0, color: '#581C87', w: 1.8 },
-      { dx: -43, dy: 6, cy: 3, color: '#9333EA', w: 1.5 },
-      { dx: -46, dy: 11, cy: 6, color: '#C084FC', w: 1.25 },
-      { dx: -39, dy: 15, cy: 8, color: '#7E22CE', w: 1.65 },
-      { dx: -42, dy: 20, cy: 11, color: '#4C1D95', w: 1.75 },
-      { dx: -35, dy: 23, cy: 14, color: '#A855F7', w: 1.35 },
-      { dx: -30, dy: 26, cy: 16, color: '#6B21A8', w: 1.5 },
-      { dx: -26, dy: 28, cy: 18, color: '#9333EA', w: 1.2 },
-      { dx: -32, dy: 11, cy: 5, color: '#E9D5FF', w: 0.75 },
-      { dx: -36, dy: -1, cy: -1, color: '#E9D5FF', w: 0.75 },
-      { dx: -29, dy: 20, cy: 12, color: '#D8B4FE', w: 0.75 },
-    ],
-    []
-  );
-
-  return (
-    <g transform={`translate(${x}, ${y})`}>
-      {/* Soft ambient shadow behind knot & tassel */}
-      <ellipse cx="-14" cy="7" rx="20" ry="11" fill="rgba(0,0,0,0.42)" />
-
-      {/* Frayed twisted tassel strands fanning gracefully down-left */}
-      <g>
-        {tasselThreads.map((t, idx) => (
-          <path
-            key={idx}
-            d={`M -5 0 Q ${t.dx * 0.45} ${t.cy} ${t.dx} ${t.dy}`}
-            stroke={t.color}
-            strokeWidth={t.w}
-            strokeLinecap="round"
-            fill="none"
-            opacity={t.w < 1 ? 0.55 : 0.92}
-          />
-        ))}
-      </g>
-
-      {/* Bound knot body — 3 layered wrapped diagonal purple cord loops */}
-      <ellipse cx="-1" cy="0" rx="8.5" ry="7.8" fill="#2E1065" />
-      <path
-        d="M -6.5 -5.5 C -2 -8, 3.5 -6.5, 4 0 C 4.5 5.5, 0 8.5, -5.5 6"
-        stroke="#581C87"
-        strokeWidth="4.2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M -5 -6 C 0 -7.2, 4.2 -3.8, 3.5 1.8 C 2.8 6.5, -2.5 7.5, -6 4.2"
-        stroke="#9333EA"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        fill="none"
-      />
-      <path
-        d="M -3.5 -5 C 0.5 -5.8, 3 -2.2, 1.8 2.2 C 0.8 5.4, -2.5 6, -4.8 3.2"
-        stroke="#C084FC"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.72"
-      />
-      {/* Tight cinch collar wrapping knot to tassel */}
-      <path
-        d="M -7 -5.2 C -9.2 -2, -9.2 2.2, -7 5.4"
-        stroke="#D8B4FE"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        fill="none"
-        opacity="0.82"
-      />
-      <path
-        d="M -1.5 -6.5 C -4 -2.5, -4 2.5, -1.5 6.5"
-        stroke="#3B0764"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        fill="none"
-      />
-    </g>
-  );
 }
 
 export function StorySection() {
@@ -405,11 +102,6 @@ export function StorySection() {
   const ui = UI_COPY[language];
   const prefersReducedMotion = useReducedMotion();
   const dragControls = useDragControls();
-  const uniqueId = useId().replace(/:/g, '');
-  const clipPathId = `rope-reveal-${uniqueId}`;
-  const shadowFilterId = `rope-shadow-${uniqueId}`;
-  const pearlGradId = `pearl-core-${uniqueId}`;
-  const brassGradId = `brass-ring-${uniqueId}`;
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -433,7 +125,6 @@ export function StorySection() {
     moved: false,
   });
 
-  const [containerWidth, setContainerWidth] = useState(0);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [isMobile, setIsMobile] = useState(() =>
@@ -472,49 +163,18 @@ export function StorySection() {
     if (!el) return;
 
     const update = () => {
-      setContainerWidth(el.clientWidth);
       setCanScrollRight(el.scrollWidth > el.clientWidth + 4);
     };
 
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
-  }, [chapters.length]);
-
-  const { trackWidth, nodes, ropeData } = useMemo(() => {
-    const count = chapters.length;
-    const minTrackWidth =
-      count <= 1 ? PAD_LEFT + PAD_RIGHT : PAD_LEFT + PAD_RIGHT + (count - 1) * MIN_STEP_X;
-    const effectiveWidth =
-      containerWidth > minTrackWidth ? containerWidth : minTrackWidth;
-    const stepX =
-      count <= 1 ? 0 : (effectiveWidth - PAD_LEFT - PAD_RIGHT) / (count - 1);
-
-    const computedNodes = chapters.map((_, idx) => {
-      const isTop = idx % 2 === 0;
-      return {
-        x: PAD_LEFT + idx * stepX,
-        y: isTop ? WAVE_CENTER_Y - WAVE_AMPLITUDE : WAVE_CENTER_Y + WAVE_AMPLITUDE,
-        isTop,
-      };
-    });
-
-    const knotX = Math.max(46, PAD_LEFT - 42);
-    const computedRope = buildRopeCurveData(computedNodes, knotX);
-
-    return {
-      trackWidth: effectiveWidth,
-      nodes: computedNodes,
-      ropeData: computedRope,
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
     };
-  }, [chapters, containerWidth]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    setCanScrollRight(trackWidth > el.clientWidth + 4);
-  }, [trackWidth]);
+  }, [chapters.length]);
 
   // Body scroll lock, Escape, Arrow keys, Tab trap & focus restoration
   useEffect(() => {
@@ -619,10 +279,14 @@ export function StorySection() {
   const handleTimelineKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
     if (e.key === 'ArrowRight' && idx < chapters.length - 1) {
       e.preventDefault();
-      triggerRefs.current.get(chapters[idx + 1].id)?.focus();
+      const nextBtn = triggerRefs.current.get(chapters[idx + 1].id);
+      nextBtn?.focus();
+      nextBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     } else if (e.key === 'ArrowLeft' && idx > 0) {
       e.preventDefault();
-      triggerRefs.current.get(chapters[idx - 1].id)?.focus();
+      const prevBtn = triggerRefs.current.get(chapters[idx - 1].id);
+      prevBtn?.focus();
+      prevBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
   };
 
@@ -635,15 +299,15 @@ export function StorySection() {
   const sheetDuration = prefersReducedMotion ? 0 : 0.28;
 
   return (
-    <section id="story" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
+    <section id="story" className="py-2.5 sm:py-3.5 px-4 sm:px-6 lg:px-8 overflow-x-clip">
       <div className="max-w-5xl mx-auto flex flex-col gap-2.5">
         <LeftSectionHeading
           prefix={t.story.titlePrefix}
           accent={t.story.titleAccent}
         />
 
-        {/* Borderless Interactive Horizontal Rope Timeline */}
-        <div className="flex flex-col gap-1">
+        {/* Modern Compact Horizontal Timeline (always single-row) */}
+        <div className="flex flex-col gap-2">
           <div
             ref={scrollRef}
             onPointerDown={handlePointerDown}
@@ -653,193 +317,20 @@ export function StorySection() {
             onPointerLeave={handlePointerEnd}
             role="region"
             aria-label={`${t.story.titlePrefix} ${t.story.titleAccent}`}
-            className={`relative w-full overflow-x-auto no-scrollbar snap-x snap-proximity ${
+            className={`w-full min-w-0 overflow-x-auto no-scrollbar snap-x snap-proximity scroll-smooth py-1 ${
               canScrollRight ? 'cursor-grab active:cursor-grabbing' : ''
             }`}
           >
-            <div
-              className="relative select-none"
-              style={{ width: `${trackWidth}px`, height: `${TRACK_HEIGHT}px` }}
-            >
-              {/* HD Realistic Twisted Braided Purple Rope SVG */}
-              <svg
-                width={trackWidth}
-                height={TRACK_HEIGHT}
-                viewBox={`0 0 ${trackWidth} ${TRACK_HEIGHT}`}
-                fill="none"
-                aria-hidden="true"
-                className="pointer-events-none block"
-              >
-                <defs>
-                  {/* Animated left-to-right unfold clip path */}
-                  <clipPath id={clipPathId}>
-                    <motion.rect
-                      x="0"
-                      y="0"
-                      height={TRACK_HEIGHT}
-                      initial={prefersReducedMotion ? { width: trackWidth } : { width: 0 }}
-                      whileInView={{ width: trackWidth }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 1.0,
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                    />
-                  </clipPath>
-
-                  {/* Soft ground shadow giving physical rope depth above dark background */}
-                  <filter id={shadowFilterId} x="-10%" y="-30%" width="120%" height="180%">
-                    <feDropShadow
-                      dx="0"
-                      dy="4"
-                      stdDeviation="3.5"
-                      floodColor="#090418"
-                      floodOpacity="0.82"
-                    />
-                  </filter>
-
-                  {/* Warm metallic pearl-brass node gradients */}
-                  <radialGradient id={brassGradId} cx="35%" cy="30%" r="70%">
-                    <stop offset="0%" stopColor="#FDE6C4" />
-                    <stop offset="55%" stopColor="#C8A07A" />
-                    <stop offset="100%" stopColor="#5C3D2E" />
-                  </radialGradient>
-                  <radialGradient id={pearlGradId} cx="32%" cy="28%" r="72%">
-                    <stop offset="0%" stopColor="#FFFFFF" />
-                    <stop offset="58%" stopColor="#F3E8FF" />
-                    <stop offset="100%" stopColor="#A855F7" />
-                  </radialGradient>
-                </defs>
-
-                {/* Rope unfolded left-to-right */}
-                <g clipPath={`url(#${clipPathId})`}>
-                  <g filter={`url(#${shadowFilterId})`}>
-                    {/* Deep dark-violet braided core body */}
-                    <path
-                      d={ropeData.basePath}
-                      stroke="#2E1065"
-                      strokeWidth="12.5"
-                      strokeLinecap="round"
-                      fill="none"
-                    />
-
-                    {/* Subtle lower shadow contour along bottom edge of rope */}
-                    <path
-                      d={ropeData.basePath}
-                      stroke="#1B0A3E"
-                      strokeWidth="10.5"
-                      strokeLinecap="round"
-                      fill="none"
-                      transform="translate(0, 1.3)"
-                      opacity="0.65"
-                    />
-
-                    {/* Intertwined 3-strand helical twisted plies + micro-fiber highlights */}
-                    {ropeData.strandSegments.map((seg) => (
-                      <g key={seg.key} opacity={seg.opacity}>
-                        <path
-                          d={seg.d}
-                          stroke={seg.stroke}
-                          strokeWidth={seg.width}
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                        {seg.fiberD && (
-                          <path
-                            d={seg.fiberD}
-                            stroke={seg.fiberStroke}
-                            strokeWidth="0.85"
-                            strokeLinecap="round"
-                            fill="none"
-                          />
-                        )}
-                      </g>
-                    ))}
-
-                    {/* Left bound knot and frayed purple tassel */}
-                    <RopeKnotAndTassel x={ropeData.knotPoint.x} y={ropeData.knotPoint.y} />
-                  </g>
-
-                  {/* Trailing dotted continuation beyond the final chapter */}
-                  {ropeData.trailingDots.map((dot, idx) => (
-                    <circle
-                      key={idx}
-                      cx={dot.x}
-                      cy={dot.y}
-                      r={dot.r}
-                      fill="#A855F7"
-                      opacity={dot.opacity}
-                    />
-                  ))}
-                </g>
-
-                {/* Milestone Node Pearl-Brass Anchors pinned dead-center on the rope */}
-                {nodes.map((node, idx) => {
-                  const isActive = selectedIndex === idx;
-                  return (
-                    <motion.g
-                      key={chapters[idx].id}
-                      initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.78 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true, amount: 'some' }}
-                      transition={{
-                        duration: prefersReducedMotion ? 0 : 0.24,
-                        delay: prefersReducedMotion ? 0 : Math.min(0.28 + idx * 0.05, 0.7),
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      style={{ transformOrigin: `${node.x}px ${node.y}px` }}
-                    >
-                      {/* Subtle selection emphasis halo (no cheap neon blast) */}
-                      {isActive && (
-                        <circle
-                          cx={node.x}
-                          cy={node.y}
-                          r="11.5"
-                          fill="rgba(192,132,252,0.22)"
-                          stroke="rgba(216,180,254,0.55)"
-                          strokeWidth="1"
-                        />
-                      )}
-                      {/* Dark seating socket on the rope */}
-                      <circle cx={node.x} cy={node.y} r="7.2" fill="#1E0B3B" />
-                      {/* Brushed brass-gold outer eyelet ring */}
-                      <circle cx={node.x} cy={node.y} r="6.2" fill={`url(#${brassGradId})`} />
-                      {/* Inner warm pearl core */}
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={isActive ? 3.8 : 3.2}
-                        fill={isActive ? `url(#${pearlGradId})` : '#FDEBD0'}
-                      />
-                    </motion.g>
-                  );
-                })}
-              </svg>
-
-              {/* Clickable Chapter Metadata & Touch Targets (positioned via left so Motion y never overrides X!) */}
+            <div className="flex flex-nowrap items-start w-max min-w-full justify-start sm:justify-center select-none px-0.5">
               {chapters.map((chapter, index) => {
-                const node = nodes[index];
-                if (!node) return null;
                 const isActive = selectedIndex === index;
                 const shortPhase = getShortChapterLabel(chapter.phase, index, ui.chapterWord);
+                const badgeStyle = ICON_BADGE_STYLES[index % ICON_BADGE_STYLES.length];
+                const connector = CONNECTOR_GRADIENTS[index % CONNECTOR_GRADIENTS.length];
 
                 return (
-                  <motion.div
-                    key={chapter.id}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 'some' }}
-                    transition={{
-                      duration: prefersReducedMotion ? 0 : 0.24,
-                      delay: prefersReducedMotion ? 0 : Math.min(0.28 + index * 0.05, 0.72),
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
-                    className="snap-start absolute top-0 h-full"
-                    style={{
-                      width: `${MIN_STEP_X}px`,
-                      left: `${node.x - MIN_STEP_X / 2}px`,
-                    }}
-                  >
+                  <div key={chapter.id} className="flex items-start shrink-0 snap-start">
+                    {/* Chapter Node Button (no big card or box) */}
                     <button
                       ref={(el) => {
                         if (el) triggerRefs.current.set(chapter.id, el);
@@ -851,101 +342,89 @@ export function StorySection() {
                       aria-label={`${chapter.phase}${chapter.year ? `, ${chapter.year}` : ''}: ${chapter.title}`}
                       aria-haspopup="dialog"
                       aria-expanded={isActive}
-                      className="group relative w-full min-w-[44px] h-full cursor-pointer transition-opacity duration-150 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#A855F7]/70 rounded-lg"
+                      className="group w-[112px] sm:w-[126px] flex flex-col items-center gap-2 text-center cursor-pointer transition-transform duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/80 rounded-xl"
                     >
-                      {/* Thin stem connecting rope node to label */}
-                      <span
-                        aria-hidden="true"
-                        className={`absolute left-1/2 -translate-x-1/2 w-[1px] transition-colors duration-150 ${
-                          isActive
-                            ? 'bg-[#D8B4FE]'
-                            : 'bg-[#F5DEC2]/45 group-hover:bg-[#C084FC]/80'
-                        }`}
-                        style={
-                          node.isTop
-                            ? { top: `${node.y - 20}px`, height: '13px' }
-                            : { top: `${node.y + 7}px`, height: '13px' }
-                        }
-                      />
+                      {/* Top Rounded Label: Chapter Number & Year */}
+                      <span className="h-[24px] flex items-center justify-center">
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-[2.5px] rounded-full border text-[11px] font-medium leading-tight whitespace-nowrap transition-colors duration-150 ${
+                            isActive
+                              ? 'border-[#C084FC] bg-[#7E22CE]/35 text-white'
+                              : 'border-[#A855F7]/45 bg-[#120a2c]/80 text-white/90 group-hover:border-[#C084FC]'
+                          }`}
+                        >
+                          <Calendar
+                            className="w-3 h-3 text-[#C084FC] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="font-mono">{shortPhase}</span>
+                          {chapter.year ? (
+                            <span className="font-mono text-white/80">· {chapter.year}</span>
+                          ) : null}
+                        </span>
+                      </span>
 
-                      {/* Alternating Chapter Title + Outlined Year Capsule (Zero cards) */}
+                      {/* Middle Icon (44px mobile / 48px desktop, 12px radius) */}
                       <span
-                        className={`absolute left-1/2 -translate-x-1/2 w-[124px] px-1 flex flex-col items-center text-center gap-1 pointer-events-none ${
-                          node.isTop ? 'justify-end' : 'justify-start'
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-[12px] border flex items-center justify-center transition-all duration-150 group-hover:brightness-110 ${badgeStyle} ${
+                          isActive ? 'ring-2 ring-[#E9D5FF]/65 ring-offset-2 ring-offset-[#0b061d]' : ''
                         }`}
-                        style={
-                          node.isTop
-                            ? { bottom: `${TRACK_HEIGHT - node.y + 21}px` }
-                            : { top: `${node.y + 21}px` }
-                        }
                       >
-                        {node.isTop ? (
-                          <>
-                            <span
-                              className={`text-[11px] font-display font-semibold leading-tight line-clamp-2 transition-colors duration-150 ${
-                                isActive
-                                  ? 'text-[#E9D5FF]'
-                                  : 'text-white/90 group-hover:text-white'
-                              }`}
-                            >
-                              {chapter.title}
-                            </span>
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-[1px] rounded-full border text-[10.5px] font-mono leading-tight transition-colors duration-150 whitespace-nowrap ${
-                                isActive
-                                  ? 'border-[#C084FC] bg-[#7E22CE]/35 text-white'
-                                  : 'border-[#A855F7]/50 text-[#D8B4FE] group-hover:border-[#C084FC]'
-                              }`}
-                            >
-                              <span>{shortPhase}</span>
-                              {chapter.year ? <span>· {chapter.year}</span> : null}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <span
-                              className={`inline-flex items-center gap-1 px-2 py-[1px] rounded-full border text-[10.5px] font-mono leading-tight transition-colors duration-150 whitespace-nowrap ${
-                                isActive
-                                  ? 'border-[#C084FC] bg-[#7E22CE]/35 text-white'
-                                  : 'border-[#A855F7]/50 text-[#D8B4FE] group-hover:border-[#C084FC]'
-                              }`}
-                            >
-                              <span>{shortPhase}</span>
-                              {chapter.year ? <span>· {chapter.year}</span> : null}
-                            </span>
-                            <span
-                              className={`text-[11px] font-display font-semibold leading-tight line-clamp-2 transition-colors duration-150 ${
-                                isActive
-                                  ? 'text-[#E9D5FF]'
-                                  : 'text-white/90 group-hover:text-white'
-                              }`}
-                            >
-                              {chapter.title}
-                            </span>
-                          </>
-                        )}
+                        <ChapterIcon
+                          icon={chapter.icon}
+                          className="w-5 h-5 sm:w-[22px] sm:h-[22px] text-white shrink-0"
+                        />
+                      </span>
+
+                      {/* Bottom Chapter Title (13-14px) */}
+                      <span
+                        className={`text-[13px] sm:text-[14px] font-display font-bold leading-tight line-clamp-2 px-0.5 transition-colors duration-150 ${
+                          isActive
+                            ? 'text-[#E9D5FF]'
+                            : 'text-white/95 group-hover:text-white'
+                        }`}
+                      >
+                        {chapter.title}
                       </span>
                     </button>
-                  </motion.div>
+
+                    {/* Thin Gradient Connector Line + Double Arrow aligned with Icon Center */}
+                    {index < chapters.length - 1 && (
+                      <div
+                        aria-hidden="true"
+                        className="shrink-0 pt-[32px] mx-1.5 sm:mx-2 flex items-center"
+                      >
+                        <div className="h-11 sm:h-12 flex items-center">
+                          <span
+                            className={`w-3.5 sm:w-6 h-[2px] rounded-full bg-gradient-to-r ${connector.left}`}
+                          />
+                          <ChevronsRight className="w-4 h-4 text-[#C084FC] shrink-0 mx-0.5" />
+                          <span
+                            className={`w-3.5 sm:w-6 h-[2px] rounded-full bg-gradient-to-r ${connector.right}`}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Subtle swipe hint — shown only when timeline actually overflows horizontally */}
+          {/* Subtle Swipe to explore hint */}
           {canScrollRight && (
             <div aria-hidden="true" className="flex justify-center pt-0.5">
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-white/50">
-                <ChevronLeft className="w-3 h-3 text-[#C084FC]/70" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.08] text-[11px] font-medium text-white/70">
+                <ChevronsLeft className="w-3.5 h-3.5 text-[#C084FC]" />
                 <span>{ui.swipeHint}</span>
-                <ChevronRight className="w-3 h-3 text-[#C084FC]/70" />
+                <ChevronsRight className="w-3.5 h-3.5 text-[#C084FC]" />
               </span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Expandable Chapter Details — Mobile Bottom Sheet / Desktop Minimal Modal */}
+      {/* Expandable Chapter Details — Mobile Bottom Sheet / Desktop Minimal Modal (100% preserved) */}
       <AnimatePresence>
         {selectedChapter && selectedIndex !== null && (
           <motion.div
@@ -1050,6 +529,8 @@ export function StorySection() {
                   <img
                     src={selectedChapter.imageUrl}
                     alt={selectedChapter.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full rounded-xl border border-white/10 object-cover max-h-60 bg-black/30"
                   />
                 )}

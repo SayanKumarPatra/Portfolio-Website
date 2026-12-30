@@ -7,7 +7,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
@@ -16,12 +16,21 @@ import ShinyText from './ShinyText';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
+  skipAutoPlay?: boolean;
 }
 
-export function Hero({ onNavigate }: HeroProps) {
+export function Hero({ onNavigate, skipAutoPlay = false }: HeroProps) {
   const { language, t } = useLanguage();
   const intro = EXTRA_LABELS[language].heroIntro;
   const resumeUrl = PORTFOLIO_DATA.owner.resumeUrl.trim();
+  const antigravityConfig = useMemo(() => {
+    if (typeof window === 'undefined') return { count: 3200, maxDpr: 1.5 };
+    const isNarrow = window.innerWidth < 768;
+    const lowCores =
+      typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency <= 4;
+    if (isNarrow || lowCores) return { count: 2000, maxDpr: 1.25 };
+    return { count: 3200, maxDpr: 1.5 };
+  }, []);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const userMutedRef = useRef<boolean | null>(null);
   const wasPlayingBeforeHideRef = useRef(false);
@@ -32,15 +41,15 @@ export function Hero({ onNavigate }: HeroProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [isAutoMuted, setIsAutoMuted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [hasEnded, setHasEnded] = useState(false);
+  const [hasEnded, setHasEnded] = useState(skipAutoPlay);
   const [needsManualPlay, setNeedsManualPlay] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [posterError, setPosterError] = useState(false);
   const [isSurfaceReady, setIsSurfaceReady] = useState(false);
-  const [showPosterAfterBackgroundEnd, setShowPosterAfterBackgroundEnd] = useState(false);
+  const [showPosterAfterBackgroundEnd, setShowPosterAfterBackgroundEnd] = useState(skipAutoPlay);
   const [cvNoticeOpen, setCvNoticeOpen] = useState(false);
 
-  const hasEndedRef = useRef(false);
+  const hasEndedRef = useRef(skipAutoPlay);
   hasEndedRef.current = hasEnded;
   const isMutedRef = useRef(false);
   isMutedRef.current = isMuted;
@@ -56,8 +65,9 @@ export function Hero({ onNavigate }: HeroProps) {
     setShowPosterAfterBackgroundEnd(false);
   };
 
-  // Autoplay once on every page visit / refresh (try with audio first, fallback to muted autoplay so video always starts cleanly)
+  // Autoplay once on fresh page visit / refresh (skip when returning from certificates or other sub-views)
   useEffect(() => {
+    if (skipAutoPlay) return;
     const video = videoRef.current;
     if (!video || videoError) return;
 
@@ -109,7 +119,7 @@ export function Hero({ onNavigate }: HeroProps) {
     return () => {
       cancelled = true;
     };
-  }, [videoError]);
+  }, [videoError, skipAutoPlay]);
 
   // Automatically unlock and turn ON audio on the visitor's very first interaction anywhere on the page
   useEffect(() => {
@@ -331,6 +341,7 @@ export function Hero({ onNavigate }: HeroProps) {
     video.muted = preferredMute;
     setIsMuted(preferredMute);
     setIsAutoMuted(false);
+    hasEndedRef.current = false;
     setHasEnded(false);
     setShowPosterAfterBackgroundEnd(false);
     setNeedsManualPlay(false);
@@ -372,6 +383,7 @@ export function Hero({ onNavigate }: HeroProps) {
     video.muted = preferredMute;
     setIsMuted(preferredMute);
     setIsAutoMuted(false);
+    hasEndedRef.current = false;
     setHasEnded(false);
     setShowPosterAfterBackgroundEnd(false);
     if (video.readyState < 2) {
@@ -427,13 +439,14 @@ export function Hero({ onNavigate }: HeroProps) {
           <Antigravity
             colors={['#ffda00', '#00e1ee', '#ffffff']}
             colorMode="flow"
-            count={5000}
+            count={antigravityConfig.count}
             magnetRadius={18}
             ringRadius={16}
             particleSize={1}
             autoAnimate={true}
             clickRipple={true}
             opacity={0.58}
+            maxDevicePixelRatio={antigravityConfig.maxDpr}
           />
           {/* Soft dark scrim strictly behind foreground content to keep text crisp */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#07061B]/65 via-[#07061B]/25 to-transparent" />
@@ -568,8 +581,8 @@ export function Hero({ onNavigate }: HeroProps) {
                     poster={PORTFOLIO_DATA.owner.introVideoPosterUrl}
                     aria-label={t.hero.introVideoLabel}
                     playsInline
-                    preload="auto"
-                    autoPlay
+                    preload={skipAutoPlay ? 'none' : 'auto'}
+                    autoPlay={!skipAutoPlay}
                     muted={isMuted}
                     onLoadedData={() => {
                       if (pendingResumeTimeRef.current !== null && videoRef.current) {
@@ -584,7 +597,9 @@ export function Hero({ onNavigate }: HeroProps) {
                         }
                       }
                       retryCountRef.current = 0;
-                      markSurfaceReady();
+                      if (!hasEndedRef.current) {
+                        markSurfaceReady();
+                      }
                     }}
                     onCanPlay={() => {
                       if (!showPosterAfterBackgroundEnd) markSurfaceReady();

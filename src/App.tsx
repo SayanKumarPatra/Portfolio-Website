@@ -1,12 +1,7 @@
 import { MotionConfig } from 'motion/react';
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
-import { AdminPortal } from './components/AdminPortal';
-import { AllCertificatesPage } from './components/AllCertificatesPage';
-import { AllProjectsPage } from './components/AllProjectsPage';
-import { CertificateFolderPage } from './components/CertificateFolderPage';
 import { ArtisticJourneySection } from './components/ArtisticJourneySection';
-import { CaseStudyModal } from './components/CaseStudyModal';
 import { CertificationsSection } from './components/CertificationsSection';
 import { ContactSection } from './components/ContactSection';
 import { CurrentlyLearningSection } from './components/CurrentlyLearningSection';
@@ -24,6 +19,35 @@ import type { FeaturedProject } from './config/portfolio';
 import { LanguageProvider } from './context/LanguageContext';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { initFirebaseAnalytics } from './lib/firebase';
+
+// Code-split heavy sub-views so pdfjs-dist, tesseract.js, and the Folder WebGL engine
+// are never downloaded or parsed during the initial homepage load.
+const AdminPortal = lazy(() =>
+  import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal }))
+);
+const AllCertificatesPage = lazy(() =>
+  import('./components/AllCertificatesPage').then((m) => ({ default: m.AllCertificatesPage }))
+);
+const AllProjectsPage = lazy(() =>
+  import('./components/AllProjectsPage').then((m) => ({ default: m.AllProjectsPage }))
+);
+const CertificateFolderPage = lazy(() =>
+  import('./components/CertificateFolderPage').then((m) => ({ default: m.CertificateFolderPage }))
+);
+const CaseStudyModal = lazy(() =>
+  import('./components/CaseStudyModal').then((m) => ({ default: m.CaseStudyModal }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div
+      className="min-h-screen w-full flex items-center justify-center bg-[#07061B]"
+      aria-busy="true"
+    >
+      <div className="w-7 h-7 rounded-full border-2 border-purple-500/30 border-t-purple-400 animate-spin" />
+    </div>
+  );
+}
 
 const TRACKED_SECTION_IDS = [
   'home',
@@ -61,9 +85,23 @@ function PortfolioShell() {
   );
   const { repos, loading } = useGitHubRepos();
   const manualLockUntilRef = useRef<number>(0);
+  const hasLeftHomeRef = useRef<boolean>(
+    typeof window !== 'undefined' &&
+      (window.location.hash === '#certifications' ||
+        window.location.hash === '#all-certificates' ||
+        window.location.hash === '#all-projects' ||
+        window.location.hash === '#admin' ||
+        /^#certificates\//.test(window.location.hash))
+  );
+  if (showAllProjects || showAllCertificates || certRoute || showAdmin) {
+    hasLeftHomeRef.current = true;
+  }
 
   useEffect(() => {
-    void initFirebaseAnalytics();
+    const timer = window.setTimeout(() => {
+      void initFirebaseAnalytics();
+    }, 1500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -257,7 +295,9 @@ function PortfolioShell() {
   if (showAdmin) {
     return (
       <MotionConfig reducedMotion="user">
-        <AdminPortal onBack={handleBackFromAdmin} />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <AdminPortal onBack={handleBackFromAdmin} />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -265,15 +305,17 @@ function PortfolioShell() {
   if (certRoute) {
     return (
       <MotionConfig reducedMotion="user">
-        <CertificateFolderPage
-          folderId={certRoute.folderId}
-          initialCertId={certRoute.certId}
-          onSelectCert={(certId) =>
-            handleSelectCertificateInFolder(certRoute.folderId, certId)
-          }
-          onBackToFolder={() => handleBackToFolder(certRoute.folderId)}
-          onBack={handleBackFromCertificateFolder}
-        />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <CertificateFolderPage
+            folderId={certRoute.folderId}
+            initialCertId={certRoute.certId}
+            onSelectCert={(certId) =>
+              handleSelectCertificateInFolder(certRoute.folderId, certId)
+            }
+            onBackToFolder={() => handleBackToFolder(certRoute.folderId)}
+            onBack={handleBackFromCertificateFolder}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -281,10 +323,12 @@ function PortfolioShell() {
   if (showAllCertificates) {
     return (
       <MotionConfig reducedMotion="user">
-        <AllCertificatesPage
-          onOpenFolder={(folderId) => handleOpenCertificateFolder(folderId, 'all-certificates')}
-          onBack={handleBackFromAllCertificates}
-        />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <AllCertificatesPage
+            onOpenFolder={(folderId) => handleOpenCertificateFolder(folderId, 'all-certificates')}
+            onBack={handleBackFromAllCertificates}
+          />
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -292,16 +336,20 @@ function PortfolioShell() {
   if (showAllProjects) {
     return (
       <MotionConfig reducedMotion="user">
-        <AllProjectsPage
-          repos={repos}
-          loadingRepos={loading}
-          onSelectProject={setSelectedProject}
-          onBack={handleBackFromAllProjects}
-        />
-        <CaseStudyModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+        <Suspense fallback={<RouteLoadingFallback />}>
+          <AllProjectsPage
+            repos={repos}
+            loadingRepos={loading}
+            onSelectProject={setSelectedProject}
+            onBack={handleBackFromAllProjects}
+          />
+          {selectedProject && (
+            <CaseStudyModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          )}
+        </Suspense>
       </MotionConfig>
     );
   }
@@ -314,7 +362,7 @@ function PortfolioShell() {
 
         <main className="flex-1">
           {/* 01. Hero Section */}
-          <Hero onNavigate={handleNavigate} />
+          <Hero onNavigate={handleNavigate} skipAutoPlay={hasLeftHomeRef.current} />
           {/* 02. About Me */}
           <AboutSection />
           {/* 03. Technical Skills (grouped: What I Do, My Skills, Learning) */}
@@ -351,10 +399,14 @@ function PortfolioShell() {
         {/* 17. Footer */}
         <Footer onNavigate={handleNavigate} />
 
-        <CaseStudyModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
+        {selectedProject && (
+          <Suspense fallback={null}>
+            <CaseStudyModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

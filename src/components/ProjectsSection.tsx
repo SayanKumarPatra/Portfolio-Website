@@ -216,6 +216,7 @@ function ProjectCoverVisual({
           alt={`${project.name} preview`}
           onError={() => setShotFailed(true)}
           draggable={false}
+          loading="lazy"
           decoding="async"
           className="w-full h-full object-cover"
         />

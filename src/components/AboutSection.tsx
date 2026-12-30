@@ -1,10 +1,11 @@
 import { GraduationCap, MapPin, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
 import type { PortfolioCopy } from '../i18n/translations';
-import Lanyard from './Lanyard';
+
+const Lanyard = lazy(() => import('./Lanyard'));
 
 const CARD_FRONT_PHOTO_URL = '/assets/aistudio/20260415_204103_31b52251.jpg';
 const COLLEGE_SHORT_NAME = 'EIILM KOLKATA';
@@ -12,35 +13,39 @@ const COLLEGE_SHORT_NAME = 'EIILM KOLKATA';
 type FactItem = PortfolioCopy['about']['facts'][number];
 
 function createBackCardDataUrl(logoImg?: HTMLImageElement | null): string {
-  const width = 1024;
-  const height = 1440;
+  const width = 640;
+  const height = 900;
+  const scaleFactor = width / 1024;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
+  ctx.scale(scaleFactor, scaleFactor);
+  const vw = 1024;
+  const vh = 1440;
 
   // Deep royal-purple gradient background matching the site theme
-  const bg = ctx.createLinearGradient(0, 0, width, height);
+  const bg = ctx.createLinearGradient(0, 0, vw, vh);
   bg.addColorStop(0, '#1B1148');
   bg.addColorStop(0.5, '#110A2E');
   bg.addColorStop(1, '#09061B');
   ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, vw, vh);
 
   // Soft ambient purple glow at top center
-  const glow = ctx.createRadialGradient(width * 0.5, height * 0.34, 40, width * 0.5, height * 0.34, 520);
+  const glow = ctx.createRadialGradient(vw * 0.5, vh * 0.34, 40, vw * 0.5, vh * 0.34, 520);
   glow.addColorStop(0, 'rgba(147, 51, 234, 0.34)');
   glow.addColorStop(0.55, 'rgba(79, 70, 229, 0.14)');
   glow.addColorStop(1, 'rgba(9, 6, 27, 0)');
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, height);
+  ctx.fillRect(0, 0, vw, vh);
 
   // Subtle decorative border inside card
   ctx.strokeStyle = 'rgba(192, 132, 252, 0.28)';
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.roundRect(48, 48, width - 96, height - 96, 48);
+  ctx.roundRect(48, 48, vw - 96, vh - 96, 48);
   ctx.stroke();
 
   // Official brand logo centered near top-middle
@@ -49,41 +54,41 @@ function createBackCardDataUrl(logoImg?: HTMLImageElement | null): string {
     const scale = Math.min(maxW / logoImg.naturalWidth, 160 / logoImg.naturalHeight);
     const drawW = logoImg.naturalWidth * scale;
     const drawH = logoImg.naturalHeight * scale;
-    ctx.drawImage(logoImg, (width - drawW) / 2, 430, drawW, drawH);
+    ctx.drawImage(logoImg, (vw - drawW) / 2, 430, drawW, drawH);
   } else {
     ctx.fillStyle = '#D8B4FE';
     ctx.font = 'bold 120px "Inter", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SKP', width / 2, 520);
+    ctx.fillText('SKP', vw / 2, 520);
   }
 
   // Divider hairline
-  const lineGrad = ctx.createLinearGradient(180, 0, width - 180, 0);
+  const lineGrad = ctx.createLinearGradient(180, 0, vw - 180, 0);
   lineGrad.addColorStop(0, 'rgba(168, 85, 247, 0)');
   lineGrad.addColorStop(0.5, 'rgba(216, 180, 254, 0.78)');
   lineGrad.addColorStop(1, 'rgba(96, 165, 250, 0)');
   ctx.fillStyle = lineGrad;
-  ctx.fillRect(180, 670, width - 360, 4);
+  ctx.fillRect(180, 670, vw - 360, 4);
 
   // Verified owner identity text
   ctx.textAlign = 'center';
   ctx.fillStyle = '#FFFFFF';
   ctx.font = '700 58px "Inter", sans-serif';
-  ctx.fillText(PORTFOLIO_DATA.owner.fullName.toUpperCase(), width / 2, 790);
+  ctx.fillText(PORTFOLIO_DATA.owner.fullName.toUpperCase(), vw / 2, 790);
 
   ctx.fillStyle = '#C084FC';
   ctx.font = '600 36px "Inter", sans-serif';
-  ctx.fillText(PORTFOLIO_DATA.owner.badgeText, width / 2, 862);
+  ctx.fillText(PORTFOLIO_DATA.owner.badgeText, vw / 2, 862);
 
   ctx.fillStyle = 'rgba(203, 199, 235, 0.85)';
   ctx.font = '500 30px "Inter", sans-serif';
-  ctx.fillText(PORTFOLIO_DATA.owner.locationShort, width / 2, 960);
+  ctx.fillText(PORTFOLIO_DATA.owner.locationShort, vw / 2, 960);
 
   ctx.fillStyle = 'rgba(203, 199, 235, 0.65)';
   ctx.font = '500 28px monospace';
-  ctx.fillText('sayankumarpatra.web.app', width / 2, 1265);
+  ctx.fillText('sayankumarpatra.web.app', vw / 2, 1265);
 
-  return canvas.toDataURL('image/png');
+  return canvas.toDataURL('image/webp', 0.9);
 }
 
 function FactIcon({ keyName }: { keyName: FactItem['key'] }) {
@@ -179,23 +184,46 @@ function AboutFactsGrid({
 export function AboutSection() {
   const { t } = useLanguage();
   const [backCardUrl, setBackCardUrl] = useState<string | undefined>(undefined);
+  const [mountLanyard, setMountLanyard] = useState(false);
+  const lanyardHostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    let active = true;
-    // Generate immediate fallback back card, then refresh with the crisp logo once loaded
-    setBackCardUrl(createBackCardDataUrl(null));
+    const node = lanyardHostRef.current;
+    if (!node || mountLanyard) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setMountLanyard(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMountLanyard(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [mountLanyard]);
 
+  useEffect(() => {
+    if (!mountLanyard) return;
+    let active = true;
     const logo = new Image();
     logo.crossOrigin = 'anonymous';
     logo.onload = () => {
       if (active) setBackCardUrl(createBackCardDataUrl(logo));
+    };
+    logo.onerror = () => {
+      if (active) setBackCardUrl(createBackCardDataUrl(null));
     };
     logo.src = PORTFOLIO_DATA.owner.logoUrl;
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [mountLanyard]);
 
   const factsByKey = new Map<FactItem['key'], FactItem>(
     t.about.facts.map((fact) => [fact.key, fact])
@@ -229,28 +257,35 @@ export function AboutSection() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="col-span-5 flex justify-center items-start -ml-2 -mt-2 -mb-9 min-[380px]:-mb-10 sm:ml-0 sm:-mt-3 sm:mb-0"
           >
-            <div className="relative w-full h-[245px] min-[380px]:h-[270px] sm:h-[330px] lg:h-[375px]">
-              <Lanyard
-                frontImage={CARD_FRONT_PHOTO_URL}
-                backImage={backCardUrl}
-                imageFit="cover"
-                cardColor="#140D32"
-                orientation="portrait"
-                finish="glossy"
-                cornerRadius={0.28}
-                size={0.56}
-                anchor="center"
-                strapLength={0.42}
-                strapColor="#1C1042"
-                strapWidth={0.68}
-                metal="silver"
-                gravity={1}
-                damping={0.5}
-                elasticity={0.5}
-                breeze={0.45}
-                interactive={true}
-                intro={true}
-              />
+            <div
+              ref={lanyardHostRef}
+              className="relative w-full h-[245px] min-[380px]:h-[270px] sm:h-[330px] lg:h-[375px]"
+            >
+              {mountLanyard && (
+                <Suspense fallback={null}>
+                  <Lanyard
+                    frontImage={CARD_FRONT_PHOTO_URL}
+                    backImage={backCardUrl}
+                    imageFit="cover"
+                    cardColor="#140D32"
+                    orientation="portrait"
+                    finish="glossy"
+                    cornerRadius={0.28}
+                    size={0.56}
+                    anchor="center"
+                    strapLength={0.42}
+                    strapColor="#1C1042"
+                    strapWidth={0.68}
+                    metal="silver"
+                    gravity={1}
+                    damping={0.5}
+                    elasticity={0.5}
+                    breeze={0.45}
+                    interactive={true}
+                    intro={true}
+                  />
+                </Suspense>
+              )}
             </div>
           </motion.div>
 

@@ -243,8 +243,30 @@ export function SpecularButton({
   };
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const [nearViewport, setNearViewport] = useState(false);
 
   useEffect(() => {
+    const button = buttonRef.current;
+    if (!button || nearViewport) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setNearViewport(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNearViewport(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '200px 0px' }
+    );
+    observer.observe(button);
+    return () => observer.disconnect();
+  }, [nearViewport]);
+
+  useEffect(() => {
+    if (!nearViewport) return undefined;
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     if (!button || !canvas) return undefined;
@@ -537,7 +559,7 @@ export function SpecularButton({
       }
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [nearViewport]);
 
   useEffect(() => {
     wakeRef.current?.();

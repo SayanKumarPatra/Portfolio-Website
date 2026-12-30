@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 // Inspired by the particle field at https://antigravity.google/
-const PIXEL_BUDGET = 2.4e6;
+const PIXEL_BUDGET = 1.35e6;
 const WORLD_HEIGHT = 31.5;
 const PALETTE_SIZE = 256;
 const RIPPLE_COUNT = 4;
@@ -477,6 +477,19 @@ export function Antigravity({
   const wakeRef = useRef<(() => void) | null>(null);
   const recoveryAttemptsRef = useRef(0);
   const [generation, setGeneration] = useState(0);
+  const [bootReady, setBootReady] = useState(false);
+
+  useEffect(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setBootReady(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, []);
   const palette = color
     ? [color]
     : Array.isArray(colors) && colors.length
@@ -521,6 +534,7 @@ export function Antigravity({
   });
 
   useEffect(() => {
+    if (!bootReady) return;
     const container = containerRef.current;
     const canvas = canvasRef.current;
     if (!container || !canvas) return;
@@ -936,7 +950,7 @@ export function Antigravity({
         else if (!lost) retire(gl, parallel, linking);
       }
     };
-  }, [generation]);
+  }, [generation, bootReady]);
 
   return (
     <div
