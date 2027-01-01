@@ -1,4 +1,4 @@
-import { Check, Folder, Globe, Menu, MoreVertical, X } from 'lucide-react';
+import { Check, Folder, Globe, MoreVertical } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
@@ -12,12 +12,13 @@ interface HeaderProps {
 
 export function Header({ activeSection, onNavigate }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(() =>
     typeof window !== 'undefined' ? window.scrollY > 0 : false
   );
   const moreMenuRef = useRef<HTMLDivElement | null>(null);
+  const langMenuRef = useRef<HTMLDivElement | null>(null);
 
   const hasArtContent =
     PORTFOLIO_DATA.artisticJourney.artworks.some((i) => !i.isPlaceholder || Boolean(i.imageUrl)) ||
@@ -37,21 +38,6 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
     { id: 'contact', label: t.nav.contact, href: '#contact', match: ['contact'] },
   ];
 
-  const mobileDrawerItems = [
-    { id: 'home', label: t.nav.home, href: '#home' },
-    { id: 'about', label: t.nav.aboutFull, href: '#about' },
-    { id: 'skills', label: t.nav.skills, href: '#skills' },
-    { id: 'projects', label: t.nav.projects, href: '#projects' },
-    { id: 'experience', label: t.nav.experience, href: '#experience' },
-    { id: 'certifications', label: t.nav.certifications, href: '#certifications' },
-    { id: 'story', label: t.nav.storyFull, href: '#story' },
-    { id: 'vision', label: t.nav.vision, href: '#vision' },
-    ...(hasArtContent
-      ? [{ id: 'drawing', label: t.nav.drawingFull, href: '#drawing' }]
-      : []),
-    { id: 'contact', label: t.nav.contact, href: '#contact' },
-  ];
-
   useEffect(() => {
     const updateScrollState = () => {
       setIsScrolled(window.scrollY > 0);
@@ -65,13 +51,16 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setMenuOpen(false);
         setMoreOpen(false);
+        setLangMenuOpen(false);
       }
     };
     const onClickOutside = (event: MouseEvent) => {
       if (moreMenuRef.current && !moreMenuRef.current.contains(event.target as Node)) {
         setMoreOpen(false);
+      }
+      if (langMenuRef.current && !langMenuRef.current.contains(event.target as Node)) {
+        setLangMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -84,12 +73,13 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
 
   const handleLinkClick = (sectionId: string) => {
     onNavigate(sectionId);
-    setMenuOpen(false);
+    setLangMenuOpen(false);
   };
 
   const handleSelectLanguage = (code: LanguageCode) => {
     setLanguage(code);
     setMoreOpen(false);
+    setLangMenuOpen(false);
   };
 
   return (
@@ -142,6 +132,72 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
 
         {/* Right Controls: View Projects CTA + Right-Side Three-Dot / Menu Button (Language inside!) */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Language Translation Icon (transparent glassmorphism PNG, no box/border/background) */}
+          <div className="relative flex items-center shrink-0" ref={langMenuRef}>
+            <button
+              type="button"
+              aria-label={t.common.selectLanguage}
+              title={t.common.selectLanguage}
+              aria-haspopup="menu"
+              aria-expanded={langMenuOpen}
+              onClick={() => {
+                setLangMenuOpen((prev) => !prev);
+                setMoreOpen(false);
+              }}
+              className="inline-flex items-center justify-center p-0 bg-transparent border-0 shadow-none cursor-pointer transition-transform duration-200 ease-out hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-text)] rounded-md shrink-0"
+            >
+              <img
+                src="/assets/aistudio/imgi_115_language-translation-icon-on-a-green-speech-bubble-with-glassmorphism-effect-png_414cef80.png"
+                alt=""
+                aria-hidden="true"
+                draggable={false}
+                decoding="async"
+                className="w-7 h-7 sm:w-8 sm:h-8 lg:w-[34px] lg:h-[34px] object-contain select-none pointer-events-none"
+              />
+            </button>
+
+            <AnimatePresence>
+              {langMenuOpen && (
+                <motion.div
+                  role="menu"
+                  aria-label={t.common.selectLanguage}
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute right-0 top-full mt-2 w-40 rounded-xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] shadow-xl p-1.5 z-50 flex flex-col gap-0.5 backdrop-blur-xl"
+                >
+                  <div className="px-2.5 pt-1 pb-1.5 text-[10.5px] font-semibold text-[var(--accent-text)] inline-flex items-center gap-1.5 border-b border-[var(--border-subtle)] mb-0.5">
+                    <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
+                    <span>{t.common.selectLanguage}</span>
+                  </div>
+                  {LANGUAGE_OPTIONS.map((opt) => {
+                    const selected = language === opt.code;
+                    return (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        onClick={() => handleSelectLanguage(opt.code)}
+                        className={`w-full px-3 py-2 rounded-lg text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                          selected
+                            ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] font-semibold'
+                            : 'text-[var(--text-main)] hover:bg-[var(--surface-subtle-bg)]'
+                        }`}
+                      >
+                        <span>{opt.nativeLabel}</span>
+                        {selected && (
+                          <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
           {/* Vibrant View Projects CTA Pill + Spring Arrow Pointer */}
           <div className="relative flex items-center">
             <a
@@ -161,7 +217,7 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
               height={123}
               decoding="async"
               className={`pointer-events-none select-none absolute top-full right-2 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 mt-1 w-[22px] sm:w-[26px] md:w-[30px] lg:w-[34px] h-auto object-contain transition-opacity duration-200 ${
-                isScrolled || menuOpen ? 'opacity-0' : 'opacity-100'
+                isScrolled ? 'opacity-0' : 'opacity-100'
               }`}
             />
           </div>
@@ -220,90 +276,8 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
               )}
             </AnimatePresence>
           </div>
-
-          {/* Tablet Menu Button (640px - 1023px) — wrapper enforces visibility because unlayered .btn-icon overrides utility hidden */}
-          <div className="hidden sm:flex lg:hidden items-center shrink-0">
-            <button
-              type="button"
-              aria-label={menuOpen ? t.common.closeMenu : t.common.openMenu}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-slide-menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="btn-icon !w-9 !h-9 !rounded-full"
-            >
-              {menuOpen ? (
-                <X className="w-4 h-4" aria-hidden="true" />
-              ) : (
-                <Menu className="w-4 h-4" aria-hidden="true" />
-              )}
-            </button>
-          </div>
         </div>
       </div>
-
-      {/* Full-Journey Navigation Drawer + Language Switcher for Mobile & Tablet (< 1024px) */}
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.nav
-            id="mobile-slide-menu"
-            aria-label="Full Site Navigation"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden mx-4 mt-1.5 rounded-2xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] p-3 shadow-2xl max-h-[75vh] overflow-y-auto flex flex-col gap-3 backdrop-blur-xl"
-          >
-            {/* Language Switcher Row inside Right Menu Drawer */}
-            <div className="flex flex-col gap-1.5 pb-2.5 border-b border-[var(--border-subtle)]">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--accent-text)] px-1">
-                <Globe className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.common.selectLanguage}</span>
-              </span>
-              <div className="grid grid-cols-3 gap-1.5" role="group" aria-label={t.common.selectLanguage}>
-                {LANGUAGE_OPTIONS.map((opt) => {
-                  const selected = language === opt.code;
-                  return (
-                    <button
-                      key={opt.code}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => handleSelectLanguage(opt.code)}
-                      className={`min-h-[34px] px-2 py-1 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition-colors cursor-pointer ${
-                        selected
-                          ? 'bg-[var(--accent-primary)] text-white shadow-xs'
-                          : 'surface-subtle text-[var(--text-muted)] hover:text-[var(--text-main)]'
-                      }`}
-                    >
-                      <span>{opt.nativeLabel}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              {mobileDrawerItems.map((item) => {
-                const isActive = activeSection === item.id;
-                return (
-                  <a
-                    key={item.id}
-                    href={item.href}
-                    onClick={() => handleLinkClick(item.id)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={`px-3 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] border border-[var(--accent-soft-border)] font-semibold'
-                        : 'text-[var(--text-muted)] hover:text-[var(--text-main)] hover:bg-[var(--surface-subtle-bg)]'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              })}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
     </header>
   );
 }

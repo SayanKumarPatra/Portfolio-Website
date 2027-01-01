@@ -89,7 +89,16 @@ export interface AchievementItem {
 }
 
 export interface SocialProfile {
-  id: 'github' | 'linkedin' | 'youtube' | 'instagram' | 'facebook' | 'x';
+  id:
+    | 'github'
+    | 'linkedin'
+    | 'youtube'
+    | 'instagram'
+    | 'facebook'
+    | 'x'
+    | 'medium'
+    | 'reddit'
+    | 'behance';
   label: string;
   handle: string;
   url: string;
