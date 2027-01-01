@@ -10,6 +10,12 @@ interface HeaderProps {
   onNavigate: (sectionId: string) => void;
 }
 
+const LANGUAGE_GLYPHS: Record<LanguageCode, string> = {
+  en: 'A',
+  bn: 'অ',
+  hi: 'अ',
+};
+
 export function Header({ activeSection, onNavigate }: HeaderProps) {
   const { language, setLanguage, t } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
@@ -152,7 +158,7 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                 aria-hidden="true"
                 draggable={false}
                 decoding="async"
-                className="w-7 h-7 sm:w-8 sm:h-8 lg:w-[34px] lg:h-[34px] object-contain select-none pointer-events-none"
+                className="w-[34px] h-[34px] sm:w-[38px] sm:h-[38px] lg:w-[40px] lg:h-[40px] object-contain select-none pointer-events-none"
               />
             </button>
 
@@ -161,16 +167,16 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                 <motion.div
                   role="menu"
                   aria-label={t.common.selectLanguage}
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.14 }}
-                  className="absolute right-0 top-full mt-2 w-40 rounded-xl bg-[var(--surface-elevated-bg)] border border-[var(--border-strong)] shadow-xl p-1.5 z-50 flex flex-col gap-0.5 backdrop-blur-xl"
+                  initial={{ opacity: 0, scale: 0.92, y: -5 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.94, y: -4 }}
+                  transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                  className="origin-top-right absolute right-0 top-full mt-2 w-[156px] max-w-[calc(100vw-2rem)] rounded-2xl bg-white/80 dark:bg-[#100C28]/68 border border-black/10 dark:border-white/[0.16] shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_40px_-14px_rgba(4,2,20,0.68)] p-1.5 z-50 flex flex-col gap-0.5 backdrop-blur-2xl backdrop-saturate-150 overflow-hidden"
                 >
-                  <div className="px-2.5 pt-1 pb-1.5 text-[10.5px] font-semibold text-[var(--accent-text)] inline-flex items-center gap-1.5 border-b border-[var(--border-subtle)] mb-0.5">
-                    <Globe className="w-3 h-3 shrink-0" aria-hidden="true" />
-                    <span>{t.common.selectLanguage}</span>
-                  </div>
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                  />
                   {LANGUAGE_OPTIONS.map((opt) => {
                     const selected = language === opt.code;
                     return (
@@ -180,15 +186,28 @@ export function Header({ activeSection, onNavigate }: HeaderProps) {
                         role="menuitemradio"
                         aria-checked={selected}
                         onClick={() => handleSelectLanguage(opt.code)}
-                        className={`w-full px-3 py-2 rounded-lg text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                        className={`w-full px-2.5 py-2 rounded-xl text-left text-[13px] flex items-center gap-2.5 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7]/70 ${
                           selected
-                            ? 'bg-[var(--accent-soft-bg)] text-[var(--accent-text)] font-semibold'
-                            : 'text-[var(--text-main)] hover:bg-[var(--surface-subtle-bg)]'
+                            ? 'bg-[#A855F7]/18 dark:bg-white/[0.11] text-neutral-950 dark:text-white font-semibold'
+                            : 'text-neutral-700 dark:text-[var(--text-muted)] hover:bg-black/[0.05] dark:hover:bg-white/[0.07] hover:text-neutral-950 dark:hover:text-white font-medium'
                         }`}
                       >
-                        <span>{opt.nativeLabel}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`w-6 h-6 rounded-lg inline-flex items-center justify-center text-[13px] font-semibold leading-none shrink-0 transition-colors ${
+                            selected
+                              ? 'bg-[#A855F7]/25 text-[#7C3AED] dark:text-[#E9D5FF]'
+                              : 'bg-black/[0.05] dark:bg-white/[0.06] text-neutral-600 dark:text-[var(--text-muted)]'
+                          }`}
+                        >
+                          {LANGUAGE_GLYPHS[opt.code]}
+                        </span>
+                        <span className="flex-1 truncate leading-tight">{opt.nativeLabel}</span>
                         {selected && (
-                          <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          <Check
+                            className="w-3.5 h-3.5 text-[#7C3AED] dark:text-[#C4B5FD] shrink-0"
+                            aria-hidden="true"
+                          />
                         )}
                       </button>
                     );
