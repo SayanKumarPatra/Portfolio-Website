@@ -1,11 +1,59 @@
-import { Check, Copy, Mail, MapPin, MessageCircle, Tag, User } from 'lucide-react';
+import { Check, Copy, Mail, MessageCircle, Send, Tag, User } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { PORTFOLIO_DATA } from '../config/portfolio';
 import { useLanguage } from '../context/LanguageContext';
-import FoldSend from './FoldSend';
+
+function GmailBrandIcon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M1 7.45L6 11.2V20H2.5C1.67 20 1 19.33 1 18.5V7.45Z"
+      />
+      <path
+        fill="#34A853"
+        d="M18 11.2L23 7.45V18.5C23 19.33 22.33 20 21.5 20H18V11.2Z"
+      />
+      <path
+        fill="#FBBC04"
+        d="M18 5.7L19.32 4.7C20.85 3.55 23 4.6 23 6.5V7.45L18 11.2V5.7Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M6 5.7L12 10.2L18 5.7V11.2L12 15.7L6 11.2V5.7Z"
+      />
+      <path
+        fill="#C5221F"
+        d="M1 6.5C1 4.6 3.15 3.55 4.68 4.7L6 5.7V11.2L1 7.45V6.5Z"
+      />
+    </svg>
+  );
+}
+
+function GoogleMapsPinIcon({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <defs>
+        <clipPath id="contact-gmaps-pin-clip">
+          <path
+            clipRule="evenodd"
+            d="M12 2C7.8 2 4.4 5.4 4.4 9.6C4.4 15.1 12 22.5 12 22.5C12 22.5 19.6 15.1 19.6 9.6C19.6 5.4 16.2 2 12 2ZM12 12.6C10.34 12.6 9 11.26 9 9.6C9 7.94 10.34 6.6 12 6.6C13.66 6.6 15 7.94 15 9.6C15 11.26 13.66 12.6 12 12.6Z"
+          />
+        </clipPath>
+      </defs>
+      <g clipPath="url(#contact-gmaps-pin-clip)">
+        <rect x="4" y="1.5" width="16" height="21.5" fill="#EA4335" />
+        <path d="M12 1.5H20V11L12 9.6V1.5Z" fill="#4285F4" />
+        <path d="M4 1.5H12V9.6L6.6 14.5L4 12V1.5Z" fill="#1A73E8" />
+        <path d="M4 11.5L12 9.6L8.2 18.8L4 14V11.5Z" fill="#FBBC04" />
+        <path d="M20 10.5L12 9.6L8.2 18.8L12 23L20 15.5V10.5Z" fill="#34A853" />
+      </g>
+    </svg>
+  );
+}
 
 export function ContactSection() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -53,13 +101,6 @@ export function ContactSection() {
     processContactSubmit();
   };
 
-  const handleFoldSend = async () => {
-    const ok = processContactSubmit();
-    if (!ok) {
-      throw new Error('Please fill in all required fields with a valid email.');
-    }
-  };
-
   const handleCopyMessage = async () => {
     if (!status?.formattedMessage) return;
     try {
@@ -70,78 +111,82 @@ export function ContactSection() {
     }
   };
 
-  const fieldRowClass =
-    'flex items-center gap-2 border-b border-white/25 focus-within:border-[#A855F7] pb-1.5 transition-colors';
-  const inputClass =
-    'w-full min-w-0 bg-transparent border-0 p-0 text-[13px] sm:text-sm text-[var(--text-main)] placeholder:text-white/40 focus:outline-none';
   const labelClass =
-    'text-[11px] font-medium text-white/60 group-focus-within:text-[#C084FC] transition-colors leading-none';
+    'text-[12px] font-semibold text-[var(--text-main)] group-focus-within:text-[#D8B4FE] transition-colors leading-none';
+  const inputClass =
+    'flex-1 min-w-0 bg-transparent border-0 px-2.5 sm:px-3 py-1.5 text-[13px] sm:text-[13.5px] text-[var(--text-main)] placeholder:text-[var(--text-muted)]/65 focus:outline-none';
+  const iconClass =
+    'w-[15px] h-[15px] sm:w-4 sm:h-4 text-[var(--text-main)]/88 group-focus-within:text-[#D8B4FE] transition-colors';
 
   return (
-    <section id="contact" className="py-3 sm:py-4 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-2xl mx-auto flex flex-col gap-3 sm:gap-3.5">
-        {/* Centered Contact Me heading */}
-        <div className="relative flex flex-col items-center text-center gap-0.5">
-          <h2 className="font-display font-bold text-[22px] sm:text-[26px] text-[var(--text-main)] leading-tight">
-            {t.contact.titlePrefix}{' '}
-            <span className="text-purple-accent">{t.contact.titleAccent}</span>
+    <section id="contact" className="pt-2 pb-1.5 sm:pt-3 sm:pb-2 px-3.5 sm:px-6 lg:px-8">
+      <div className="max-w-2xl mx-auto flex flex-col gap-2 sm:gap-2.5">
+        {/* Compact Left-aligned Heading */}
+        <div className="flex flex-col items-start text-left gap-0.5">
+          <h2 className="font-display font-bold text-[23px] sm:text-[28px] text-[var(--text-main)] leading-[1.12] tracking-[-0.02em]">
+            {language === 'en' ? (
+              <>
+                Let’s work <span className="text-purple-accent">together.</span>
+              </>
+            ) : (
+              <>
+                {t.contact.titlePrefix}{' '}
+                <span className="text-purple-accent">{t.contact.titleAccent}</span>
+              </>
+            )}
           </h2>
-          <span
-            aria-hidden="true"
-            className="w-16 h-[2px] rounded-full bg-gradient-to-r from-[#A855F7]/70 via-[#C084FC] to-transparent -mt-0.5 mb-0.5"
-          />
-          <p className="text-xs sm:text-[13px] text-[var(--text-muted)] max-w-xl leading-relaxed pt-0.5">
-            I am interested in working with any company that thinks my skill will be helpful for
-            them. If you are looking for someone like me, please let me know. Or you can just
-            &apos;say hi&apos; to me.
+          <p className="text-[12.5px] sm:text-[13.5px] text-[var(--text-muted)] leading-snug">
+            {language === 'en'
+              ? 'Have a project in mind? Let’s talk.'
+              : t.contact.subtitle}
           </p>
         </div>
 
-        {/* Minimal Contact Details (Email & Permanent Address only — Mobile removed) */}
-        <div className="flex flex-col gap-2.5 pt-0.5">
+        {/* Contact Details: Official Gmail & Google Maps Icons (no box/border) */}
+        <div className="flex flex-col gap-1.5 sm:gap-2">
           <a
             href={PORTFOLIO_DATA.owner.emailHref}
-            className="group flex items-center gap-2.5 sm:gap-3 py-0.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#A855F7] rounded"
+            className="group flex items-center gap-2.5 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded-lg"
           >
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#A855F7]/12 text-[#C084FC] flex items-center justify-center shrink-0">
-              <Mail className="w-4 h-4" aria-hidden="true" />
+            <span className="w-7 h-7 flex items-center justify-center shrink-0">
+              <GmailBrandIcon className="w-6 h-6" />
             </span>
-            <span aria-hidden="true" className="w-px h-7 bg-white/12 shrink-0" />
+            <span aria-hidden="true" className="w-px h-6 bg-black/15 dark:bg-white/15 shrink-0" />
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-white leading-tight">
+              <p className="text-[12px] font-semibold text-[var(--text-main)] leading-tight">
                 {t.contact.emailLabel}
               </p>
-              <p className="text-xs sm:text-[13px] text-white/85 group-hover:text-[#D8B4FE] transition-colors break-all leading-snug">
+              <p className="text-[12.5px] sm:text-[13px] text-[var(--text-muted)] group-hover:text-[#D8B4FE] transition-colors break-all leading-tight mt-0.5">
                 {PORTFOLIO_DATA.owner.email}
               </p>
             </div>
           </a>
 
-          <div className="flex items-start gap-2.5 sm:gap-3 py-0.5">
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#A855F7]/12 text-[#C084FC] flex items-center justify-center shrink-0 mt-0.5">
-              <MapPin className="w-4 h-4" aria-hidden="true" />
+          <div className="flex items-start gap-2.5 sm:gap-3">
+            <span className="w-7 h-7 flex items-center justify-center shrink-0 mt-0.5">
+              <GoogleMapsPinIcon className="w-6 h-6" />
             </span>
-            <span aria-hidden="true" className="w-px h-9 bg-white/12 shrink-0 mt-0.5" />
+            <span aria-hidden="true" className="w-px self-stretch min-h-[28px] bg-black/15 dark:bg-white/15 shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <p className="text-[11px] sm:text-xs font-semibold text-white leading-tight">
+              <p className="text-[12px] font-semibold text-[var(--text-main)] leading-tight">
                 {t.contact.addressLabel}
               </p>
-              <p className="text-xs sm:text-[13px] text-white/80 leading-snug mt-0.5">
+              <p className="text-[12px] sm:text-[12.5px] text-[var(--text-muted)] leading-snug">
                 {t.contact.addressFormatted}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Subtle divider with short purple center accent */}
-        <div aria-hidden="true" className="flex items-center justify-center py-0.5">
-          <span className="flex-1 h-px bg-gradient-to-r from-transparent to-white/15" />
-          <span className="w-10 h-[3px] rounded-full bg-[#A855F7]/85 shrink-0" />
-          <span className="flex-1 h-px bg-gradient-to-l from-transparent to-white/15" />
+        {/* Compact divider with short purple center accent */}
+        <div aria-hidden="true" className="flex items-center justify-center py-0">
+          <span className="flex-1 h-px bg-gradient-to-r from-transparent to-black/15 dark:to-white/14" />
+          <span className="w-10 h-[3px] rounded-full bg-[#A855F7] shrink-0 shadow-[0_0_10px_rgba(168,85,247,0.5)]" />
+          <span className="flex-1 h-px bg-gradient-to-l from-transparent to-black/15 dark:to-white/14" />
         </div>
 
-        {/* Compact Minimal Underline Form */}
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 sm:gap-3.5">
+        {/* Compact Split-Compartment Dark Glass Contact Form */}
+        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
           <input
             type="text"
             name="company_website"
@@ -153,17 +198,19 @@ export function ContactSection() {
             aria-hidden="true"
           />
 
-          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3 sm:gap-5">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 sm:gap-2.5">
             <label className="group flex flex-col gap-1 min-w-0">
               <span className={labelClass}>{t.contact.form.nameLabel}</span>
-              <div className={fieldRowClass}>
-                <User className="w-3.5 h-3.5 text-[#C084FC] shrink-0" aria-hidden="true" />
+              <div className="contact-glass-field h-9 sm:h-10">
+                <span className="contact-glass-icon-cap items-center" aria-hidden="true">
+                  <User className={iconClass} />
+                </span>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t.contact.form.namePlaceholder}
+                  placeholder={language === 'en' ? 'Your name' : t.contact.form.namePlaceholder}
                   className={inputClass}
                 />
               </div>
@@ -171,15 +218,17 @@ export function ContactSection() {
 
             <label className="group flex flex-col gap-1 min-w-0">
               <span className={labelClass}>{t.contact.form.emailLabel}</span>
-              <div className={fieldRowClass}>
-                <Mail className="w-3.5 h-3.5 text-[#C084FC] shrink-0" aria-hidden="true" />
+              <div className="contact-glass-field h-9 sm:h-10">
+                <span className="contact-glass-icon-cap items-center" aria-hidden="true">
+                  <Mail className={iconClass} />
+                </span>
                 <input
                   type="email"
                   required
                   inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.contact.form.emailPlaceholder}
+                  placeholder={language === 'en' ? 'Your email' : t.contact.form.emailPlaceholder}
                   className={inputClass}
                 />
               </div>
@@ -188,14 +237,16 @@ export function ContactSection() {
 
           <label className="group flex flex-col gap-1">
             <span className={labelClass}>{t.contact.form.subjectLabel}</span>
-            <div className={fieldRowClass}>
-              <Tag className="w-3.5 h-3.5 text-[#C084FC] shrink-0" aria-hidden="true" />
+            <div className="contact-glass-field h-9 sm:h-10">
+              <span className="contact-glass-icon-cap items-center" aria-hidden="true">
+                <Tag className={iconClass} />
+              </span>
               <input
                 type="text"
                 required
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                placeholder={t.contact.form.subjectPlaceholder}
+                placeholder={language === 'en' ? 'Project inquiry' : t.contact.form.subjectPlaceholder}
                 className={inputClass}
               />
             </div>
@@ -203,18 +254,19 @@ export function ContactSection() {
 
           <label className="group flex flex-col gap-1">
             <span className={labelClass}>{t.contact.form.messageLabel}</span>
-            <div className="flex items-start gap-2 border-b border-white/25 focus-within:border-[#A855F7] pb-1.5 transition-colors">
-              <MessageCircle
-                className="w-3.5 h-3.5 text-[#C084FC] shrink-0 mt-0.5"
-                aria-hidden="true"
-              />
+            <div className="contact-glass-field">
+              <span className="contact-glass-icon-cap items-start pt-2" aria-hidden="true">
+                <MessageCircle className={iconClass} />
+              </span>
               <textarea
                 rows={2}
                 required
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder={t.contact.form.messagePlaceholder}
-                className={`${inputClass} min-h-[52px] sm:min-h-[64px] resize-y leading-snug`}
+                placeholder={
+                  language === 'en' ? 'Write your message...' : t.contact.form.messagePlaceholder
+                }
+                className={`${inputClass} min-h-[58px] sm:min-h-[66px] resize-y leading-snug`}
               />
             </div>
           </label>
@@ -238,7 +290,7 @@ export function ContactSection() {
                 <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={status.mailtoHref}
-                    className="btn-primary text-xs min-h-[40px] px-3.5"
+                    className="btn-primary text-xs min-h-[38px] px-3.5"
                   >
                     <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{t.contact.form.openEmailApp}</span>
@@ -246,7 +298,7 @@ export function ContactSection() {
                   <button
                     type="button"
                     onClick={handleCopyMessage}
-                    className="min-h-[40px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#C084FC] hover:text-white border border-white/15 rounded-lg transition-colors cursor-pointer"
+                    className="min-h-[38px] px-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#C084FC] hover:text-white border border-white/15 rounded-lg transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
@@ -265,25 +317,14 @@ export function ContactSection() {
             </div>
           )}
 
-          <div className="flex justify-center pt-1">
-            <FoldSend
-              onSend={handleFoldSend}
-              label="Send Me a Message"
-              pendingLabel="Sending"
-              successLabel="Sent"
-              retryLabel="Try again"
-              background="linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)"
-              color="#ffffff"
-              successColor="#8cd8b6"
-              errorColor="#f29b91"
-              width={216}
-              height={46}
-              radius={23}
-              foldDuration={480}
-              flightDuration={570}
-              resetDelay={1700}
-            />
-          </div>
+          {/* Compact full-width vibrant purple Send Message button */}
+          <button
+            type="submit"
+            className="mt-0.5 w-full h-10 sm:h-11 rounded-xl bg-gradient-to-r from-[#A855F7] via-[#8B5CF6] to-[#7C3AED] text-white text-[14px] sm:text-[15px] font-semibold tracking-[0.01em] inline-flex items-center justify-center gap-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_22px_-8px_rgba(124,58,237,0.68)] transition-all duration-200 hover:brightness-110 hover:-translate-y-px active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D8B4FE] focus-visible:ring-offset-2 focus-visible:ring-offset-[#07061B] cursor-pointer"
+          >
+            <Send className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{language === 'en' ? 'Send Message' : t.contact.form.submitButton}</span>
+          </button>
         </form>
       </div>
     </section>

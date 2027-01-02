@@ -68,99 +68,59 @@ interface FooterProps {
 export function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
 
-  const footerLinks = [
-    { id: 'home', label: t.nav.home, href: '#home' },
-    { id: 'about', label: t.nav.about, href: '#about' },
-    { id: 'skills', label: t.nav.skills, href: '#skills' },
-    { id: 'projects', label: t.nav.projects, href: '#projects' },
-    { id: 'story', label: t.nav.story, href: '#story' },
-    { id: 'contact', label: t.nav.contact, href: '#contact' },
-  ];
+  const renderSocialLink = (social: SocialProfile) => (
+    <a
+      key={social.id}
+      href={social.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${social.label} — ${social.handle}`}
+      title={social.label}
+      className={`w-6 h-6 min-[360px]:w-[26px] min-[360px]:h-[26px] sm:w-8 sm:h-8 inline-flex items-center justify-center shrink-0 ${FOOTER_BRAND_COLORS[social.id]} transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded-sm`}
+    >
+      {social.id === 'instagram' ? (
+        <InstagramBrandGlyph className="w-[16px] h-[16px] min-[360px]:w-[17px] min-[360px]:h-[17px] sm:w-[21px] sm:h-[21px]" />
+      ) : (
+        <BrandGlyph
+          id={social.id}
+          className="w-[16px] h-[16px] min-[360px]:w-[17px] min-[360px]:h-[17px] sm:w-[21px] sm:h-[21px]"
+        />
+      )}
+    </a>
+  );
 
   return (
-    <footer className="border-t border-white/10 pt-2.5 pb-[env(safe-area-inset-bottom)] px-4 sm:px-6 lg:px-8 overflow-x-clip">
-      <div className="max-w-5xl mx-auto flex flex-col gap-1.5">
-        {/* Top compact row: Logo + Back to Top */}
-        <div className="flex items-center justify-between gap-2.5">
-          <a
-            href="#home"
-            onClick={() => onNavigate('home')}
-            aria-label={`${t.common.ownerFullName} — ${t.common.backToTop}`}
-            className="min-h-[40px] inline-flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded"
-          >
-            <img
-              src={PORTFOLIO_DATA.owner.logoUrl}
-              alt="Sayan Kumar Patra Logo"
-              width={914}
-              height={198}
-              loading="lazy"
-              decoding="async"
-              className="h-6 sm:h-7 w-auto max-w-[150px] object-contain select-none"
-            />
-          </a>
+    <footer className="pt-1 sm:pt-1.5 pb-[env(safe-area-inset-bottom)] px-3 sm:px-6 lg:px-8 overflow-x-clip">
+      <div className="max-w-5xl mx-auto flex flex-col gap-1">
+        {/* Single-line social layout: vertical FOLLOW ME (left) + all 9 brand icons in 1 row (center) + ArrowUp (right) */}
+        <div className="w-full max-w-2xl mx-auto grid grid-cols-[auto_1fr_auto] items-center gap-1.5 sm:gap-4 pt-1 pb-0">
+          <p className="footer-vertical-label text-[6px] min-[400px]:text-[7px] sm:text-[7.5px] font-semibold tracking-[0.06em] text-[var(--text-main)]/75 uppercase select-none whitespace-nowrap leading-none">
+            FOLLOW ME
+          </p>
+
+          <div className="flex flex-nowrap items-center justify-center gap-x-0.5 min-[360px]:gap-x-1 min-[420px]:gap-x-2 sm:gap-x-3.5 md:gap-x-5 overflow-x-clip">
+            {FOOTER_SOCIALS.map(renderSocialLink)}
+          </div>
 
           <a
             href="#home"
             onClick={() => onNavigate('home')}
             aria-label={t.common.backToTop}
             title={t.common.backToTop}
-            className="w-9 h-9 rounded-lg border border-white/12 bg-white/[0.03] hover:border-[#A855F7]/60 text-[#C084FC] inline-flex items-center justify-center shrink-0 transition-colors"
+            className="w-6 h-6 sm:w-8 sm:h-8 inline-flex items-center justify-center text-[#A855F7] hover:text-[#D8B4FE] transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded-sm shrink-0"
           >
-            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+            <ArrowUp className="w-4 h-4 sm:w-[18px] sm:h-[18px]" aria-hidden="true" />
           </a>
         </div>
 
-        {/* Follow Me + Authentic Brand-Colored Social Media Icons (no box, border, or background) */}
-        <div className="flex flex-col items-center gap-1.5 border-t border-white/10 pt-2">
-          <p className="text-xs font-semibold text-[var(--text-main)] tracking-[0.02em]">
-            Follow Me
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-1.5 sm:gap-x-2.5 gap-y-1">
-            {FOOTER_SOCIALS.map((social) => (
-              <a
-                key={social.id}
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${social.label} — ${social.handle}`}
-                title={social.label}
-                className={`w-8 h-8 inline-flex items-center justify-center ${FOOTER_BRAND_COLORS[social.id]} transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:scale-110 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A855F7] rounded-sm`}
-              >
-                {social.id === 'instagram' ? (
-                  <InstagramBrandGlyph className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px]" />
-                ) : (
-                  <BrandGlyph id={social.id} className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px]" />
-                )}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        {/* Compact inline navigation links */}
-        <nav
-          aria-label="Footer Quick Links"
-          className="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-0.5 border-t border-white/10 pt-1.5"
-        >
-          {footerLinks.map((link) => (
-            <a
-              key={link.id}
-              href={link.href}
-              onClick={() => onNavigate(link.id)}
-              className="text-[12px] text-[var(--text-muted)] hover:text-white transition-colors py-0.5"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
         {/* Multilingual Thank You line (no box, card, border, or background) */}
-        <p className="text-center text-[14px] font-medium text-[var(--text-main)]/85 leading-snug pt-0.5">
+        <p className="text-center text-[13px] sm:text-[13.5px] font-medium text-[var(--text-main)]/85 leading-snug pt-0.5">
           <span>ধন্যবাদ</span>
-          <span className="mx-2 text-[#C084FC]/70" aria-hidden="true">·</span>
+          <span className="mx-1.5 text-[#C084FC]/70" aria-hidden="true">·</span>
           <span>Thanks</span>
-          <span className="mx-2 text-[#C084FC]/70" aria-hidden="true">·</span>
+          <span className="mx-1.5 text-[#C084FC]/70" aria-hidden="true">·</span>
           <span dir="rtl" className="inline-block">شکریہ</span>
-          <span className="mx-2 text-[#C084FC]/70" aria-hidden="true">·</span>
+          <span className="mx-1.5 text-[#C084FC]/70" aria-hidden="true">·</span>
           <span>धन्यवाद</span>
         </p>
 
