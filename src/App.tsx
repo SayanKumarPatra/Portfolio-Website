@@ -7,12 +7,12 @@ import { ContactSection } from './components/ContactSection';
 import { CurrentlyLearningSection } from './components/CurrentlyLearningSection';
 import { ExperienceSection } from './components/ExperienceSection';
 import { FocusShowcase } from './components/FocusShowcase';
-import { FloatingOptionWheel } from './components/FloatingOptionWheel';
 import { Footer } from './components/Footer';
 import { GitHubActivitySection } from './components/GitHubActivitySection';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProjectsSection } from './components/ProjectsSection';
+import { RotaryNavKnob } from './components/RotaryNavKnob';
 import { SkillsSection } from './components/SkillsSection';
 import { StorySection } from './components/StorySection';
 import { VisionSection } from './components/VisionSection';
@@ -402,8 +402,8 @@ function PortfolioShell() {
         {/* 17. Footer */}
         <Footer onNavigate={handleNavigate} />
 
-        {/* Right-edge Swipeable Option Wheel Navigation */}
-        <FloatingOptionWheel activeSection={activeSection} onNavigate={handleNavigate} />
+        {/* Right-edge Single Rotary Navigation Knob */}
+        <RotaryNavKnob activeSection={activeSection} onNavigate={handleNavigate} />
 
         {selectedProject && (
           <Suspense fallback={null}>

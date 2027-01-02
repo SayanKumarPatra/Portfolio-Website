@@ -2027,6 +2027,188 @@ html[data-lang="hi"] h4 {
     transform: rotate(180deg);
   }
 
+  /* Single right-edge rotary navigation knob (fan-regulator style) */
+  .rotary-nav-root {
+    position: fixed;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 45;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  @media (min-width: 640px) {
+    .rotary-nav-root {
+      right: 18px;
+    }
+  }
+
+  .rotary-nav-knob-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+
+  .rotary-nav-knob {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    padding: 0;
+    border: 1.5px solid rgba(192, 132, 252, 0.44);
+    background: radial-gradient(
+      circle at 32% 28%,
+      rgba(56, 38, 118, 0.92) 0%,
+      rgba(17, 13, 44, 0.95) 58%,
+      rgba(7, 6, 25, 0.98) 100%
+    );
+    box-shadow:
+      0 0 14px rgba(168, 85, 247, 0.34),
+      0 4px 14px rgba(0, 0, 0, 0.58),
+      inset 0 1px 1px rgba(255, 255, 255, 0.2),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.5);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  @media (min-width: 640px) {
+    .rotary-nav-knob {
+      width: 50px;
+      height: 50px;
+    }
+  }
+
+  .rotary-nav-knob:hover {
+    border-color: rgba(216, 180, 254, 0.72);
+    box-shadow:
+      0 0 20px rgba(168, 85, 247, 0.52),
+      0 4px 16px rgba(0, 0, 0, 0.6),
+      inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  }
+
+  .rotary-nav-knob--active {
+    cursor: grabbing;
+    transform: scale(1.06);
+    border-color: rgba(243, 232, 255, 0.95);
+    box-shadow:
+      0 0 28px rgba(168, 85, 247, 0.86),
+      0 0 12px rgba(216, 180, 254, 0.72),
+      0 6px 22px rgba(0, 0, 0, 0.68),
+      inset 0 1px 2px rgba(255, 255, 255, 0.36);
+  }
+
+  .rotary-nav-knob:focus-visible {
+    outline: 2px solid #c084fc;
+    outline-offset: 3px;
+  }
+
+  .rotary-nav-dial {
+    position: relative;
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+    border-radius: 999px;
+    background: radial-gradient(
+      circle at 38% 32%,
+      rgba(36, 26, 78, 0.95) 0%,
+      rgba(12, 10, 32, 0.98) 72%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .rotary-nav-notch {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 3px;
+    height: 7px;
+    border-radius: 999px;
+    background: #e9d5ff;
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.95);
+  }
+
+  .rotary-nav-knob--active .rotary-nav-notch {
+    background: #ffffff;
+    box-shadow: 0 0 10px #ffffff, 0 0 14px rgba(192, 132, 252, 1);
+  }
+
+  .rotary-nav-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .rotary-nav-tick {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 2px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(203, 199, 235, 0.36);
+    transition: background-color 120ms ease, box-shadow 120ms ease, height 120ms ease;
+  }
+
+  .rotary-nav-tick--active {
+    width: 3px;
+    height: 7px;
+    background: #f5f3ff;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.95);
+  }
+
+  .rotary-nav-readout {
+    position: absolute;
+    right: calc(100% + 16px);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(192, 132, 252, 0.32);
+    background: rgba(11, 9, 32, 0.88);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      0 10px 28px rgba(0, 0, 0, 0.58),
+      0 0 18px rgba(124, 58, 237, 0.28);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .rotary-nav-current {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.2;
+    text-shadow: 0 0 12px rgba(192, 132, 252, 0.65);
+  }
+
+  .rotary-nav-neighbor {
+    font-size: 11px;
+    font-weight: 400;
+    color: rgba(203, 199, 235, 0.5);
+    line-height: 1.2;
+  }
+
   /* Refined wide flat matte 3D embossed footer wordmark ("Sayan") — sculpted top bevel melting into site canvas */
   .footer-embossed-wordmark {
     position: relative;
