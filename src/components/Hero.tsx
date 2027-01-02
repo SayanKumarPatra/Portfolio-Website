@@ -524,7 +524,7 @@ export function Hero({ onNavigate, skipAutoPlay = false }: HeroProps) {
               {resumeUrl ? (
                 <a
                   href={resumeUrl}
-                  download="SAYAN_KUMAR_PATRA_-_CV.pdf"
+                  download="SAYAN_KUMAR_PATRA.pdf"
                   aria-label={t.about.downloadCv}
                   className="btn-outline !text-[10px] min-[380px]:!text-[10.5px] sm:!text-xs !min-h-[28px] sm:!min-h-[32px] !py-1 !px-2 sm:!px-3.5 gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
                 >

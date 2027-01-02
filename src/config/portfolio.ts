@@ -182,7 +182,7 @@ export const PORTFOLIO_DATA = {
     portraitUrl: '/assets/aistudio/file_0000000058b881f4b7825ed32aa9fa2b_a7df0820.png',
     introVideoUrl: '/assets/hero-intro.mp4',
     introVideoPosterUrl: '/assets/hero-intro-poster.webp',
-    resumeUrl: '/assets/aistudio/SAYAN_KUMAR_PATRA_-_CV_118eecd7.pdf',
+    resumeUrl: '/assets/aistudio/SAYAN_KUMAR_PATRA_76d33d70.pdf',
   },
 
   aboutFacts: [
