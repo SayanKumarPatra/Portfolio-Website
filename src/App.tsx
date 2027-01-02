@@ -17,6 +17,7 @@ import { StorySection } from './components/StorySection';
 import { VisionSection } from './components/VisionSection';
 import type { FeaturedProject } from './config/portfolio';
 import { LanguageProvider } from './context/LanguageContext';
+import { useContentProtection } from './hooks/useContentProtection';
 import { useGitHubRepos } from './hooks/useGitHubRepos';
 import { initFirebaseAnalytics } from './lib/firebase';
 
@@ -66,6 +67,7 @@ const TRACKED_SECTION_IDS = [
 ] as const;
 
 function PortfolioShell() {
+  useContentProtection();
   const [activeSection, setActiveSection] = useState<string>('home');
   const [selectedProject, setSelectedProject] = useState<FeaturedProject | null>(null);
   const [showAllProjects, setShowAllProjects] = useState<boolean>(() =>

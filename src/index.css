@@ -97,6 +97,40 @@ html[data-lang="hi"] {
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-active-display);
   }
+
+  /* Content copy protection: block accidental text selection, asset drag & mobile long-press save */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  img,
+  picture,
+  svg,
+  video {
+    -webkit-user-drag: none;
+    user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  a {
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea,
+  select,
+  [contenteditable="true"],
+  [contenteditable=""],
+  [data-allow-copy="true"],
+  .allow-copy {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
 }
 
 /* Bengali & Hindi optical rendering refinements for conjuncts, matras, and mobile legibility */
