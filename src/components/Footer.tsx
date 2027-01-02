@@ -78,7 +78,7 @@ export function Footer({ onNavigate }: FooterProps) {
   ];
 
   return (
-    <footer className="border-t border-white/10 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-2.5 px-4 sm:px-6 lg:px-8">
+    <footer className="border-t border-white/10 pt-2.5 pb-[max(0.25rem,env(safe-area-inset-bottom))] md:pb-1 px-4 sm:px-6 lg:px-8 overflow-x-clip">
       <div className="max-w-5xl mx-auto flex flex-col gap-2">
         {/* Top compact row: Logo + Back to Top */}
         <div className="flex items-center justify-between gap-2.5">
@@ -163,6 +163,25 @@ export function Footer({ onNavigate }: FooterProps) {
           <span className="mx-2 text-[#C084FC]/70" aria-hidden="true">·</span>
           <span>धन्यवाद</span>
         </p>
+
+        {/* Bottom refined 3D embossed HTML wordmark */}
+        <div className="w-full flex justify-center pt-1.5 sm:pt-2 overflow-hidden">
+          <p className="footer-embossed-wordmark" aria-label="Sayan">
+            <span
+              className="footer-embossed-layer footer-embossed-shadow"
+              aria-hidden="true"
+            >
+              Sayan
+            </span>
+            <span
+              className="footer-embossed-layer footer-embossed-bevel"
+              aria-hidden="true"
+            >
+              Sayan
+            </span>
+            <span className="footer-embossed-face">Sayan</span>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -1901,4 +1901,127 @@ html[data-lang="hi"] h4 {
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  /* Refined matte 3D embossed footer wordmark ("Sayan") — sculpted top bevel melting into site canvas */
+  .footer-embossed-wordmark {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 800;
+    font-size: clamp(2.8rem, 11vw, 7.25rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    padding: 0.08em 0.14em 0.18em;
+    margin: 0;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+    isolation: isolate;
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 50%,
+      rgba(0, 0, 0, 0.78) 66%,
+      rgba(0, 0, 0, 0.34) 82%,
+      rgba(0, 0, 0, 0.05) 92%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      180deg,
+      #000 0%,
+      #000 50%,
+      rgba(0, 0, 0, 0.78) 66%,
+      rgba(0, 0, 0, 0.34) 82%,
+      rgba(0, 0, 0, 0.05) 92%,
+      transparent 100%
+    );
+  }
+
+  .footer-embossed-wordmark > .footer-embossed-face,
+  .footer-embossed-wordmark > .footer-embossed-layer {
+    grid-area: 1 / 1;
+    display: block;
+  }
+
+  .footer-embossed-layer {
+    pointer-events: none;
+  }
+
+  /* Back soft extrusion / drop shadow */
+  .footer-embossed-shadow {
+    z-index: 0;
+    transform: translateY(2px);
+    color: rgba(2, 1, 12, 0.92);
+    text-shadow:
+      0 2px 5px rgba(1, 0, 10, 0.8),
+      0 8px 18px rgba(1, 0, 10, 0.65),
+      0 14px 28px rgba(1, 0, 10, 0.45);
+  }
+
+  /* Crisp 1px top-edge specular rim bevel peeking strictly above upward-facing edges */
+  .footer-embossed-bevel {
+    z-index: 1;
+    transform: translateY(-1.25px);
+    color: transparent;
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.56) 10%,
+      rgba(228, 222, 250, 0.38) 30%,
+      rgba(198, 190, 232, 0.18) 54%,
+      rgba(176, 168, 214, 0.06) 72%,
+      rgba(160, 152, 200, 0) 86%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    filter: drop-shadow(0 0 0.5px rgba(255, 255, 255, 0.14));
+  }
+
+  /* Solid opaque matte sculpted front face matched directly to the #07061B dark canvas */
+  .footer-embossed-face {
+    position: relative;
+    z-index: 2;
+    color: transparent;
+    background-image: linear-gradient(
+      180deg,
+      #322E4F 10%,
+      #24213B 34%,
+      #17142B 60%,
+      #0C0A1E 82%,
+      #07061B 100%
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+  }
+
+  /* Light mode equivalent */
+  html:not(.dark) .footer-embossed-shadow {
+    transform: translateY(1.5px);
+    color: rgba(45, 36, 86, 0.18);
+    text-shadow:
+      0 2px 6px rgba(45, 36, 86, 0.16),
+      0 8px 18px rgba(45, 36, 86, 0.1);
+  }
+
+  html:not(.dark) .footer-embossed-bevel {
+    transform: translateY(-1px);
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(255, 255, 255, 0.72) 38%,
+      rgba(255, 255, 255, 0.25) 70%,
+      rgba(255, 255, 255, 0) 90%
+    );
+    filter: none;
+  }
+
+  html:not(.dark) .footer-embossed-face {
+    background-image: linear-gradient(
+      180deg,
+      #DFDCEB 0%,
+      #D6D2E4 32%,
+      #E6E3F0 64%,
+      #F5F4FA 100%
+    );
+  }
 }

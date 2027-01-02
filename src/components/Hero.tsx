@@ -13,6 +13,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { EXTRA_LABELS } from '../i18n/extraLabels';
 import Antigravity from './Antigravity';
 import ShinyText from './ShinyText';
+import SplitText from './SplitText';
 
 interface HeroProps {
   onNavigate: (sectionId: string) => void;
@@ -468,9 +469,22 @@ export function Hero({ onNavigate, skipAutoPlay = false }: HeroProps) {
           >
             {/* Greeting on top (bigger & pure white), Full Name together on one line below */}
             <div className="flex flex-col items-start gap-0.5">
-              <p className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-white leading-tight">
-                {intro.greeting}
-              </p>
+              <SplitText
+                tag="p"
+                text={intro.greeting}
+                className="text-sm sm:text-base md:text-lg lg:text-xl font-semibold text-white leading-tight"
+                effect="rise"
+                splitType={language === 'en' ? 'chars' : 'words'}
+                delay={50}
+                duration={1.25}
+                staggerFrom="start"
+                trigger="load"
+                hoverEffect="lift"
+                loop={false}
+                loopDelay={1.5}
+                mask={false}
+                textAlign="left"
+              />
               <h1 className="relative inline-block font-display font-extrabold text-[19px] leading-[1.12] min-[360px]:text-[21px] min-[400px]:text-[23px] sm:text-[31px] md:text-[38px] lg:text-[46px] tracking-tight whitespace-nowrap">
                 <span className="block text-purple-accent">{intro.fullName}</span>
                 <span
